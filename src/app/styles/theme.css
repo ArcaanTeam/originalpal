@@ -1,0 +1,67 @@
+/* Shadcn-style semantic tokens shared by the storefront and admin UI. */
+:root {
+  --radius: 0.625rem;
+  --font-variation-iransans: "DOTS" 8;
+  --font-feature-iransans: "ss02" 1, "rlig" 1;
+  --brand: oklch(0.6326 0.162 252.25);
+
+  --background: oklch(0.99 0.003 259);
+  --foreground: oklch(0.16 0.025 259);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --card-solid: var(--card);
+  --card-chrome: var(--card);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.24 0.045 259);
+  --primary-foreground: oklch(0.985 0.004 259);
+  --secondary: oklch(0.955 0.008 259);
+  --secondary-foreground: var(--primary);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.5 0.025 259);
+  --accent: var(--secondary);
+  --accent-foreground: var(--primary);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.9 0.008 259);
+  --input: oklch(0.86 0.012 259);
+  --ring: color-mix(in oklab, var(--brand) 80%, white);
+
+  /* Existing project-specific semantic aliases, now fully opaque. */
+  --field: var(--card);
+  --field-border: var(--input);
+  --field-foreground: var(--foreground);
+  --field-solid: var(--field);
+  --hover: color-mix(in oklab, var(--foreground) 6%, var(--background));
+  --icon-surface: var(--muted);
+  --link-foreground: oklch(0.43 0.044 258);
+}
+
+.dark {
+  --background: oklch(0.14 0.025 259);
+  --foreground: oklch(0.975 0.006 259);
+  --card: oklch(0.195 0.02 259);
+  --card-foreground: var(--foreground);
+  --card-solid: var(--card);
+  --card-chrome: var(--card);
+  --popover: oklch(0.21 0.022 259);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.93 0.016 259);
+  --primary-foreground: oklch(0.2 0.025 259);
+  --secondary: oklch(0.25 0.025 259);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.72 0.025 259);
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --field: var(--card);
+  --field-border: var(--input);
+  --field-foreground: var(--foreground);
+  --field-solid: var(--field);
+  --hover: color-mix(in oklab, white 8%, var(--background));
+  --icon-surface: var(--muted);
+  --link-foreground: oklch(0.86 0.015 247.858);
+  --ring: color-mix(in oklab, var(--brand) 75%, white);
+}

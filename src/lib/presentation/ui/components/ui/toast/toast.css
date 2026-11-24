@@ -1,0 +1,78 @@
+/*
+ * Sonner injects ui-sans-serif at runtime (unlayered). Override so every toast type
+ * uses the active app font stack (--font-sans).
+ */
+[data-sonner-toaster] {
+  font-family: var(--font-sans) !important;
+}
+
+[data-sonner-toaster] [data-sonner-toast],
+[data-sonner-toaster] [data-title],
+[data-sonner-toaster] [data-description],
+[data-sonner-toaster] [data-content],
+[data-sonner-toaster] [data-button] {
+  font-family: inherit;
+  font-variation-settings: inherit;
+  font-feature-settings: inherit;
+}
+
+/*
+ * Sonner centers a fixed --width toaster (~356px). With unstyled w-fit toasts,
+ * the toast sits left-aligned inside that box and looks off-center. Shrink the
+ * toaster to content and center each toast for all viewports.
+ */
+[data-sonner-toaster][data-x-position="center"] {
+  left: 50% !important;
+  right: auto !important;
+  width: max-content !important;
+  --width: auto !important;
+  transform: translateX(-50%) !important;
+}
+
+[data-sonner-toaster][data-x-position="center"] [data-sonner-toast] {
+  left: 50% !important;
+  right: auto !important;
+  width: max-content !important;
+  max-width: min(28rem, calc(100vw - 2rem)) !important;
+  transform: translateX(-50%) var(--y) !important;
+}
+
+[data-sonner-toaster][data-x-position="center"]
+  [data-sonner-toast][data-swiping="true"] {
+  transform: translateX(-50%) var(--y) translateY(var(--swipe-amount-y, 0))
+    translateX(var(--swipe-amount-x, 0)) !important;
+}
+
+@keyframes toast-progress-ring {
+  from {
+    stroke-dashoffset: 87.965;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.toast-progress-ring {
+  stroke-dasharray: 87.965;
+  stroke-dashoffset: 87.965;
+  animation-name: toast-progress-ring;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.toast-progress-ring--paused {
+  animation-play-state: paused;
+}
+
+.toast-surface {
+  background: var(--popover);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+}
+
+/* Collapsed stack: hide the content of toasts peeking behind the front toast */
+[data-sonner-toast][data-expanded="false"][data-front="false"] > * {
+  opacity: 0;
+  transition: opacity 200ms;
+}
