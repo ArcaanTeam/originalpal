@@ -33,17 +33,26 @@ export function removeStorageKey(key: string): void {
 
 export function createSyncStorage<T>(options: {
   parse: (raw: unknown, initialValue: T) => T;
+  scope?: "local" | "session";
 }): SyncStorage<T> {
-  const { parse } = options;
+  const { parse, scope = "local" } = options;
+  const storage = () => {
+    try {
+      return typeof window === "undefined"
+        ? undefined
+        : scope === "session"
+          ? window.sessionStorage
+          : window.localStorage;
+    } catch {
+      return undefined;
+    }
+  };
 
   return {
     getItem(key: string, initialValue: T): T {
-      if (!isBrowserLocalStorageAvailable()) {
-        return initialValue;
-      }
       try {
-        const raw = window.localStorage.getItem(key);
-        if (raw === null) {
+        const raw = storage()?.getItem(key);
+        if (raw == null) {
           return initialValue;
         }
         return parse(JSON.parse(raw), initialValue);
@@ -52,17 +61,18 @@ export function createSyncStorage<T>(options: {
       }
     },
     setItem(key: string, value: T): void {
-      if (!isBrowserLocalStorageAvailable()) {
-        return;
-      }
       try {
-        window.localStorage.setItem(key, JSON.stringify(value));
+        storage()?.setItem(key, JSON.stringify(value));
       } catch {
         /* quota / private mode */
       }
     },
     removeItem(key: string): void {
-      removeStorageKey(key);
+      try {
+        storage()?.removeItem(key);
+      } catch {
+        /* ignore */
+      }
     },
     subscribe(
       key: string,
@@ -76,7 +86,7 @@ export function createSyncStorage<T>(options: {
         return () => {};
       }
       const handler = (event: StorageEvent) => {
-        if (event.storageArea !== window.localStorage || event.key !== key) {
+        if (event.storageArea !== storage() || event.key !== key) {
           return;
         }
         if (event.newValue === null) {

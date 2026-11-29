@@ -8,24 +8,61 @@ import { refreshSessionUseCase } from "@/lib/application/usecase/auth/refresh";
 import type { AuthTokensResult } from "@/lib/application/usecase/auth/tokens";
 import { updatePasswordUseCase } from "@/lib/application/usecase/auth/updatePassword";
 import { updateUsernameUseCase } from "@/lib/application/usecase/auth/updateUsername";
+import {
+  changeGuestCartUseCase,
+  type GuestCartChange,
+} from "@/lib/application/usecase/cart/guestCart";
+import {
+  createCategoryUseCase,
+  getStoreCategoryUseCase,
+  setCategoryAssignmentUseCase,
+  updateCategoryUseCase,
+} from "@/lib/application/usecase/category/manageCategories";
 import { deleteFileUseCase } from "@/lib/application/usecase/file/deleteFile";
 import { getFileUseCase } from "@/lib/application/usecase/file/getFile";
 import { getFileContentUseCase } from "@/lib/application/usecase/file/getFileContent";
-import {
-  createProductUseCase,
-  getProductBySlugUseCase,
-  listProductsUseCase,
-} from "@/lib/application/usecase/product/createProduct";
 import {
   listFilesUseCase,
   type FileListScope,
 } from "@/lib/application/usecase/file/listFiles";
 import { uploadFileUseCase } from "@/lib/application/usecase/file/uploadFile";
+import {
+  adjustStockUseCase,
+  type AdjustStockCommand,
+} from "@/lib/application/usecase/inventory/adjustStock";
+import { advanceFulfillmentUseCase } from "@/lib/application/usecase/order/advanceFulfillment";
+import { expirePendingOrderUseCase } from "@/lib/application/usecase/order/expirePendingOrder";
+import {
+  placePendingOrderUseCase,
+  type PlacePendingOrderCommand,
+} from "@/lib/application/usecase/order/placePendingOrder";
+import {
+  readAdminOrdersUseCase,
+  readAdminOrderUseCase,
+} from "@/lib/application/usecase/order/readAdminOrders";
+import { readGuestOrderUseCase } from "@/lib/application/usecase/order/readGuestOrder";
+import { sweepExpiredOrdersUseCase } from "@/lib/application/usecase/order/sweepExpiredOrders";
+import { applyVerifiedPaymentUseCase } from "@/lib/application/usecase/payment/applyVerifiedPayment";
+import {
+  createProductUseCase,
+  type CreateProductCommand,
+  getProductBySlugUseCase,
+  listProductsUseCase,
+} from "@/lib/application/usecase/product/createProduct";
+import { searchPublishedProductsUseCase } from "@/lib/application/usecase/product/searchPublishedProducts";
+import {
+  getAdminProductUseCase,
+  updateProductUseCase,
+  type UpdateProductCommand,
+} from "@/lib/application/usecase/product/updateProduct";
+import { saveDeliveryRateUseCase } from "@/lib/application/usecase/shipping/manageDeliveryRates";
+import { quoteGuestDeliveryUseCase } from "@/lib/application/usecase/shipping/quoteGuestDelivery";
 import { createUserUseCase } from "@/lib/application/usecase/user/createUser";
 import { deleteUserUseCase } from "@/lib/application/usecase/user/deleteUser";
 import { listUsersUseCase } from "@/lib/application/usecase/user/listUsers";
 import { updateUserRoleUseCase } from "@/lib/application/usecase/user/updateUserRole";
 import type { AppRole } from "@/lib/domain/auth/role";
+import { quoteCart } from "@/lib/domain/cart/quote";
 import { ALLOWED_UPLOAD_MIME_TYPES } from "@/lib/domain/entity/uploadedFile";
 import { JoseAccessTokenService } from "@/lib/infrastructure/auth/jwtAccessToken";
 import { BcryptPasswordHasher } from "@/lib/infrastructure/crypto/bcryptPasswordHasher";
@@ -36,9 +73,24 @@ import {
   getServerEnv,
   getUploadConfig as getUploadEnvConfig,
 } from "@/lib/infrastructure/env";
+import { apiLogger } from "@/lib/infrastructure/logging/apiLogger";
+import { DrizzleCartRepository } from "@/lib/infrastructure/persistence/cart/drizzleCartRepository";
+import {
+  DrizzleCategoryRepository,
+  writeCategoryTree,
+} from "@/lib/infrastructure/persistence/category/drizzleCategoryRepository";
+import { getDb } from "@/lib/infrastructure/persistence/drizzle/client";
 import { DrizzleFileRepository } from "@/lib/infrastructure/persistence/file/drizzleFileRepository";
+import { DrizzleInventoryRepository } from "@/lib/infrastructure/persistence/inventory/drizzleInventoryRepository";
+import { DrizzleOrderRepository } from "@/lib/infrastructure/persistence/order/drizzleOrderRepository";
+import { quoteCheckoutCoupon } from "@/lib/infrastructure/persistence/pricing/quoteCheckoutCoupon";
 import { DrizzleProductRepository } from "@/lib/infrastructure/persistence/product/drizzleProductRepository";
 import { DrizzleSessionRepository } from "@/lib/infrastructure/persistence/session/drizzleSessionRepository";
+import {
+  listActiveDeliveryRates,
+  listDeliveryRates,
+  upsertDeliveryRate,
+} from "@/lib/infrastructure/persistence/shipping/drizzleDeliveryRates";
 import { DrizzleUserRepository } from "@/lib/infrastructure/persistence/user/drizzleUserRepository";
 import { LocalFileStorage } from "@/lib/infrastructure/storage/localFileStorage";
 
@@ -113,8 +165,7 @@ let deleteFileUseCaseFn: ReturnType<typeof deleteFileUseCase> | undefined;
 let createProductUseCaseFn: ReturnType<typeof createProductUseCase> | undefined;
 let listProductsUseCaseFn: ReturnType<typeof listProductsUseCase> | undefined;
 let getProductBySlugUseCaseFn:
-  | ReturnType<typeof getProductBySlugUseCase>
-  | undefined;
+  ReturnType<typeof getProductBySlugUseCase> | undefined;
 
 function getLoginUseCase() {
   const { ttlSeconds } = getRefreshTokenConfig();
@@ -331,20 +382,26 @@ export const deleteFile = (input: {
   fileId: string;
 }) => getDeleteFileUseCase()(input);
 
-export const createProduct = (input: {
-  sku: string;
-  slug: string;
-  name: string;
-  description: string;
-  priceToman: number;
-  status?: "Draft" | "Published" | "Archived";
-}) => getCreateProductUseCase()(input);
+export const createProduct = (input: CreateProductCommand) =>
+  getCreateProductUseCase()(input);
 
 export const listProducts = (input: { includeDrafts?: boolean } = {}) =>
   getListProductsUseCase()(input);
 
 export const getProductBySlug = (slug: string) =>
   getGetProductBySlugUseCase()(slug);
+
+export const searchPublishedProducts = (query: string) =>
+  searchPublishedProductsUseCase(getProductRepository())(query);
+
+export const getAdminProduct = (id: string) =>
+  getAdminProductUseCase(getProductRepository())(id);
+
+export const updateProduct = (input: UpdateProductCommand) =>
+  updateProductUseCase({
+    productRepository: getProductRepository(),
+    now: () => new Date(),
+  })(input);
 
 export function getUploadConfig() {
   return {
@@ -358,3 +415,129 @@ export { getAccessTokenService as accessTokenService };
 export const container = {
   userRepository: getUserRepository(),
 };
+
+export const listCategories = () => new DrizzleCategoryRepository().list();
+
+export const listCategoryAssignments = () =>
+  new DrizzleCategoryRepository().listAssignments();
+
+export const createCategory = (
+  input: Parameters<ReturnType<typeof createCategoryUseCase>>[0],
+) =>
+  writeCategoryTree((repository) =>
+    createCategoryUseCase(repository, randomUUID)(input),
+  );
+
+export const setCategoryAssignment = (
+  input: Parameters<ReturnType<typeof setCategoryAssignmentUseCase>>[0],
+) =>
+  setCategoryAssignmentUseCase(
+    new DrizzleCategoryRepository(),
+    getProductRepository(),
+  )(input);
+
+export const getStoreCategory = (slug: string) =>
+  getStoreCategoryUseCase(new DrizzleCategoryRepository())(slug);
+
+export const updateCategory = (
+  input: Parameters<ReturnType<typeof updateCategoryUseCase>>[0],
+) =>
+  writeCategoryTree((repository) => updateCategoryUseCase(repository)(input));
+
+export const listInventory = () => new DrizzleInventoryRepository().list();
+
+export const listStockAdjustments = () =>
+  new DrizzleInventoryRepository().listRecentAdjustments();
+
+export const adjustStock = (command: AdjustStockCommand) =>
+  adjustStockUseCase(
+    (operation) =>
+      getDb().transaction((tx) =>
+        operation(new DrizzleInventoryRepository(tx)),
+      ),
+    () => new Date(),
+  )(command);
+
+export const listAvailableProductIds = (ids: string[]) =>
+  new DrizzleInventoryRepository().listAvailableProductIds(ids);
+
+export const readGuestCart = async (cartId: string | undefined) =>
+  quoteCart(
+    cartId
+      ? await new DrizzleCartRepository().listLines(cartId, new Date())
+      : [],
+  );
+
+export const changeGuestCart = (
+  cartId: string | undefined,
+  change: GuestCartChange,
+) =>
+  changeGuestCartUseCase(
+    (operation) =>
+      getDb().transaction((tx) => operation(new DrizzleCartRepository(tx))),
+    randomUUID,
+    () => new Date(),
+  )(cartId, change);
+
+function runOrderTransaction<T>(
+  operation: (repository: DrizzleOrderRepository) => Promise<T>,
+) {
+  return getDb().transaction((tx) => operation(new DrizzleOrderRepository(tx)));
+}
+
+export const placePendingOrder = (command: PlacePendingOrderCommand) =>
+  placePendingOrderUseCase(runOrderTransaction, () => new Date())(command);
+
+export const expirePendingOrder = (orderId: string) =>
+  expirePendingOrderUseCase(runOrderTransaction, () => new Date())(orderId);
+
+export const sweepExpiredOrders = sweepExpiredOrdersUseCase({
+  listDue: (cutoff, limit) =>
+    new DrizzleOrderRepository(getDb()).listDueOrderIds(cutoff, limit),
+  expire: expirePendingOrder,
+  now: () => new Date(),
+  onFailure: (orderId, error) =>
+    apiLogger.error("Expired order release failed", { orderId, error }),
+});
+
+export const quoteGuestDelivery = quoteGuestDeliveryUseCase({
+  readCart: readGuestCart,
+  quoteCoupon: (input) => quoteCheckoutCoupon(getDb(), input, false),
+  listActiveRates: listActiveDeliveryRates,
+});
+
+export { listDeliveryRates };
+export const saveDeliveryRate = saveDeliveryRateUseCase((rate) =>
+  upsertDeliveryRate({ ...rate, id: randomUUID() }),
+);
+
+export const readAdminOrders = readAdminOrdersUseCase((before, limit) =>
+  new DrizzleOrderRepository(getDb()).listAdminOrders(before, limit),
+);
+
+export const readAdminOrder = readAdminOrderUseCase((id) =>
+  new DrizzleOrderRepository(getDb()).findAdminOrder(id),
+);
+
+export const applyVerifiedPayment = applyVerifiedPaymentUseCase(
+  runOrderTransaction,
+  () => new Date(),
+);
+
+export const advanceFulfillment = advanceFulfillmentUseCase(
+  (operation) =>
+    runOrderTransaction((repository) =>
+      operation(repository.fulfillmentWriter()),
+    ),
+  () => new Date(),
+);
+
+export const readGuestOrder = readGuestOrderUseCase((cartId, id) =>
+  new DrizzleOrderRepository(getDb()).findGuestOrder(cartId, id, new Date()),
+);
+
+export const listCustomerOrders = (customerId: string, before?: number) =>
+  new DrizzleOrderRepository(getDb()).listCustomerOrders(customerId, before);
+
+export const readCustomerOrder = (customerId: string, orderId: string) =>
+  new DrizzleOrderRepository(getDb()).findCustomerOrder(customerId, orderId);

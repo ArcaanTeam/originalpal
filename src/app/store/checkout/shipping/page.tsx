@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { isGuestOrderSubmissionEnabled } from "@/lib/infrastructure/env";
+import { listCustomerAddresses } from "@/lib/infrastructure/persistence/customer/drizzleCustomerAddresses";
+import { customerFromCookies } from "@/lib/presentation/http/customer/customerFromCookies";
+import { getDictionary } from "@/lib/presentation/i18n/dictionary";
+import CheckoutShippingPage from "@/lib/presentation/ui/features/shipping/CheckoutShippingPage";
+
+export const metadata: Metadata = {
+  title: getDictionary().shipping.title,
+  robots: { index: false, follow: false },
+};
+
+async function Content() {
+  await connection();
+  const customer = await customerFromCookies();
+  const addresses = customer ? await listCustomerAddresses(customer.id) : [];
+  return (
+    <CheckoutShippingPage
+      addresses={addresses}
+      customerContact={
+        customer
+          ? { recipient: customer.displayName ?? "", mobile: customer.mobile }
+          : undefined
+      }
+      orderSubmissionEnabled={isGuestOrderSubmissionEnabled()}
+    />
+  );
+}
+
+export default function CheckoutShippingRoute() {
+  return (
+    <Suspense
+      fallback={<p role="status">{getDictionary().shipping.loading}</p>}
+    >
+      <Content />
+    </Suspense>
+  );
+}

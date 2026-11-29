@@ -8,6 +8,8 @@ describe("createProductUseCase", () => {
     const save = vi.fn(async (product: Product) => product);
     const createProduct = createProductUseCase({
       productRepository: {
+        findById: vi.fn(),
+        update: vi.fn(),
         findBySlug: vi.fn().mockResolvedValue(null),
         findBySku: vi.fn().mockResolvedValue(null),
         listPublished: vi.fn(),
@@ -34,6 +36,8 @@ describe("createProductUseCase", () => {
   it("rejects a duplicate slug", async () => {
     const createProduct = createProductUseCase({
       productRepository: {
+        findById: vi.fn(),
+        update: vi.fn(),
         findBySlug: vi.fn().mockResolvedValue({ id: "existing" }),
         findBySku: vi.fn().mockResolvedValue(null),
         listPublished: vi.fn(),
@@ -59,6 +63,8 @@ describe("createProductUseCase", () => {
   it("rejects a duplicate SKU", async () => {
     const createProduct = createProductUseCase({
       productRepository: {
+        findById: vi.fn(),
+        update: vi.fn(),
         findBySku: vi.fn().mockResolvedValue({ id: "existing" }),
         findBySlug: vi.fn().mockResolvedValue(null),
         listPublished: vi.fn(),

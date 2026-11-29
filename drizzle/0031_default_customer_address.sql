@@ -1,0 +1,2 @@
+ALTER TABLE "originalpal"."customer_addresses" ADD COLUMN "is_default" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "customer_addresses_one_default_key" ON "originalpal"."customer_addresses" USING btree ("customer_id") WHERE "originalpal"."customer_addresses"."is_default";

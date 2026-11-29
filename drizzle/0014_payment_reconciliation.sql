@@ -1,0 +1,3 @@
+ALTER TABLE "originalpal"."payment_attempts" ADD COLUMN "next_check_at" timestamp (6) with time zone DEFAULT CURRENT_TIMESTAMP + interval '5 minutes' NOT NULL;--> statement-breakpoint
+ALTER TABLE "originalpal"."payment_attempts" ADD COLUMN "resolved_at" timestamp (6) with time zone;--> statement-breakpoint
+CREATE INDEX "payment_attempts_due_idx" ON "originalpal"."payment_attempts" USING btree ("provider","next_check_at") WHERE "originalpal"."payment_attempts"."resolved_at" IS NULL;

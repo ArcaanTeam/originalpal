@@ -12,7 +12,11 @@ import path from "node:path";
 import { PassThrough } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { buildRules, deriveNames } from "./bootstrap/rules.mjs";
+import {
+  buildRules,
+  deriveNames,
+  detectCurrentProjectNames,
+} from "./bootstrap/rules.mjs";
 import { runInit } from "./init.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -78,9 +82,13 @@ describe("scripts/init", () => {
     const tempDir = createTempProjectCopy();
     tempDirs.push(tempDir);
 
+    const current = detectCurrentProjectNames((file) => {
+      const target = path.join(tempDir, file);
+      return existsSync(target) ? readFileSync(target, "utf8") : null;
+    });
     writeFileSync(
       path.join(tempDir, ".env"),
-      'DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:5432/app"\nJWT_SECRET="keep-secret"\nJWT_ISSUER="app-auth"\n',
+      `DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:5432/${current.dbName}"\nJWT_SECRET="keep-secret"\nJWT_ISSUER="${current.jwtIssuer}"\n`,
     );
 
     const firstIo = makeIo("acme-crm\nAcme CRM\nCustomer desk\nacme_crm\ny\n");
@@ -103,6 +111,17 @@ describe("scripts/init", () => {
     expect(
       readFileSync(path.join(tempDir, "drizzle/0001_files.sql"), "utf8"),
     ).toContain('"acme_crm"."files"');
+    expect(
+      readFileSync(path.join(tempDir, "drizzle/0002_products.sql"), "utf8"),
+    ).toContain('CREATE TABLE "acme_crm"."products"');
+    expect(
+      JSON.parse(
+        readFileSync(
+          path.join(tempDir, "drizzle/meta/0002_snapshot.json"),
+          "utf8",
+        ),
+      ).tables,
+    ).toHaveProperty(["acme_crm.products"]);
     expect(readFileSync(path.join(tempDir, ".env"), "utf8")).toContain(
       'JWT_SECRET="keep-secret"',
     );
@@ -112,6 +131,25 @@ describe("scripts/init", () => {
     expect(readFileSync(path.join(tempDir, ".env"), "utf8")).toContain(
       "5432/acme_crm",
     );
+
+    const variantPath = path.join(
+      tempDir,
+      "drizzle/0003_default_product_variants.sql",
+    );
+    const variantSnapshotPath = path.join(
+      tempDir,
+      "drizzle/meta/0003_snapshot.json",
+    );
+    expect(readFileSync(variantPath, "utf8")).toContain(
+      'EXECUTE FUNCTION "acme_crm"."sync_default_product_variant"()',
+    );
+    function variantCheck() {
+      const snapshot = JSON.parse(readFileSync(variantSnapshotPath, "utf8"));
+      return Object.values(snapshot.tables).find(
+        (table) => table.name === "product_variants",
+      ).checkConstraints.product_variants_default_identity.value;
+    }
+    expect(variantCheck()).toContain('"acme_crm"."product_variants"');
 
     // Rename a second time from acme-crm -> beta-portal using defaults.
     const secondIo = makeIo("beta-portal\n\n\n\ny\n");
@@ -125,6 +163,7 @@ describe("scripts/init", () => {
 
     expect(second.status).toBe("updated");
     expect(second.warnings).toEqual([]);
+    expect(variantCheck()).toContain('"beta_portal"."product_variants"');
     expect(
       JSON.parse(readFileSync(path.join(tempDir, "package.json"), "utf8")).name,
     ).toBe("beta-portal");
@@ -209,6 +248,10 @@ describe("scripts/init", () => {
     const tempDir = createTempProjectCopy();
     tempDirs.push(tempDir);
 
+    const originalPackage = readFileSync(
+      path.join(tempDir, "package.json"),
+      "utf8",
+    );
     const io = makeIo("orbit-app\n\n\n\nn\n");
     const result = await runInit([], {
       root: tempDir,
@@ -219,8 +262,8 @@ describe("scripts/init", () => {
     });
 
     expect(result.status).toBe("aborted");
-    expect(
-      JSON.parse(readFileSync(path.join(tempDir, "package.json"), "utf8")).name,
-    ).toBe("nextjs-starter");
+    expect(readFileSync(path.join(tempDir, "package.json"), "utf8")).toBe(
+      originalPackage,
+    );
   });
 });

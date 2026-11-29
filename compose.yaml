@@ -44,6 +44,20 @@ services:
       db:
         condition: service_healthy
 
+  order-expiry:
+    profiles: ["jobs"]
+    image: node:24-alpine
+    init: true
+    restart: unless-stopped
+    environment:
+      ORDER_EXPIRY_TOKEN: ${ORDER_EXPIRY_TOKEN:-}
+    volumes:
+      - ./scripts/order-expiry-worker.mjs:/worker.mjs:ro
+    command: ["node", "/worker.mjs"]
+    depends_on:
+      app:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   uploads_data:

@@ -10,15 +10,27 @@ import {
   REFRESH_TOKEN_COOKIE,
   ACCESS_TOKEN_TYPE,
 } from "@/lib/infrastructure/auth/constants";
+import { DrizzleProductRepository } from "@/lib/infrastructure/persistence/product/drizzleProductRepository";
 import {
   getApiRoutePermissions,
   getPageRoutePermissions,
 } from "@/lib/presentation/auth/route-permissions";
 
 const PUBLIC_PATHS = [
+  "/robots.txt",
+  "/sitemap.xml",
   "/login",
   "/store",
   "/api/store/products",
+  "/api/store/customer/auth",
+  "/api/store/customer/returns",
+  "/api/store/reviews",
+  "/api/store/cart",
+  "/api/store/checkout/shipping",
+  "/api/store/checkout/order",
+  "/api/store/checkout/payment/fake",
+  "/api/store/checkout/payment/zarinpal/start",
+  "/api/store/checkout/payment/zarinpal/return",
   "/api/auth/login",
   "/api/auth/refresh",
 ];
@@ -98,6 +110,31 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (pathname.startsWith("/_next/") || pathname.startsWith("/favicon.ico")) {
+    return NextResponse.next();
+  }
+
+  if (request.method === "GET" || request.method === "HEAD") {
+    const productPath = /^\/store\/product\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(
+      pathname,
+    );
+    const slug = productPath?.[1];
+    if (slug && slug.length <= 160) {
+      const current =
+        await new DrizzleProductRepository().findPublishedSlugRedirect(slug);
+      if (current) {
+        const target = request.nextUrl.clone();
+        target.pathname = `/store/product/${encodeURIComponent(current)}`;
+        return NextResponse.redirect(target, 308);
+      }
+    }
+  }
+
+  // This internal route uses a dedicated bearer credential in its handler.
+  if (
+    pathname === "/api/internal/orders/expire" ||
+    pathname === "/api/internal/payments/reconcile" ||
+    pathname === "/api/internal/notifications/receipts"
+  ) {
     return NextResponse.next();
   }
 

@@ -1,0 +1,4 @@
+ALTER TABLE "originalpal"."order_notification_outbox" ADD COLUMN "next_delivery_at" timestamp (6) with time zone DEFAULT now() NOT NULL;--> statement-breakpoint
+ALTER TABLE "originalpal"."order_notification_outbox" ADD COLUMN "delivered_at" timestamp (6) with time zone;--> statement-breakpoint
+ALTER TABLE "originalpal"."order_notification_outbox" ADD COLUMN "delivery_attempts" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+CREATE INDEX "order_notification_outbox_due_idx" ON "originalpal"."order_notification_outbox" USING btree ("next_delivery_at") WHERE "originalpal"."order_notification_outbox"."delivered_at" IS NULL;

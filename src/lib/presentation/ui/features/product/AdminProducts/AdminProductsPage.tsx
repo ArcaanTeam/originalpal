@@ -1,0 +1,207 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import useGetAdminProduct from "@/lib/presentation/data/feature/product/useGetAdminProduct";
+import useGetAdminProducts, {
+  type AdminProductDto,
+} from "@/lib/presentation/data/feature/product/useGetAdminProducts";
+import useSaveAdminProduct from "@/lib/presentation/data/feature/product/useSaveAdminProduct";
+import { getDictionary } from "@/lib/presentation/i18n/dictionary";
+import { Button } from "@/lib/presentation/ui/components/ui/button";
+import ProductDetailUI from "@/lib/presentation/ui/features/commerce/ProductDetailUI";
+import AdminProductsUI, { ProductFormUI, type ProductFormView } from "./index";
+
+const dictionary = getDictionary();
+const labels = dictionary.products;
+const priceFormatter = new Intl.NumberFormat("fa-IR");
+const statusLabels = {
+  Draft: labels.draft,
+  Published: labels.published,
+  Archived: labels.archived,
+};
+const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({
+  value,
+  label,
+}));
+
+function AdminProductsList() {
+  const { products, succeed, retry } = useGetAdminProducts();
+  return (
+    <AdminProductsUI
+      translations={labels}
+      rows={products.map((product) => ({
+        id: product.id,
+        name: product.name,
+        sku: product.sku,
+        slug: product.slug,
+        price: priceFormatter.format(product.price_toman),
+        status: statusLabels[product.status],
+        editHref: `/admin/products/${encodeURIComponent(product.id)}/edit`,
+      }))}
+      succeed={succeed}
+      onClickRetry={retry}
+    />
+  );
+}
+
+function AdminProductEditor({ product }: { product?: AdminProductDto }) {
+  const router = useRouter();
+  const [original] = useState(product);
+  const { save, isSaving, errorReason, reset } = useSaveAdminProduct(original);
+  const [invalid, setInvalid] = useState(false);
+
+  async function submit(values: ProductFormView) {
+    reset();
+    const name = values.name.trim();
+    const sku = values.sku.trim();
+    const slug = values.slug.trim().toLowerCase();
+    const digits = values.price
+      .trim()
+      .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+      .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+    const price = Number(digits);
+    const imageUrl = values.imageUrl.trim();
+    const imageAlt = values.imageAlt.trim();
+    const image =
+      imageUrl || imageAlt ? { url: imageUrl, alt: imageAlt } : null;
+    const invalidForm =
+      !name ||
+      !sku ||
+      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ||
+      !/^\d+$/.test(digits) ||
+      !Number.isSafeInteger(price) ||
+      Boolean(image && (!/^https:\/\//i.test(image.url) || !image.alt));
+    setInvalid(invalidForm);
+    if (invalidForm) return;
+
+    try {
+      await save({
+        name,
+        sku,
+        slug,
+        price_toman: price,
+        description: values.description.trim(),
+        ...((original || image) && { image }),
+        status:
+          original && values.status === "Published"
+            ? "Published"
+            : original && values.status === "Archived"
+              ? "Archived"
+              : "Draft",
+      });
+    } catch {
+      return;
+    }
+    router.push("/admin/products");
+  }
+
+  return (
+    <ProductFormUI
+      translations={labels}
+      isSaving={isSaving}
+      title={original ? labels.edit : labels.create}
+      saveLabel={original ? labels.saveChanges : labels.save}
+      seoHref={
+        original
+          ? `/admin/products/${encodeURIComponent(original.id)}/seo`
+          : undefined
+      }
+      discountHref={
+        original
+          ? `/admin/products/${encodeURIComponent(original.id)}/discount`
+          : undefined
+      }
+      previewHref={
+        original
+          ? `/admin/products/${encodeURIComponent(original.id)}/preview`
+          : undefined
+      }
+      initialValues={
+        original && {
+          name: original.name,
+          sku: original.sku,
+          slug: original.slug,
+          price: String(original.price_toman),
+          description: original.description,
+          imageUrl: original.image?.url ?? "",
+          imageAlt: original.image?.alt ?? "",
+          status: original.status,
+        }
+      }
+      statusOptions={original ? statusOptions : undefined}
+      error={
+        invalid
+          ? labels.invalidForm
+          : errorReason &&
+            (dictionary.errors.reasons[errorReason] || labels.saveError)
+      }
+      onSubmit={submit}
+    />
+  );
+}
+
+function AdminProductDetails({
+  productId,
+  mode,
+}: {
+  productId: string;
+  mode: "edit" | "preview";
+}) {
+  const { product, isLoading, notFound, retry } = useGetAdminProduct(productId);
+  if (product && mode === "preview") {
+    return (
+      <ProductDetailUI
+        translations={dictionary.store}
+        backHref={`/admin/products/${encodeURIComponent(productId)}/edit`}
+        backLabel={labels.backToEdit}
+        previewNotice={`${labels.savedPreview} · ${statusLabels[product.status]}`}
+        product={{
+          name: product.name,
+          sku: product.sku,
+          description: product.description,
+          image: product.image ?? undefined,
+          priceLabel: `${priceFormatter.format(product.price_toman)} ${dictionary.store.toman}`,
+        }}
+      />
+    );
+  }
+  if (product) return <AdminProductEditor key={productId} product={product} />;
+  if (isLoading) return <p role="status">{labels.loading}</p>;
+
+  return (
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-8">
+      <Link href="/admin/products" className="w-fit text-brand hover:underline">
+        {labels.back}
+      </Link>
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
+        <p role="alert">{notFound ? labels.notFound : labels.editLoadError}</p>
+        {!notFound && (
+          <Button variant="outline" onClick={retry}>
+            {labels.retry}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+type AdminProductsPageProps =
+  { mode: "list" | "create" } | { mode: "edit" | "preview"; productId: string };
+
+export default function AdminProductsPage(props: AdminProductsPageProps) {
+  if (props.mode === "preview") {
+    return <AdminProductDetails mode="preview" productId={props.productId} />;
+  }
+
+  return (
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-8">
+      {props.mode === "list" && <AdminProductsList />}
+      {props.mode === "create" && <AdminProductEditor />}
+      {props.mode === "edit" && (
+        <AdminProductDetails mode="edit" productId={props.productId} />
+      )}
+    </main>
+  );
+}

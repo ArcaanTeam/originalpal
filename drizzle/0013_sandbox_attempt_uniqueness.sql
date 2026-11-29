@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "payment_attempts_sandbox_order_key" ON "originalpal"."payment_attempts" USING btree ("order_id") WHERE "originalpal"."payment_attempts"."provider" = 'zarinpal-sandbox';

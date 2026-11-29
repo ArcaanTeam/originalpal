@@ -22,10 +22,19 @@ describe("route permissions", () => {
       Permission.UsersManage,
     ]);
     expect(getPageRoutePermissions("/admin/orders/1048")).toEqual([
-      Permission.UsersManage,
+      Permission.ProductsManage,
     ]);
     expect(getPageRoutePermissions("/admin/products/new")).toEqual([
-      Permission.UsersManage,
+      Permission.ProductsManage,
+    ]);
+  });
+
+  it("protects the review queue and moderation endpoint", () => {
+    expect(getPageRoutePermissions("/admin/reviews")).toEqual([
+      Permission.ProductsManage,
+    ]);
+    expect(getApiRoutePermissions("/api/admin/reviews")).toEqual([
+      Permission.ProductsManage,
     ]);
   });
 

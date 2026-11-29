@@ -1,0 +1,3 @@
+ALTER TABLE "originalpal"."orders" DROP CONSTRAINT "orders_totals_valid";--> statement-breakpoint
+ALTER TABLE "originalpal"."orders" ADD COLUMN "discount_toman" numeric(24, 0) DEFAULT '0' NOT NULL;--> statement-breakpoint
+ALTER TABLE "originalpal"."orders" ADD CONSTRAINT "orders_totals_valid" CHECK ("originalpal"."orders"."payable_toman" + "originalpal"."orders"."discount_toman" >= "originalpal"."orders"."items_total_toman" AND "originalpal"."orders"."items_total_toman" >= 0 AND "originalpal"."orders"."payable_toman" >= 0 AND "originalpal"."orders"."discount_toman" >= 0);

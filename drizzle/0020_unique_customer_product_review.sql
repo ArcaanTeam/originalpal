@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "product_reviews_product_customer_key" ON "originalpal"."product_reviews" USING btree ("product_id","customer_id");

@@ -7,9 +7,11 @@ export function productRecordToDomain(record: ProductRow): Product {
   if (!PRODUCT_STATUSES.includes(record.status)) {
     throw new Error(`unsupported product status: ${record.status}`);
   }
+  const { imageUrl, imageAlt, ...product } = record;
   return {
-    ...record,
-    status: record.status,
+    ...product,
+    ...(imageUrl !== null &&
+      imageAlt !== null && { image: { url: imageUrl, alt: imageAlt } }),
   };
 }
 
@@ -20,6 +22,8 @@ export function productToRecord(product: Product): ProductRow {
     slug: product.slug,
     name: product.name,
     description: product.description,
+    imageUrl: product.image?.url ?? null,
+    imageAlt: product.image?.alt ?? null,
     priceToman: product.priceToman,
     status: product.status,
     createdAt: product.createdAt,

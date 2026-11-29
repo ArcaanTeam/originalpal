@@ -8,6 +8,21 @@ const serverEnvSchema = z.object({
     .trim()
     .min(1, "DATABASE_URL is required")
     .url("DATABASE_URL must be a valid URL"),
+  STOREFRONT_ORIGIN: z
+    .url({ protocol: /^https?$/ })
+    .refine((value) => {
+      const url = new URL(value);
+      return (
+        url.pathname === "/" &&
+        !url.search &&
+        !url.hash &&
+        !url.username &&
+        !url.password
+      );
+    }, "STOREFRONT_ORIGIN must be an HTTP origin without a path")
+    .optional(),
+  ENABLE_GUEST_ORDER_SUBMISSION: z.enum(["true", "false"]).optional(),
+  ORDER_EXPIRY_TOKEN: z.string().trim().min(32).optional(),
   JWT_SECRET: z
     .string()
     .trim()
@@ -60,6 +75,10 @@ export function assertRequiredEnv(): ServerEnv {
   if (shouldSkipEnvValidation()) {
     return {
       DATABASE_URL: process.env.DATABASE_URL?.trim() ?? "",
+      STOREFRONT_ORIGIN: process.env.STOREFRONT_ORIGIN,
+      ORDER_EXPIRY_TOKEN: process.env.ORDER_EXPIRY_TOKEN?.trim(),
+      ENABLE_GUEST_ORDER_SUBMISSION:
+        process.env.ENABLE_GUEST_ORDER_SUBMISSION === "true" ? "true" : "false",
       JWT_SECRET:
         process.env.JWT_SECRET?.trim() ??
         "app-test-secret-minimum-32-characters!!",
@@ -113,4 +132,12 @@ export function getUploadConfig() {
     uploadDir: env.UPLOAD_DIR,
     maxFileSizeBytes: env.UPLOAD_MAX_FILE_SIZE_BYTES,
   };
+}
+
+export function isGuestOrderSubmissionEnabled() {
+  const env = getServerEnv();
+  return (
+    env.ENABLE_GUEST_ORDER_SUBMISSION === "true" &&
+    Boolean(env.ORDER_EXPIRY_TOKEN)
+  );
 }

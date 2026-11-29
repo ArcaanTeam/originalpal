@@ -4,12 +4,18 @@ import { invalidInput } from "@/lib/domain/errors";
 export const PRODUCT_STATUSES = ["Draft", "Published", "Archived"] as const;
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
 
+export interface ProductImage {
+  url: string;
+  alt: string;
+}
+
 export interface Product {
   id: string;
   sku: string;
   slug: string;
   name: string;
   description: string;
+  image?: ProductImage;
   priceToman: number;
   status: ProductStatus;
   createdAt: Date;
@@ -22,6 +28,7 @@ export interface CreateProductInput {
   slug: string;
   name: string;
   description: string;
+  image?: ProductImage | null;
   priceToman: number;
   createdAt: Date;
   status?: ProductStatus;
@@ -48,15 +55,39 @@ export function createProduct(input: CreateProductInput): Product {
     throw invalidInput("invalid product status");
   }
 
+  const image = input.image ? normalizeImage(input.image) : undefined;
+
   return {
     id: input.id,
     sku,
     slug,
     name,
     description: input.description.trim(),
+    ...(image && { image }),
     priceToman: input.priceToman,
     status: input.status ?? "Draft",
     createdAt: input.createdAt,
     updatedAt: input.createdAt,
   };
+}
+
+function normalizeImage(input: ProductImage): ProductImage {
+  const alt = input.alt.trim();
+  if (!alt || alt.length > 300) {
+    throw invalidInput("product image alt text must have 1–300 characters");
+  }
+
+  const value = input.url.trim();
+  const url = URL.parse(value);
+  if (
+    !url ||
+    url.protocol !== "https:" ||
+    url.username ||
+    url.password ||
+    !/^https:\/\//i.test(value) ||
+    url.href.length > 2048
+  ) {
+    throw invalidInput("product image must use a public HTTPS URL");
+  }
+  return { url: url.href, alt };
 }

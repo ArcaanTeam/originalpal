@@ -1,0 +1,1 @@
+ALTER TABLE "originalpal"."customers" ADD COLUMN "display_name" varchar(120);

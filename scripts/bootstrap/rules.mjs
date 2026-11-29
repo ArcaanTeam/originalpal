@@ -272,19 +272,53 @@ export function buildRenameRules(current, next) {
       file: "drizzle/0000_baseline.sql",
       replacements: [
         [
-          `CREATE SCHEMA ${currentSchemaQuoted};`,
-          `CREATE SCHEMA ${schemaQuoted};`,
+          `CREATE SCHEMA IF NOT EXISTS ${currentSchemaQuoted};`,
+          `CREATE SCHEMA IF NOT EXISTS ${schemaQuoted};`,
         ],
         [`${currentSchemaQuoted}.`, `${schemaQuoted}.`],
       ],
     },
-    {
-      file: "drizzle/0001_files.sql",
+    ...[
+      "0001_files",
+      "0002_products",
+      "0003_default_product_variants",
+      "0004_product_images",
+      "0005_catalog_categories",
+      "0006_catalog_inventory",
+      "0007_guest_carts",
+      "0008_pending_orders",
+      "0009_delivery_rates",
+      "0010_payment_receipts",
+      "0011_order_fulfillment",
+    ].map((migration) => ({
+      file: `drizzle/${migration}.sql`,
       replacements: [[`${currentSchemaQuoted}.`, `${schemaQuoted}.`]],
-    },
-    {
-      file: "drizzle/meta/0000_snapshot.json",
+    })),
+    ...[
+      "0000",
+      "0001",
+      "0002",
+      "0003",
+      "0004",
+      "0005",
+      "0006",
+      "0007",
+      "0008",
+      "0009",
+      "0010",
+      "0011",
+    ].map((version) => ({
+      file: `drizzle/meta/${version}_snapshot.json`,
       replacements: [
+        // Drizzle stores schema-qualified check expressions as JSON strings.
+        ...(version >= "0003"
+          ? [
+              [
+                `${JSON.stringify(currentSchemaQuoted).slice(1, -1)}.`,
+                `${JSON.stringify(schemaQuoted).slice(1, -1)}.`,
+              ],
+            ]
+          : []),
         [`"${current.schema}.`, `"${schema}.`],
         [`"schema": ${currentSchemaQuoted}`, `"schema": ${schemaQuoted}`],
         [`"schemaTo": ${currentSchemaQuoted}`, `"schemaTo": ${schemaQuoted}`],
@@ -297,23 +331,7 @@ export function buildRenameRules(current, next) {
           `${schemaQuoted}: ${schemaQuoted}`,
         ],
       ],
-    },
-    {
-      file: "drizzle/meta/0001_snapshot.json",
-      replacements: [
-        [`"${current.schema}.`, `"${schema}.`],
-        [`"schema": ${currentSchemaQuoted}`, `"schema": ${schemaQuoted}`],
-        [`"schemaTo": ${currentSchemaQuoted}`, `"schemaTo": ${schemaQuoted}`],
-        [
-          `"typeSchema": ${currentSchemaQuoted}`,
-          `"typeSchema": ${schemaQuoted}`,
-        ],
-        [
-          `${currentSchemaQuoted}: ${currentSchemaQuoted}`,
-          `${schemaQuoted}: ${schemaQuoted}`,
-        ],
-      ],
-    },
+    })),
     // Auth cookies, JWT issuer, browser storage keys
     {
       file: "src/lib/infrastructure/auth/constants.ts",

@@ -1,0 +1,83 @@
+import { cookies } from "next/headers";
+import Link from "next/link";
+import {
+  isCustomerAuthEnabled,
+  readCustomerSession,
+} from "@/lib/infrastructure/customer/customerAuthDependencies";
+import {
+  customerSessionCookie,
+  parseCustomerSessionToken,
+} from "@/lib/presentation/http/customer/customerAuth";
+import { getDictionary } from "@/lib/presentation/i18n/dictionary";
+import CustomerAuth from "./CustomerAuth";
+
+export default async function CustomerAccountPage() {
+  const labels = getDictionary();
+  const jar = await cookies();
+  const token = parseCustomerSessionToken(
+    jar.get(customerSessionCookie)?.value,
+  );
+  const customer = token ? await readCustomerSession(token) : null;
+
+  return (
+    <main className="min-h-svh bg-[#fbfbf9] px-4 py-8 text-[#263630]">
+      <div className="mx-auto max-w-md space-y-5">
+        <Link
+          href="/store"
+          className="inline-flex min-h-11 items-center font-semibold text-[#087e68] hover:underline"
+        >
+          {labels.store.backToStore}
+        </Link>
+        <section className="space-y-4 rounded-xl border border-[#eeece7] bg-white p-5">
+          <h1 className="text-2xl font-bold">
+            {customer ? labels.customer.account : labels.customer.signIn}
+          </h1>
+          {customer?.displayName && (
+            <p className="font-semibold">{customer.displayName}</p>
+          )}
+          {customer && (
+            <Link
+              href="/store/account/profile/edit"
+              className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
+            >
+              ویرایش پروفایل
+            </Link>
+          )}
+          {customer && (
+            <Link
+              href="/store/account/orders"
+              className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
+            >
+              سفارش‌های من
+            </Link>
+          )}
+          {customer && (
+            <Link
+              href="/store/account/addresses"
+              className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
+            >
+              نشانی‌های من
+            </Link>
+          )}
+          {customer && (
+            <Link
+              href="/store/account/wishlist"
+              className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
+            >
+              علاقه‌مندی‌ها
+            </Link>
+          )}
+          {isCustomerAuthEnabled() ? (
+            <CustomerAuth
+              key={customer?.id ?? "guest"}
+              mobile={customer?.mobile}
+              labels={labels.customer}
+            />
+          ) : (
+            <p>{labels.customer.unavailable}</p>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}

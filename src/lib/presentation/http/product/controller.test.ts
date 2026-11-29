@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { Permission } from "@/lib/domain/auth/permission";
 import type { Product } from "@/lib/domain/entity/product";
 import {
   createProductHandler,
+  getAdminProductHandler,
+  updateProductHandler,
   listAdminProductsHandler,
   listStoreProductsHandler,
 } from "./controller";
@@ -77,5 +78,69 @@ describe("product controller", () => {
       priceToman: product.priceToman,
       status: "Draft",
     });
+  });
+});
+
+describe("admin product detail", () => {
+  const id = "f1057750-8083-4965-a195-615af494b295";
+  const body = {
+    sku: "SKU-1",
+    slug: "phone-a55",
+    name: "Galaxy A55",
+    description: "Phone",
+    price_toman: 23890000,
+    status: "Published",
+    expected_updated_at: "2026-01-01T00:00:00.000Z",
+  };
+
+  function request(payload: unknown) {
+    return new Request("http://localhost", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  it("blocks members from reading drafts", async () => {
+    const getAdminProduct = vi.fn();
+    const response = await getAdminProductHandler(
+      { getAdminProduct },
+      { ...admin, role: "Member" },
+      id,
+    );
+    expect(response.status).toBe(403);
+    expect(getAdminProduct).not.toHaveBeenCalled();
+  });
+
+  it("passes full product data and the expected version into the application", async () => {
+    const updateProduct = vi.fn().mockResolvedValue(product);
+    const response = await updateProductHandler(
+      { updateProduct },
+      admin,
+      id,
+      request(body),
+    );
+    expect(response.status).toBe(200);
+    expect(updateProduct).toHaveBeenCalledWith({
+      id,
+      sku: body.sku,
+      slug: body.slug,
+      name: body.name,
+      description: body.description,
+      priceToman: body.price_toman,
+      status: body.status,
+      expectedUpdatedAt: product.updatedAt,
+    });
+  });
+
+  it("rejects writes without a valid version", async () => {
+    const updateProduct = vi.fn();
+    const response = await updateProductHandler(
+      { updateProduct },
+      admin,
+      id,
+      request({ ...body, expected_updated_at: undefined }),
+    );
+    expect(response.status).toBe(400);
+    expect(updateProduct).not.toHaveBeenCalled();
   });
 });

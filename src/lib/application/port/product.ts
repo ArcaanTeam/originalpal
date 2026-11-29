@@ -8,5 +8,6 @@ export interface ProductRepository {
   listPublished(): Promise<Product[]>;
   listAll(): Promise<Product[]>;
   save(product: Product): Promise<Product>;
+  update(product: Product, expectedUpdatedAt: Date): Promise<Product | null>;
   deleteById(id: string): Promise<boolean>;
 }

@@ -1,16 +1,24 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
   check,
   foreignKey,
   index,
+  integer,
+  jsonb,
+  numeric,
   pgSchema,
+  primaryKey,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+
+import { ORDER_STATUSES, type ShippingAddressSnapshot, type ShippingQuoteSnapshot } from "@/lib/domain/order/order";
 
 /**
  * Application database schema. Every table lives in the `app` Postgres
@@ -102,6 +110,8 @@ export const products = appSchema.table(
     slug: varchar("slug", { length: 160 }).notNull(),
     name: varchar("name", { length: 200 }).notNull(),
     description: text("description").notNull().default(""),
+    imageUrl: varchar("image_url", { length: 2048 }),
+    imageAlt: varchar("image_alt", { length: 300 }),
     priceToman: bigint("price_toman", { mode: "number" }).notNull(),
     status: productStatus("status").notNull().default("Draft"),
     createdAt: createdAt(),
@@ -112,8 +122,263 @@ export const products = appSchema.table(
   (t) => [
     uniqueIndex("products_sku_key").on(t.sku),
     uniqueIndex("products_slug_key").on(t.slug),
+    check("products_image_pair", sql`(${t.imageUrl} IS NULL) = (${t.imageAlt} IS NULL)`),
     index("products_status_created_at_idx").on(t.status, t.createdAt),
     check("products_price_toman_nonnegative", sql`${t.priceToman} >= 0`),
+  ],
+);
+
+export const productVariants = appSchema.table(
+  "product_variants",
+  {
+    id: uuid("id").primaryKey(),
+    productId: uuid("product_id").notNull(),
+    isDefault: boolean("is_default").notNull().default(false),
+    sku: varchar("sku", { length: 80 }).notNull(),
+    priceToman: bigint("price_toman", { mode: "number" }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: createdAt("updated_at"),
+  },
+  (t) => [
+    foreignKey({
+      name: "product_variants_product_id_fkey",
+      columns: [t.productId],
+      foreignColumns: [products.id],
+    }).onDelete("cascade"),
+    uniqueIndex("product_variants_sku_key").on(t.sku),
+    index("product_variants_product_id_idx").on(t.productId),
+    check("product_variants_default_identity", sql`${t.isDefault} = (${t.id} = ${t.productId})`),
+    check("product_variants_price_toman_nonnegative", sql`${t.priceToman} >= 0`),
+  ],
+);
+
+export const categories = appSchema.table(
+  "categories",
+  {
+    id: uuid("id").primaryKey(),
+    parentId: uuid("parent_id"),
+    path: varchar("path", { length: 295 }).notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    slug: varchar("slug", { length: 160 }).notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "categories_parent_id_fkey",
+      columns: [t.parentId],
+      foreignColumns: [t.id],
+    }).onDelete("restrict"),
+    uniqueIndex("categories_slug_key").on(t.slug),
+    uniqueIndex("categories_path_key").on(t.path),
+    index("categories_parent_id_idx").on(t.parentId),
+  ],
+);
+
+export const categoryProducts = appSchema.table(
+  "category_products",
+  {
+    categoryId: uuid("category_id").notNull().references(() => categories.id, { onDelete: "cascade" }),
+    productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.categoryId, t.productId] }),
+    index("category_products_product_id_idx").on(t.productId),
+  ],
+);
+
+export const stockItems = appSchema.table(
+  "stock_items",
+  {
+    variantId: uuid("variant_id").primaryKey().references(() => productVariants.id, { onDelete: "restrict" }),
+    onHand: integer("on_hand").notNull().default(0),
+    reserved: integer("reserved").notNull().default(0),
+    lowThreshold: integer("low_threshold").notNull().default(5),
+  },
+  (t) => [
+    check("stock_items_available_nonnegative", sql`${t.onHand} >= ${t.reserved} AND ${t.reserved} >= 0`),
+    check("stock_items_threshold_nonnegative", sql`${t.lowThreshold} >= 0`),
+  ],
+);
+
+export const stockAdjustments = appSchema.table(
+  "stock_adjustments",
+  {
+    id: uuid("id").primaryKey(),
+    variantId: uuid("variant_id").notNull().references(() => productVariants.id, { onDelete: "restrict" }),
+    actorId: uuid("actor_id").notNull(),
+    delta: integer("delta").notNull(),
+    reason: varchar("reason", { length: 300 }).notNull(),
+    balanceAfter: integer("balance_after").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("stock_adjustments_variant_created_idx").on(t.variantId, t.createdAt),
+    check("stock_adjustments_valid_amounts", sql`${t.delta} <> 0 AND ${t.balanceAfter} >= 0`),
+  ],
+);
+
+export const carts = appSchema.table(
+  "carts",
+  {
+    id: uuid("id").primaryKey(),
+    expiresAt: timestamptz("expires_at").notNull(),
+    customerId: uuid("customer_id").unique().references(() => customers.id, { onDelete: "cascade" }),
+  },
+  (t) => [index("carts_expires_at_idx").on(t.expiresAt)],
+);
+
+export const cartLines = appSchema.table(
+  "cart_lines",
+  {
+    cartId: uuid("cart_id").notNull().references(() => carts.id, { onDelete: "cascade" }),
+    variantId: uuid("variant_id").notNull().references(() => productVariants.id, { onDelete: "cascade" }),
+    quantity: integer("quantity").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.cartId, t.variantId] }),
+    index("cart_lines_variant_id_idx").on(t.variantId),
+    check("cart_lines_quantity", sql`${t.quantity} BETWEEN 1 AND 99`),
+  ],
+);
+
+export const deliveryRates = appSchema.table(
+  "delivery_rates",
+  {
+    id: uuid("id").primaryKey(),
+    method: varchar("method", { length: 80 }).notNull(),
+    label: varchar("label", { length: 120 }).notNull(),
+    province: varchar("province", { length: 80 }),
+    city: varchar("city", { length: 80 }),
+    priceToman: bigint("price_toman", { mode: "number" }).notNull(),
+    freeAtToman: bigint("free_at_toman", { mode: "number" }),
+    etaDays: integer("eta_days").notNull(),
+    active: boolean("active").notNull().default(true),
+  },
+  (t) => [
+    unique("delivery_rates_method_destination_key").on(t.method, t.province, t.city).nullsNotDistinct(),
+    check("delivery_rates_city_requires_province", sql`${t.city} IS NULL OR ${t.province} IS NOT NULL`),
+    check("delivery_rates_valid_terms", sql`${t.priceToman} BETWEEN 0 AND 9007199254740991 AND (${t.freeAtToman} IS NULL OR ${t.freeAtToman} BETWEEN 0 AND 9007199254740991) AND ${t.etaDays} >= 1`),
+  ],
+);
+
+export const orderStatus = appSchema.enum("OrderStatus", ORDER_STATUSES);
+
+export const orders = appSchema.table(
+  "orders",
+  {
+    id: uuid("id").primaryKey(),
+    number: integer("number").notNull().generatedByDefaultAsIdentity(),
+    cartId: uuid("cart_id").notNull(),
+    customerId: uuid("customer_id").references(() => customers.id, { onDelete: "set null" }),
+    status: orderStatus("status").notNull().default("pending_payment"),
+    address: jsonb("address").$type<ShippingAddressSnapshot>().notNull(),
+    shipping: jsonb("shipping").$type<ShippingQuoteSnapshot>().notNull(),
+    itemsTotalToman: numeric("items_total_toman", { precision: 24, scale: 0 }).notNull(),
+    payableToman: numeric("payable_toman", { precision: 24, scale: 0 }).notNull(),
+    discountToman: numeric("discount_toman", { precision: 24, scale: 0 }).notNull().default("0"),
+    reservationExpiresAt: timestamptz("reservation_expires_at").notNull(),
+    createdAt: createdAt(),
+    updatedAt: createdAt("updated_at"),
+  },
+  (t) => [
+    uniqueIndex("orders_number_key").on(t.number),
+    index("orders_customer_number_idx").on(t.customerId, t.number),
+    index("orders_expiry_idx").on(t.reservationExpiresAt).where(sql`${t.status} = 'pending_payment'`),
+    check("orders_totals_valid", sql`${t.payableToman} + ${t.discountToman} >= ${t.itemsTotalToman} AND ${t.itemsTotalToman} >= 0 AND ${t.payableToman} >= 0 AND ${t.discountToman} >= 0`),
+  ],
+);
+
+export const orderLines = appSchema.table(
+  "order_lines",
+  {
+    orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "restrict" }),
+    variantId: uuid("variant_id").notNull().references(() => productVariants.id, { onDelete: "restrict" }),
+    name: varchar("name", { length: 200 }).notNull(),
+    slug: varchar("slug", { length: 160 }).notNull(),
+    quantity: integer("quantity").notNull(),
+    priceToman: bigint("price_toman", { mode: "number" }).notNull(),
+    listPriceToman: bigint("list_price_toman", { mode: "number" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.orderId, t.variantId] }),
+    index("order_lines_variant_id_idx").on(t.variantId),
+    check("order_lines_list_price_valid", sql`${t.listPriceToman} >= ${t.priceToman}`),
+    check("order_lines_valid_amounts", sql`${t.quantity} > 0 AND ${t.priceToman} >= 0`),
+  ],
+);
+
+export const fulfillmentEvents = appSchema.table(
+  "fulfillment_events",
+  {
+    orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "restrict" }),
+    status: orderStatus("status").notNull(),
+    actorId: uuid("actor_id").notNull(),
+    carrier: varchar("carrier", { length: 100 }),
+    trackingCode: varchar("tracking_code", { length: 100 }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.orderId, t.status] }),
+    check("fulfillment_events_valid_status", sql`${t.status} IN ('processing', 'shipped', 'delivered')`),
+    check("fulfillment_events_tracking", sql`(${t.status} = 'shipped' AND ${t.carrier} IS NOT NULL AND ${t.trackingCode} IS NOT NULL) OR (${t.status} <> 'shipped' AND ${t.carrier} IS NULL AND ${t.trackingCode} IS NULL)`),
+  ],
+);
+
+export const paymentAttempts = appSchema.table(
+  "payment_attempts",
+  {
+    orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "restrict" }),
+    provider: varchar("provider", { length: 80 }).notNull(),
+    authority: varchar("authority", { length: 180 }).notNull(),
+    amountToman: numeric("amount_toman", { precision: 24, scale: 0 }).notNull(),
+    createdAt: createdAt(),
+    nextCheckAt: timestamptz("next_check_at").notNull().default(sql`CURRENT_TIMESTAMP + interval '5 minutes'`),
+    resolvedAt: timestamptz("resolved_at"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.provider, t.authority] }),
+    index("payment_attempts_due_idx").on(t.provider, t.nextCheckAt).where(sql`${t.resolvedAt} IS NULL`),
+    index("payment_attempts_order_idx").on(t.orderId),
+    uniqueIndex("payment_attempts_sandbox_order_key").on(t.orderId).where(sql`${t.provider} = 'zarinpal-sandbox'`),
+    check("payment_attempts_positive_amount", sql`${t.amountToman} > 0`),
+  ],
+);
+
+export const orderNotificationOutbox = appSchema.table(
+  "order_notification_outbox",
+  {
+    orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "restrict" }),
+    kind: varchar("kind", { length: 50 }).notNull(),
+    createdAt: createdAt(),
+    nextDeliveryAt: timestamptz("next_delivery_at").notNull().defaultNow(),
+    deliveredAt: timestamptz("delivered_at"),
+    deliveryAttempts: integer("delivery_attempts").notNull().default(0),
+  },
+  (t) => [
+    index("order_notification_outbox_due_idx").on(t.nextDeliveryAt).where(sql`${t.deliveredAt} IS NULL`),
+    primaryKey({ columns: [t.orderId, t.kind] }),
+    check("order_notification_outbox_kind", sql`${t.kind} IN ('payment_receipt')`),
+  ],
+);
+
+export const paymentReceiptOutcome = appSchema.enum("PaymentReceiptOutcome", [
+  "applied", "amount_mismatch", "reservation_expired", "order_closed",
+]);
+
+export const paymentReceipts = appSchema.table(
+  "payment_receipts",
+  {
+    orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "restrict" }),
+    provider: varchar("provider", { length: 80 }).notNull(),
+    reference: varchar("reference", { length: 180 }).notNull(),
+    amountToman: numeric("amount_toman", { precision: 24, scale: 0 }).notNull(),
+    outcome: paymentReceiptOutcome("outcome").notNull(),
+    recordedAt: createdAt("recorded_at"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.provider, t.reference] }),
+    index("payment_receipts_order_idx").on(t.orderId),
+    uniqueIndex("payment_receipts_applied_order_key").on(t.orderId).where(sql`${t.outcome} = 'applied'`),
+    check("payment_receipts_amount_nonnegative", sql`${t.amountToman} >= 0`),
   ],
 );
 
@@ -121,3 +386,174 @@ export type UserRow = typeof users.$inferSelect;
 export type AuthSessionRow = typeof authSessions.$inferSelect;
 export type FileRow = typeof files.$inferSelect;
 export type ProductRow = typeof products.$inferSelect;
+
+export const customerOtpChallenges = appSchema.table(
+  "customer_otp_challenges",
+  {
+    id: uuid("id").primaryKey(),
+    mobile: varchar("mobile", { length: 11 }).notNull(),
+    codeHash: varchar("code_hash", { length: 64 }).notNull(),
+    expiresAt: timestamptz("expires_at").notNull(),
+    attemptsRemaining: integer("attempts_remaining").notNull(),
+    consumed: boolean("consumed").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("customer_otp_challenges_mobile_created_idx").on(t.mobile, t.createdAt),
+    check("customer_otp_challenges_attempts_valid", sql`${t.attemptsRemaining} >= 0`),
+    check("customer_otp_challenges_expiry_valid", sql`${t.expiresAt} > ${t.createdAt}`),
+  ],
+);
+
+export const customers = appSchema.table("customers", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  mobile: varchar("mobile", { length: 11 }).notNull().unique(),
+  displayName: varchar("display_name", { length: 120 }),
+  createdAt: createdAt(),
+});
+
+export const customerSessions = appSchema.table(
+  "customer_sessions",
+  {
+    tokenHash: varchar("token_hash", { length: 64 }).primaryKey(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+    expiresAt: timestamptz("expires_at").notNull(),
+  },
+  (t) => [
+    index("customer_sessions_customer_id_idx").on(t.customerId),
+    index("customer_sessions_expiry_idx").on(t.expiresAt),
+    check("customer_sessions_expiry_valid", sql`${t.expiresAt} > ${t.createdAt}`),
+  ],
+);
+
+export const reviewStatus = appSchema.enum("ReviewStatus", ["pending", "approved", "rejected"]);
+
+export const productReviews = appSchema.table("product_reviews", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+  customerId: uuid("customer_id").references(() => customers.id, { onDelete: "set null" }),
+  author: varchar("author", { length: 120 }).notNull(),
+  rating: integer("rating").notNull(),
+  title: varchar("title", { length: 160 }).notNull(),
+  body: text("body").notNull(),
+  status: reviewStatus("status").notNull().default("pending"),
+  createdAt: createdAt(),
+}, (t) => [
+  check("product_reviews_rating_range", sql`${t.rating} BETWEEN 1 AND 5`),
+  index("product_reviews_product_status_created_idx").on(t.productId, t.status, t.createdAt),
+    uniqueIndex("product_reviews_product_customer_key").on(t.productId, t.customerId),
+]);
+
+export const customerAddresses = appSchema.table("customer_addresses", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+  label: varchar("label", { length: 80 }).notNull(),
+  address: jsonb("address").$type<ShippingAddressSnapshot>().notNull(),
+  isDefault: boolean("is_default").notNull().default(false),
+  createdAt: createdAt(),
+}, (t) => [index("customer_addresses_customer_idx").on(t.customerId, t.createdAt), uniqueIndex("customer_addresses_one_default_key").on(t.customerId).where(sql`${t.isDefault}`)]);
+
+export const wishlistItems = appSchema.table("wishlist_items", {
+  customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+  productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+  createdAt: createdAt(),
+}, (t) => [
+  primaryKey({ columns: [t.customerId, t.productId] }),
+  index("wishlist_items_customer_created_idx").on(t.customerId, t.createdAt),
+  index("wishlist_items_product_idx").on(t.productId),
+]);
+
+export const unitDiscountMode = appSchema.enum("UnitDiscountMode", ["fixed", "percent"]);
+
+export const productDiscounts = appSchema.table("product_discounts", {
+  productId: uuid("product_id").primaryKey().references(() => products.id, { onDelete: "cascade" }),
+  mode: unitDiscountMode("mode").notNull(),
+  value: bigint("value", { mode: "number" }).notNull(),
+  maxDiscountToman: bigint("max_discount_toman", { mode: "number" }),
+  startsAt: timestamptz("starts_at"),
+  endsAt: timestamptz("ends_at"),
+}, (t) => [
+  check("product_discounts_value_valid", sql`${t.value} BETWEEN 1 AND 9007199254740991 AND (${t.mode} <> 'percent' OR ${t.value} <= 100)`),
+  check("product_discounts_cap_valid", sql`${t.maxDiscountToman} BETWEEN 1 AND 9007199254740991`),
+  check("product_discounts_dates_valid", sql`${t.startsAt} < ${t.endsAt}`),
+]);
+
+export const couponType = appSchema.enum("CouponType", ["fixed", "percent", "free_shipping"]);
+export const couponApplyMode = appSchema.enum("CouponApplyMode", ["code", "automatic"]);
+
+export const coupons = appSchema.table("coupons", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  label: varchar("label", { length: 120 }).notNull(),
+  code: varchar("code", { length: 80 }).unique(),
+  applyMode: couponApplyMode("apply_mode").notNull(),
+  type: couponType("type").notNull(),
+  value: bigint("value", { mode: "number" }).notNull(),
+  minOrderToman: bigint("min_order_toman", { mode: "number" }).notNull().default(0),
+  maxDiscountToman: bigint("max_discount_toman", { mode: "number" }),
+  totalLimit: integer("total_limit"),
+  customerLimit: integer("customer_limit"),
+  startsAt: timestamptz("starts_at"),
+  endsAt: timestamptz("ends_at"),
+  active: boolean("active").notNull().default(false),
+  createdAt: createdAt(),
+}, (t) => [
+  check("coupons_code_matches_apply_mode", sql`(${t.applyMode} = 'automatic' AND ${t.code} IS NULL) OR (${t.applyMode} = 'code' AND ${t.code} IS NOT NULL AND ${t.code} ~ '^[A-Z0-9][A-Z0-9_-]{0,79}$')`),
+  check("coupons_value_valid", sql`(${t.type} = 'free_shipping' AND ${t.value} = 0) OR (${t.type} = 'percent' AND ${t.value} BETWEEN 1 AND 100) OR (${t.type} = 'fixed' AND ${t.value} BETWEEN 1 AND 9007199254740991)`),
+  check("coupons_amounts_valid", sql`${t.minOrderToman} BETWEEN 0 AND 9007199254740991 AND (${t.maxDiscountToman} IS NULL OR ${t.maxDiscountToman} BETWEEN 1 AND 9007199254740991)`),
+  check("coupons_limits_valid", sql`(${t.totalLimit} IS NULL OR ${t.totalLimit} > 0) AND (${t.customerLimit} IS NULL OR ${t.customerLimit} > 0)`),
+  check("coupons_dates_valid", sql`${t.startsAt} < ${t.endsAt}`),
+]);
+
+export const couponProducts = appSchema.table("coupon_products", {
+  couponId: uuid("coupon_id").notNull().references(() => coupons.id, { onDelete: "cascade" }),
+  productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "restrict" }),
+}, (t) => [primaryKey({ columns: [t.couponId, t.productId] })]);
+
+export const couponCategories = appSchema.table("coupon_categories", {
+  couponId: uuid("coupon_id").notNull().references(() => coupons.id, { onDelete: "cascade" }),
+  categoryId: uuid("category_id").notNull().references(() => categories.id, { onDelete: "restrict" }),
+}, (t) => [primaryKey({ columns: [t.couponId, t.categoryId] })]);
+
+export const couponRedemptions = appSchema.table("coupon_redemptions", {
+  orderId: uuid("order_id").primaryKey().references(() => orders.id, { onDelete: "restrict" }),
+  couponId: uuid("coupon_id").notNull().references(() => coupons.id, { onDelete: "restrict" }),
+  customerId: uuid("customer_id").references(() => customers.id, { onDelete: "set null" }),
+  itemsDiscountToman: numeric("items_discount_toman", { precision: 24, scale: 0 }).notNull(),
+  shippingDiscountToman: numeric("shipping_discount_toman", { precision: 24, scale: 0 }).notNull(),
+  createdAt: createdAt(),
+}, (t) => [
+  index("coupon_redemptions_coupon_customer_idx").on(t.couponId, t.customerId),
+  check("coupon_redemptions_positive_discount", sql`${t.itemsDiscountToman} >= 0 AND ${t.shippingDiscountToman} >= 0 AND ${t.itemsDiscountToman} + ${t.shippingDiscountToman} > 0`),
+]);
+
+export const productSlugs = appSchema.table("product_slugs", {
+  slug: varchar("slug", { length: 160 }).primaryKey(),
+  productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+}, (t) => [index("product_slugs_product_idx").on(t.productId)]);
+
+export const productSeo = appSchema.table("product_seo", {
+  productId: uuid("product_id").primaryKey().references(() => products.id, { onDelete: "cascade" }),
+  title: varchar("title", { length: 120 }),
+  description: varchar("description", { length: 320 }),
+  noindex: boolean("noindex").notNull().default(false),
+  updatedAt: createdAt("updated_at"),
+});
+
+export const returnStatus = appSchema.enum("ReturnStatus", ["requested", "approved", "rejected", "received", "refunded"]);
+
+export const returnRequests = appSchema.table("return_requests", {
+  id: uuid("id").primaryKey(),
+  orderId: uuid("order_id").notNull(),
+  variantId: uuid("variant_id").notNull(),
+  quantity: integer("quantity").notNull(),
+  reason: varchar("reason", { length: 120 }).notNull(),
+  description: varchar("description", { length: 3000 }).notNull(),
+  status: returnStatus("status").notNull().default("requested"),
+  createdAt: createdAt(),
+}, (t) => [
+  foreignKey({ columns: [t.orderId, t.variantId], foreignColumns: [orderLines.orderId, orderLines.variantId] }).onDelete("restrict"),
+  unique("return_requests_order_line_key").on(t.orderId, t.variantId),
+  index("return_requests_status_created_idx").on(t.status, t.createdAt),
+  check("return_requests_quantity_positive", sql`${t.quantity} > 0`),
+]);

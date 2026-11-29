@@ -28,3 +28,33 @@ describe("createProduct", () => {
     expect(() => createProduct({ ...input, slug: "Bad slug" })).toThrow("slug");
   });
 });
+
+it("normalizes an HTTPS product image and requires meaningful alt text", () => {
+  const input = {
+    id: "product-1",
+    sku: "sku-1",
+    slug: "phone-a55",
+    name: "Galaxy A55",
+    description: "",
+    priceToman: 100,
+    createdAt: new Date(0),
+  };
+  expect(
+    createProduct({
+      ...input,
+      image: {
+        url: " https://cdn.example.com/phone.webp ",
+        alt: "  نمای پشت گوشی  ",
+      },
+    }).image,
+  ).toEqual({
+    url: "https://cdn.example.com/phone.webp",
+    alt: "نمای پشت گوشی",
+  });
+  for (const image of [
+    { url: "javascript:alert(1)", alt: "Phone" },
+    { url: "https://user:secret@cdn.example.com/phone.webp", alt: "Phone" },
+    { url: "https://cdn.example.com/phone.webp", alt: " " },
+  ])
+    expect(() => createProduct({ ...input, image })).toThrow();
+});

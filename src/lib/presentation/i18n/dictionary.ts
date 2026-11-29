@@ -76,6 +76,213 @@ export type Dictionary = {
     empty: string;
     loadError: string;
   };
+  customer: Record<
+    | "account"
+    | "signIn"
+    | "mobile"
+    | "code"
+    | "send"
+    | "verify"
+    | "resend"
+    | "error"
+    | "logout"
+    | "unavailable",
+    string
+  >;
+  store: {
+    inStock: string;
+    outOfStock: string;
+    catalogTitle: string;
+    search: string;
+    searchResults: string;
+    emptyCatalog: string;
+    noResults: string;
+    viewProduct: string;
+    recentProducts: string;
+    sku: string;
+    backToStore: string;
+    emptyDescription: string;
+    toman: string;
+    notFoundTitle: string;
+    notFoundDescription: string;
+  };
+  orders: {
+    sandboxPayment: Record<
+      "pay" | "pending" | "error" | "cancelled" | "unconfirmed" | "review",
+      string
+    >;
+    demoPayment: Record<"pay" | "pending" | "error", string>;
+    track: string;
+    fulfillment: string;
+    fulfillmentHistory: string;
+    carrier: string;
+    trackingCode: string;
+    fulfillmentAction: Record<"processing" | "shipped" | "delivered", string>;
+    payments: string;
+    receiptDelivery: string;
+    receiptAttempts: string;
+    receiptQueued: string;
+    receiptAwaiting: string;
+    receiptAccepted: string;
+    paymentOutcome: Record<
+      import("@/lib/application/port/payment").PaymentReceiptOutcome,
+      string
+    >;
+    title: string;
+    empty: string;
+    order: string;
+    next: string;
+    expiry: string;
+    back: string;
+    shipping: string;
+    address: string;
+    items: string;
+    subtotal: string;
+    total: string;
+    loading: string;
+    status: Record<import("@/lib/domain/order/order").OrderStatus, string>;
+  };
+  shipping: {
+    methodSelect: string;
+    recipient: string;
+    mobile: string;
+    postalCode: string;
+    addressLine: string;
+    acknowledge: string;
+    submitOrder: string;
+    submitError: string;
+    orderSaved: string;
+    orderPending: string;
+    orderNoPaymentDue: string;
+    orderExpired: string;
+    adminTitle: string;
+    code: string;
+    label: string;
+    freeThreshold: string;
+    deliveryDays: string;
+    active: string;
+    inactive: string;
+    save: string;
+    new: string;
+    edit: string;
+    allDestinations: string;
+    invalidRate: string;
+    saveError: string;
+    title: string;
+    cart: string;
+    province: string;
+    city: string;
+    quote: string;
+    loading: string;
+    empty: string;
+    shippingPrice: string;
+    payable: string;
+    eta: string;
+    error: string;
+  };
+  cart: {
+    quoteShipping: string;
+    title: string;
+    add: string;
+    view: string;
+    saving: string;
+    back: string;
+    empty: string;
+    quantity: string;
+    save: string;
+    remove: string;
+    subtotal: string;
+    estimated: string;
+    continue: string;
+    loading: string;
+    loadError: string;
+    retry: string;
+    unavailableItem: string;
+    unavailable: string;
+    insufficient: string;
+  };
+  inventory: {
+    title: string;
+    catalog: string;
+    empty: string;
+    variant: string;
+    delta: string;
+    deltaHint: string;
+    reason: string;
+    save: string;
+    onHand: string;
+    reserved: string;
+    available: string;
+    low: string;
+    history: string;
+    balance: string;
+    select: string;
+    loading: string;
+    retry: string;
+    loadError: string;
+    invalid: string;
+    saveError: string;
+  };
+  category: {
+    edit: string;
+    save: string;
+    back: string;
+    notFound: string;
+    all: string;
+    title: string;
+    name: string;
+    slug: string;
+    parent: string;
+    root: string;
+    create: string;
+    assign: string;
+    remove: string;
+    category: string;
+    product: string;
+    select: string;
+    empty: string;
+    catalog: string;
+    loadError: string;
+    retry: string;
+    loading: string;
+    emptyProducts: string;
+  };
+  products: {
+    inventory: string;
+    manageCategories: string;
+    manageReviews: string;
+    savedPreview: string;
+    previewLink: string;
+    backToEdit: string;
+    imageUrl: string;
+    imageAlt: string;
+    imageHelp: string;
+    edit: string;
+    saveChanges: string;
+    notFound: string;
+    editLoadError: string;
+    title: string;
+    create: string;
+    name: string;
+    sku: string;
+    slug: string;
+    slugHint: string;
+    price: string;
+    description: string;
+    status: string;
+    draft: string;
+    published: string;
+    archived: string;
+    save: string;
+    saving: string;
+    back: string;
+    loading: string;
+    empty: string;
+    loadError: string;
+    saveError: string;
+    invalidForm: string;
+    retry: string;
+  };
   forbidden: {
     title: string;
     description: string;

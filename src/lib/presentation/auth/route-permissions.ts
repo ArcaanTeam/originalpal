@@ -9,11 +9,23 @@ export type RoutePermissionScope = keyof typeof ROUTE_PERMISSIONS;
 
 const API_ROUTE_PERMISSIONS: Record<string, readonly PermissionKey[]> = {
   "/api/users": ROUTE_PERMISSIONS.usersApi,
+  "/api/admin/orders": ROUTE_PERMISSIONS.productsApi,
+  "/api/admin/reviews": ROUTE_PERMISSIONS.productsApi,
+  "/api/admin/shipping": ROUTE_PERMISSIONS.productsApi,
+  "/api/admin/inventory": ROUTE_PERMISSIONS.productsApi,
+  "/api/admin/categories": ROUTE_PERMISSIONS.productsApi,
   "/api/admin/products": ROUTE_PERMISSIONS.productsApi,
 };
 
 const PAGE_ROUTE_PERMISSIONS: Record<string, readonly PermissionKey[]> = {
+  "/admin/orders": ROUTE_PERMISSIONS.productsApi,
+  "/admin/coupons": ROUTE_PERMISSIONS.productsApi,
+  "/admin/reviews": ROUTE_PERMISSIONS.productsApi,
   "/admin": ROUTE_PERMISSIONS.usersApi,
+  "/admin/shipping": ROUTE_PERMISSIONS.productsApi,
+  "/admin/inventory": ROUTE_PERMISSIONS.productsApi,
+  "/admin/categories": ROUTE_PERMISSIONS.productsApi,
+  "/admin/products": ROUTE_PERMISSIONS.productsApi,
   "/admin/users": ROUTE_PERMISSIONS.usersApi,
 };
 
@@ -40,22 +52,8 @@ export function getApiRoutePermissions(
   pathname: string,
 ): readonly PermissionKey[] | null {
   const normalized = normalizePathname(pathname);
-
-  if (normalized === "/api/users") {
-    return API_ROUTE_PERMISSIONS[normalized] ?? null;
-  }
-
-  if (normalized === "/api/admin/products") {
-    return API_ROUTE_PERMISSIONS[normalized] ?? null;
-  }
-
-  if (normalized.startsWith("/api/users/")) {
-    return ROUTE_PERMISSIONS.usersApi;
-  }
-
-  if (normalized.startsWith("/api/admin/products/")) {
-    return ROUTE_PERMISSIONS.productsApi;
-  }
-
-  return null;
+  const matchedRoute = Object.keys(API_ROUTE_PERMISSIONS).find(
+    (route) => normalized === route || normalized.startsWith(`${route}/`),
+  );
+  return matchedRoute ? API_ROUTE_PERMISSIONS[matchedRoute] : null;
 }

@@ -1,12 +1,16 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, ne, sql } from "drizzle-orm";
 import "server-only";
+import { conflict } from "@/lib/application/errors";
 import type { ProductRepository } from "@/lib/application/port/product";
 import type { Product } from "@/lib/domain/entity/product";
 import {
   getDb,
   type DbExecutor,
 } from "@/lib/infrastructure/persistence/drizzle/client";
-import { products } from "@/lib/infrastructure/persistence/drizzle/schema";
+import {
+  products,
+  productSlugs,
+} from "@/lib/infrastructure/persistence/drizzle/schema";
 import { productRecordToDomain, productToRecord } from "./mapper";
 
 export class DrizzleProductRepository implements ProductRepository {
@@ -39,6 +43,21 @@ export class DrizzleProductRepository implements ProductRepository {
     return row ? productRecordToDomain(row) : null;
   }
 
+  async findPublishedSlugRedirect(slug: string): Promise<string | null> {
+    const [row] = await this.db
+      .select({ slug: products.slug })
+      .from(productSlugs)
+      .innerJoin(products, eq(productSlugs.productId, products.id))
+      .where(
+        and(
+          eq(productSlugs.slug, slug),
+          eq(products.status, "Published"),
+          ne(products.slug, slug),
+        ),
+      );
+    return row?.slug ?? null;
+  }
+
   async listPublished(): Promise<Product[]> {
     const rows = await this.db
       .select()
@@ -58,23 +77,62 @@ export class DrizzleProductRepository implements ProductRepository {
 
   async save(product: Product): Promise<Product> {
     const record = productToRecord(product);
-    const [row] = await this.db
-      .insert(products)
-      .values(record)
-      .onConflictDoUpdate({
-        target: products.id,
-        set: {
-          sku: record.sku,
-          slug: record.slug,
-          name: record.name,
-          description: record.description,
-          priceToman: record.priceToman,
-          status: record.status,
-          updatedAt: record.updatedAt,
-        },
-      })
-      .returning();
-    return productRecordToDomain(row!);
+    try {
+      const [row] = await this.db
+        .insert(products)
+        .values(record)
+        .onConflictDoUpdate({
+          target: products.id,
+          set: {
+            sku: record.sku,
+            slug: record.slug,
+            name: record.name,
+            description: record.description,
+            imageUrl: record.imageUrl,
+            imageAlt: record.imageAlt,
+            priceToman: record.priceToman,
+            status: record.status,
+            updatedAt: record.updatedAt,
+          },
+        })
+        .returning();
+      return productRecordToDomain(row!);
+    } catch (error) {
+      throw mapProductWriteError(error);
+    }
+  }
+
+  async update(
+    product: Product,
+    expectedUpdatedAt: Date,
+  ): Promise<Product | null> {
+    const { sku, slug, name, description, priceToman, status, updatedAt } =
+      product;
+    try {
+      const [row] = await this.db
+        .update(products)
+        .set({
+          sku,
+          slug,
+          name,
+          description,
+          imageUrl: product.image?.url ?? null,
+          imageAlt: product.image?.alt ?? null,
+          priceToman,
+          status,
+          updatedAt,
+        })
+        .where(
+          and(
+            eq(products.id, product.id),
+            sql`date_trunc('milliseconds', ${products.updatedAt}) = ${expectedUpdatedAt.toISOString()}::timestamptz`,
+          ),
+        )
+        .returning();
+      return row ? productRecordToDomain(row) : null;
+    } catch (error) {
+      throw mapProductWriteError(error);
+    }
   }
 
   async deleteById(id: string): Promise<boolean> {
@@ -84,4 +142,25 @@ export class DrizzleProductRepository implements ProductRepository {
       .returning({ id: products.id });
     return deleted.length > 0;
   }
+}
+
+function mapProductWriteError(error: unknown) {
+  const cause = error instanceof Error ? error.cause : undefined;
+  if (
+    cause &&
+    typeof cause === "object" &&
+    "code" in cause &&
+    cause.code === "23505" &&
+    "constraint" in cause
+  ) {
+    if (cause.constraint === "products_sku_key")
+      return conflict("product_sku_taken", "product SKU already exists");
+    if (
+      cause.constraint === "products_slug_key" ||
+      cause.constraint === "product_slugs_pkey"
+    ) {
+      return conflict("product_slug_taken", "product slug already exists");
+    }
+  }
+  return error;
 }
