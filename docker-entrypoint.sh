@@ -48,4 +48,9 @@ else
   echo "Skipping seed (RUN_SEED=${RUN_SEED:-unset})"
 fi
 
+if is_truthy "${RUN_PREVIEW_SEED:-false}"; then
+  echo "Seeding local preview fixtures..."
+  node scripts/seed-preview.mjs
+fi
+
 exec "$@"

@@ -9,14 +9,19 @@ try {
 }
 
 const databaseUrl = process.env.DATABASE_URL;
-if (
-  !databaseUrl ||
-  !["localhost", "127.0.0.1", "[::1]"].includes(
-    new URL(databaseUrl).hostname,
-  ) ||
-  process.env.NODE_ENV === "production"
-) {
-  throw new Error("Preview fixtures require a loopback development database.");
+const target = databaseUrl ? new URL(databaseUrl) : null;
+const localDevelopment =
+  ["localhost", "127.0.0.1", "[::1]"].includes(target?.hostname) &&
+  process.env.NODE_ENV !== "production";
+const dockerPreview =
+  process.env.RUN_PREVIEW_SEED === "true" &&
+  target?.hostname === "preview-db" &&
+  target.pathname === "/originalpal_preview";
+
+if (!localDevelopment && !dockerPreview) {
+  throw new Error(
+    "Preview fixtures require the local preview or a loopback development database.",
+  );
 }
 
 const categories = [

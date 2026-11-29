@@ -2,7 +2,19 @@
 
 Full-stack Next.js 16 starter template: Clean Architecture on the server, Clean Components on the client, JWT auth with RBAC, Drizzle ORM + PostgreSQL, and a liquid-glass shadcn UI (Farsi / RTL by default).
 
-## Setup
+## Local reviewer preview
+
+With Node.js 24, pnpm, and Docker Compose available, start Docker and run this from the cloned repository:
+
+```bash
+pnpm live
+```
+
+The command builds the app, creates its PostgreSQL database, applies migrations, and loads sample products, reviews, and orders. Wait for it to print the links and generated admin password. Open the [storefront](http://localhost:3100/store) or sign in as `admin` on the [admin login page](http://localhost:3100/login).
+
+The first run needs internet access to download images and dependencies. The preview runs on this computer and keeps its database and uploads between runs. Use `pnpm live:stop` to stop it and `pnpm live` to bring it back. If port 3100 is already in use, set `ORIGINALPAL_LIVE_PORT` in `.env.live` to a free port and run `pnpm live` again.
+
+## Development setup
 
 ```bash
 pnpm bootstrap      # rename the project and generate .env (or copy .env.example)

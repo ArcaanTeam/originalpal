@@ -6,6 +6,8 @@
     "init": "node scripts/init.mjs",
     "bootstrap": "node scripts/bootstrap/index.mjs",
     "dev": "next dev",
+    "live": "node scripts/live.mjs",
+    "live:stop": "node scripts/live.mjs stop",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

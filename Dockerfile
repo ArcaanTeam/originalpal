@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-#
 # Local development convenience image. CI/CD uses docker/production/Dockerfile,
 # which this mirrors with the public Node image.
 
@@ -60,6 +58,7 @@ COPY --from=builder /app/drizzle ./drizzle
 COPY --from=builder \
   /app/scripts/migrate.mjs \
   /app/scripts/seed.mjs \
+  /app/scripts/seed-preview.mjs \
   /app/scripts/create-database.mjs \
   /app/scripts/db-diagnostics.mjs \
   ./scripts/
