@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 interface Props {
+  returnActions?: ReactNode;
   payment?: ReactNode;
   paymentNotice?: string;
   number: string;
@@ -24,6 +25,7 @@ interface Props {
 }
 
 export default function GuestOrderTrackingUI({
+  returnActions,
   payment,
   paymentNotice,
   number,
@@ -73,6 +75,7 @@ export default function GuestOrderTrackingUI({
           {paymentNotice && <p role="status">{paymentNotice}</p>}
           {payment}
         </section>
+        {returnActions}
       </div>
     </main>
   );

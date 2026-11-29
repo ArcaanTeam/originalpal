@@ -32,6 +32,8 @@ services:
       STOREFRONT_ORIGIN: http://localhost:${ORIGINALPAL_LIVE_PORT:-3100}
       RUN_SEED: "true"
       RUN_PREVIEW_SEED: "true"
+      PREVIEW_CUSTOMER_MOBILE: "09000000000"
+      PREVIEW_CUSTOMER_OTP: ${ORIGINALPAL_LIVE_CUSTOMER_OTP:-}
     ports:
       - "127.0.0.1:${ORIGINALPAL_LIVE_PORT:-3100}:3000"
     volumes:

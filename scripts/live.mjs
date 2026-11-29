@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 
@@ -56,6 +56,16 @@ try {
     docker([...compose, "stop"], "Could not stop the local preview.");
   } else {
     const config = parseEnv(readFileSync(envFile, "utf8"));
+    const jwtSecret =
+      process.env.ORIGINALPAL_LIVE_JWT_SECRET ||
+      config.ORIGINALPAL_LIVE_JWT_SECRET;
+    const customerCode = String(
+      createHmac("sha256", jwtSecret)
+        .update("originalpal preview customer OTP")
+        .digest()
+        .readUInt32BE() % 1_000_000,
+    ).padStart(6, "0");
+    process.env.ORIGINALPAL_LIVE_CUSTOMER_OTP = customerCode;
     const port =
       process.env.ORIGINALPAL_LIVE_PORT ||
       config.ORIGINALPAL_LIVE_PORT ||
@@ -81,6 +91,8 @@ try {
     console.log(`\nStorefront  http://localhost:${port}/store`);
     console.log(`Admin       http://localhost:${port}/login`);
     console.log(`Sign in as admin with password ${password}`);
+    console.log(`Customer    http://localhost:${port}/store/account/profile`);
+    console.log(`Request a code for 09000000000 and enter ${customerCode}`);
     console.log("Run pnpm live:stop to stop the preview.");
   }
 } catch (error) {

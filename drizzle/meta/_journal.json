@@ -232,6 +232,13 @@
       "when": 1795936800688,
       "tag": "0032_return_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1795938451345,
+      "tag": "0033_wallet_refunds",
+      "breakpoints": true
     }
   ]
 }

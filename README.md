@@ -12,6 +12,8 @@ pnpm live
 
 The command builds the app, creates its PostgreSQL database, applies migrations, and loads sample products, reviews, and orders. Wait for it to print the links and generated admin password. Open the [storefront](http://localhost:3100/store) or sign in as `admin` on the [admin login page](http://localhost:3100/login).
 
+The command also prints the sample customer’s mobile number and sign-in code. On the [customer account page](http://localhost:3100/store/account/profile), request a code for that number and enter the code printed in the terminal. The account has sample orders, a return, and a wallet credit.
+
 The first run needs internet access to download images and dependencies. The preview runs on this computer and keeps its database and uploads between runs. Use `pnpm live:stop` to stop it and `pnpm live` to bring it back. If port 3100 is already in use, set `ORIGINALPAL_LIVE_PORT` in `.env.live` to a free port and run `pnpm live` again.
 
 ## Development setup

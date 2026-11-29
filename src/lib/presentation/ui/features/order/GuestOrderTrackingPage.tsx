@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
@@ -7,6 +8,7 @@ import {
   ApplicationErrorCode,
 } from "@/lib/application/errors";
 import {
+  listEligibleReturnLines,
   readCustomerOrder,
   readGuestOrder,
 } from "@/lib/infrastructure/container";
@@ -23,6 +25,7 @@ import {
 } from "@/lib/presentation/http/customer/customerAuth";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { faDateTimeFormatter } from "@/lib/presentation/i18n/faFormatters";
+import RequestReturn from "@/lib/presentation/ui/features/customer/RequestReturn";
 import DemoPayment from "./DemoPayment";
 import GuestOrderTrackingUI from "./GuestOrderTrackingUI";
 import ZarinpalPayment from "./ZarinpalPayment";
@@ -62,6 +65,10 @@ export default async function GuestOrderTrackingPage({
   const order =
     guestOrder ?? (customer ? await readCustomerOrder(customer.id, id) : null);
   if (!order) notFound();
+  const returnLines =
+    customer && !guestOrder && order.status === "delivered"
+      ? await listEligibleReturnLines(customer.id, id)
+      : null;
   const pending = order.status === "pending_payment";
   const result = z
     .enum(["cancelled", "unconfirmed", "review"])
@@ -77,6 +84,30 @@ export default async function GuestOrderTrackingPage({
 
   return (
     <GuestOrderTrackingUI
+      returnActions={
+        returnLines && (
+          <section className="space-y-3" aria-labelledby="return-section">
+            <h2 id="return-section" className="font-bold">
+              {dictionary.returns.title}
+            </h2>
+            {returnLines.map((line) => (
+              <RequestReturn
+                key={line.variantId}
+                orderId={id}
+                variantId={line.variantId}
+                productName={line.name}
+                available={line.quantity}
+              />
+            ))}
+            <Link
+              href="/store/account/returns"
+              className="inline-flex min-h-11 items-center font-semibold text-[#087e68] hover:underline"
+            >
+              {dictionary.returns.history}
+            </Link>
+          </section>
+        )
+      }
       paymentNotice={paymentNotice}
       payment={
         sandbox ? (

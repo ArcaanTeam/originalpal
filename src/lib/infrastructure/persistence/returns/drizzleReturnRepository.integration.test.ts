@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
+import { refundToWallet } from "@/lib/application/usecase/returns/refundToWallet";
 import { requestReturnUseCase } from "@/lib/application/usecase/returns/requestReturn";
+import { reviewReturn } from "@/lib/application/usecase/returns/reviewReturn";
 import {
   closeDatabase,
   createDatabase,
@@ -9,9 +12,14 @@ import {
   customers,
   orderLines,
   orders,
+  paymentReceipts,
   products,
+  walletEntries,
+  wallets,
 } from "@/lib/infrastructure/persistence/drizzle/schema";
+import { readCustomerWallet } from "@/lib/infrastructure/persistence/wallet/readCustomerWallet";
 import { DrizzleReturnRepository } from "./drizzleReturnRepository";
+import { DrizzleWalletRefundRepository } from "./drizzleWalletRefundRepository";
 
 describe.runIf(process.env.RUN_DB_INTEGRATION === "1")(
   "return requests",
@@ -66,8 +74,17 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "1")(
             quantity: 1,
             priceToman: 100,
           });
+          const repository = new DrizzleReturnRepository(tx);
+          await expect(
+            repository.listEligibleLines(customerId, orderId),
+          ).resolves.toEqual([
+            { variantId: productId, name: "Return fixture", quantity: 1 },
+          ]);
+          await expect(
+            repository.listEligibleLines(randomUUID(), orderId),
+          ).resolves.toEqual([]);
           const request = requestReturnUseCase(
-            (op) => op(new DrizzleReturnRepository(tx)),
+            (op) => op(repository),
             randomUUID,
             () => now,
           );
@@ -82,9 +99,95 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "1")(
           await expect(
             request({ ...input, customerId: randomUUID() }),
           ).rejects.toMatchObject({ reasonCode: "return_order_not_found" });
-          await expect(request(input)).resolves.toEqual(expect.any(String));
+          const returnId = await request(input);
           await expect(request(input)).rejects.toMatchObject({
             reasonCode: "return_already_requested",
+          });
+          await expect(
+            repository.listEligibleLines(customerId, orderId),
+          ).resolves.toEqual([]);
+          await expect(repository.listForCustomer(customerId)).resolves.toEqual(
+            [
+              expect.objectContaining({
+                orderId,
+                productName: "Return fixture",
+                quantity: 1,
+                status: "requested",
+              }),
+            ],
+          );
+          await expect(
+            repository.listForCustomer(randomUUID()),
+          ).resolves.toEqual([]);
+          const review = reviewReturn(repository);
+          await expect(review(returnId, "received")).rejects.toMatchObject({
+            reasonCode: "return_state_conflict",
+          });
+          await review(returnId, "approved");
+          await expect(review(returnId, "rejected")).rejects.toMatchObject({
+            reasonCode: "return_state_conflict",
+          });
+          await review(returnId, "received");
+          await expect(repository.listForCustomer(customerId)).resolves.toEqual(
+            [expect.objectContaining({ id: returnId, status: "received" })],
+          );
+          await tx.insert(paymentReceipts).values({
+            orderId,
+            provider: "test",
+            reference: randomUUID(),
+            amountToman: "100",
+            outcome: "applied",
+          });
+          await tx.insert(wallets).values({ customerId, balanceToman: "20" });
+          const refund = refundToWallet((operation) =>
+            operation(new DrizzleWalletRefundRepository(tx)),
+          );
+          const actorId = randomUUID();
+          await refund({ returnId, actorId });
+          await expect(refund({ returnId, actorId })).rejects.toMatchObject({
+            reasonCode: "return_state_conflict",
+          });
+          await expect(
+            tx
+              .select()
+              .from(walletEntries)
+              .where(eq(walletEntries.returnId, returnId)),
+          ).resolves.toEqual([
+            expect.objectContaining({
+              actorId,
+              customerId,
+              amountToman: "100",
+              balanceAfterToman: "120",
+            }),
+          ]);
+          await expect(repository.listForCustomer(customerId)).resolves.toEqual(
+            [expect.objectContaining({ id: returnId, status: "refunded" })],
+          );
+          await expect(
+            readCustomerWallet(tx, customerId, 0, 25),
+          ).resolves.toEqual({
+            balanceToman: "120",
+            credits: [
+              expect.objectContaining({
+                id: returnId,
+                orderId,
+                orderNumber: expect.any(Number),
+                amountToman: "100",
+                balanceAfterToman: "120",
+              }),
+            ],
+          });
+          await expect(
+            readCustomerWallet(tx, customerId, 1, 25),
+          ).resolves.toEqual({
+            balanceToman: "120",
+            credits: [],
+          });
+          await expect(
+            readCustomerWallet(tx, randomUUID(), 0, 25),
+          ).resolves.toEqual({
+            balanceToman: "0",
+            credits: [],
           });
           tx.rollback();
         }),

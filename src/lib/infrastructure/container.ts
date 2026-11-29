@@ -55,6 +55,8 @@ import {
   updateProductUseCase,
   type UpdateProductCommand,
 } from "@/lib/application/usecase/product/updateProduct";
+import { refundToWallet } from "@/lib/application/usecase/returns/refundToWallet";
+import { reviewReturn } from "@/lib/application/usecase/returns/reviewReturn";
 import { saveDeliveryRateUseCase } from "@/lib/application/usecase/shipping/manageDeliveryRates";
 import { quoteGuestDeliveryUseCase } from "@/lib/application/usecase/shipping/quoteGuestDelivery";
 import { createUserUseCase } from "@/lib/application/usecase/user/createUser";
@@ -64,6 +66,7 @@ import { updateUserRoleUseCase } from "@/lib/application/usecase/user/updateUser
 import type { AppRole } from "@/lib/domain/auth/role";
 import { quoteCart } from "@/lib/domain/cart/quote";
 import { ALLOWED_UPLOAD_MIME_TYPES } from "@/lib/domain/entity/uploadedFile";
+import type { StaffReturnStatus } from "@/lib/domain/order/returns";
 import { JoseAccessTokenService } from "@/lib/infrastructure/auth/jwtAccessToken";
 import { BcryptPasswordHasher } from "@/lib/infrastructure/crypto/bcryptPasswordHasher";
 import { CryptoRefreshTokenService } from "@/lib/infrastructure/crypto/refreshTokenService";
@@ -85,6 +88,8 @@ import { DrizzleInventoryRepository } from "@/lib/infrastructure/persistence/inv
 import { DrizzleOrderRepository } from "@/lib/infrastructure/persistence/order/drizzleOrderRepository";
 import { quoteCheckoutCoupon } from "@/lib/infrastructure/persistence/pricing/quoteCheckoutCoupon";
 import { DrizzleProductRepository } from "@/lib/infrastructure/persistence/product/drizzleProductRepository";
+import { DrizzleReturnRepository } from "@/lib/infrastructure/persistence/returns/drizzleReturnRepository";
+import { DrizzleWalletRefundRepository } from "@/lib/infrastructure/persistence/returns/drizzleWalletRefundRepository";
 import { DrizzleSessionRepository } from "@/lib/infrastructure/persistence/session/drizzleSessionRepository";
 import {
   listActiveDeliveryRates,
@@ -92,6 +97,7 @@ import {
   upsertDeliveryRate,
 } from "@/lib/infrastructure/persistence/shipping/drizzleDeliveryRates";
 import { DrizzleUserRepository } from "@/lib/infrastructure/persistence/user/drizzleUserRepository";
+import { readCustomerWallet } from "@/lib/infrastructure/persistence/wallet/readCustomerWallet";
 import { LocalFileStorage } from "@/lib/infrastructure/storage/localFileStorage";
 
 let userRepository: DrizzleUserRepository | undefined;
@@ -535,6 +541,25 @@ export const advanceFulfillment = advanceFulfillmentUseCase(
 export const readGuestOrder = readGuestOrderUseCase((cartId, id) =>
   new DrizzleOrderRepository(getDb()).findGuestOrder(cartId, id, new Date()),
 );
+
+export const listStaffReturns = (offset: number, limit: number) =>
+  new DrizzleReturnRepository(getDb()).listForStaff(offset, limit);
+
+export const readWallet = (customerId: string, offset: number, limit: number) =>
+  readCustomerWallet(getDb(), customerId, offset, limit);
+
+export const creditReturnWallet = refundToWallet((operation) =>
+  getDb().transaction((tx) => operation(new DrizzleWalletRefundRepository(tx))),
+);
+
+export const changeReturnStatus = (id: string, status: StaffReturnStatus) =>
+  reviewReturn(new DrizzleReturnRepository(getDb()))(id, status);
+
+export const listEligibleReturnLines = (customerId: string, orderId: string) =>
+  new DrizzleReturnRepository(getDb()).listEligibleLines(customerId, orderId);
+
+export const listCustomerReturns = (customerId: string) =>
+  new DrizzleReturnRepository(getDb()).listForCustomer(customerId);
 
 export const listCustomerOrders = (customerId: string, before?: number) =>
   new DrizzleOrderRepository(getDb()).listCustomerOrders(customerId, before);

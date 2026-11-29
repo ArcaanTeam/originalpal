@@ -10,19 +10,29 @@ export interface AdminOrderView {
 }
 
 interface Props {
+  returnsLabel: string;
   orders: AdminOrderView[];
   nextHref?: string;
   translations: Record<"title" | "empty" | "order" | "next" | "expiry", string>;
 }
 
 export default function AdminOrdersUI({
+  returnsLabel,
   orders,
   nextHref,
   translations: t,
 }: Props) {
   return (
     <main className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-8">
-      <h1 className="text-2xl font-bold">{t.title}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">{t.title}</h1>
+        <Link
+          href="/admin/returns"
+          className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline"
+        >
+          {returnsLabel}
+        </Link>
+      </div>
       {orders.length ? (
         <ul className="divide-y rounded-xl border bg-card">
           {orders.map((order) => (

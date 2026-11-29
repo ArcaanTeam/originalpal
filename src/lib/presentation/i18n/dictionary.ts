@@ -76,6 +76,46 @@ export type Dictionary = {
     empty: string;
     loadError: string;
   };
+  wallet: Record<
+    | "title"
+    | "loading"
+    | "balance"
+    | "history"
+    | "empty"
+    | "refund"
+    | "balanceAfter"
+    | "previous"
+    | "next",
+    string
+  >;
+  returns: Record<
+    | "title"
+    | "loading"
+    | "empty"
+    | "quantity"
+    | "reason"
+    | "description"
+    | "submit"
+    | "submitError"
+    | "history"
+    | "staffTitle"
+    | "staffEmpty"
+    | "staffError"
+    | "confirmWalletRefund"
+    | "walletCredit"
+    | "previous"
+    | "next",
+    string
+  > & {
+    staffAction: Record<
+      "approved" | "rejected" | "received" | "refund_to_wallet",
+      string
+    >;
+    status: Record<
+      "requested" | "approved" | "rejected" | "received" | "refunded",
+      string
+    >;
+  };
   customer: Record<
     | "account"
     | "signIn"

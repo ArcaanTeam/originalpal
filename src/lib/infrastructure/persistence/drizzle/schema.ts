@@ -557,3 +557,22 @@ export const returnRequests = appSchema.table("return_requests", {
   index("return_requests_status_created_idx").on(t.status, t.createdAt),
   check("return_requests_quantity_positive", sql`${t.quantity} > 0`),
 ]);
+
+export const wallets = appSchema.table("wallets", {
+  customerId: uuid("customer_id").primaryKey().references(() => customers.id, { onDelete: "restrict" }),
+  balanceToman: numeric("balance_toman", { precision: 24, scale: 0 }).notNull(),
+}, (t) => [
+  check("wallets_balance_nonnegative", sql`${t.balanceToman} >= 0`),
+]);
+
+export const walletEntries = appSchema.table("wallet_entries", {
+  returnId: uuid("return_id").primaryKey().references(() => returnRequests.id, { onDelete: "restrict" }),
+  customerId: uuid("customer_id").notNull().references(() => wallets.customerId, { onDelete: "restrict" }),
+  actorId: uuid("actor_id").notNull(),
+  amountToman: numeric("amount_toman", { precision: 24, scale: 0 }).notNull(),
+  balanceAfterToman: numeric("balance_after_toman", { precision: 24, scale: 0 }).notNull(),
+  createdAt: createdAt(),
+}, (t) => [
+  index("wallet_entries_customer_created_idx").on(t.customerId, t.createdAt),
+  check("wallet_entries_credit_valid", sql`${t.amountToman} > 0 AND ${t.balanceAfterToman} >= ${t.amountToman}`),
+]);

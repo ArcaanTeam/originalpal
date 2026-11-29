@@ -361,6 +361,60 @@ try {
     }
   }
 
+  const previewMobile = process.env.PREVIEW_CUSTOMER_MOBILE;
+  if (dockerPreview && /^09[0-9]{9}$/.test(previewMobile ?? "")) {
+    const customerId = fixtureId("6000", 1);
+    await db.query(
+      "INSERT INTO customers (id,mobile,display_name) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING",
+      [customerId, previewMobile, "کاوه نمونه"],
+    );
+    const deliveredId = fixtureId("4000", 4);
+    await db.query(
+      `UPDATE orders
+       SET customer_id = $1
+       WHERE id IN ($2, $3) AND customer_id IS NULL
+         AND EXISTS (SELECT 1 FROM customers WHERE id = $1 AND mobile = $4)`,
+      [customerId, deliveredId, fixtureId("4000", 3), previewMobile],
+    );
+    if (catalog[9]) {
+      await db.query(
+        `WITH refunded AS (
+           INSERT INTO return_requests (id,order_id,variant_id,quantity,reason,description,status)
+           SELECT $1, line.order_id, line.variant_id, 1, $6, $7, 'refunded'
+           FROM order_lines line
+           JOIN orders ON orders.id = line.order_id
+           WHERE line.order_id = $2 AND line.variant_id = $3
+             AND orders.customer_id = $4 AND orders.status = 'delivered'
+             AND line.price_toman > 0
+           ON CONFLICT DO NOTHING
+           RETURNING id, order_id, variant_id
+         ), amount AS (
+           SELECT refunded.id, line.price_toman AS amount_toman
+           FROM refunded
+           JOIN order_lines line USING (order_id, variant_id)
+         ), balance AS (
+           INSERT INTO wallets (customer_id,balance_toman)
+           SELECT $4, amount_toman FROM amount
+           ON CONFLICT (customer_id) DO UPDATE
+           SET balance_toman = wallets.balance_toman + excluded.balance_toman
+           RETURNING customer_id, balance_toman
+         )
+         INSERT INTO wallet_entries (return_id,customer_id,actor_id,amount_toman,balance_after_toman)
+         SELECT amount.id, balance.customer_id, $5, amount.amount_toman, balance.balance_toman
+         FROM amount CROSS JOIN balance`,
+        [
+          fixtureId("7000", 1),
+          deliveredId,
+          catalog[9].id,
+          customerId,
+          staff?.id ?? fixtureId("5000", 1),
+          "خرابی کالا",
+          "بازپرداخت آزمایشی برای سفارش نمونه",
+        ],
+      );
+    }
+  }
+
   const sampleReviews = [
     [
       0,

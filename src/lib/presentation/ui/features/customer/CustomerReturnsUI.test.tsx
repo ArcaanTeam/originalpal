@@ -1,0 +1,49 @@
+import { render, screen } from "@testing-library/react";
+import { expect, it } from "vitest";
+import CustomerReturnsUI from "./CustomerReturnsUI";
+
+const translations = {
+  title: "درخواست‌های مرجوعی",
+  account: "حساب کاربری",
+  order: "سفارش",
+  empty: "هنوز درخواست مرجوعی ثبت نکرده‌اید.",
+  quantity: "تعداد",
+  reason: "دلیل",
+  walletCredit: "واریز به کیف پول",
+};
+
+it("shows an empty state and a link back to the account", () => {
+  render(<CustomerReturnsUI items={[]} translations={translations} />);
+  expect(screen.getByText(translations.empty)).toBeVisible();
+  expect(
+    screen.getByRole("link", { name: translations.account }),
+  ).toHaveAttribute("href", "/store/account/profile");
+});
+
+it("shows the status, reason and associated order for a return", () => {
+  render(
+    <CustomerReturnsUI
+      items={[
+        {
+          id: "request",
+          orderId: "order",
+          orderNumber: "۱۲۳",
+          productName: "هدفون",
+          quantity: "۱",
+          reason: "خرابی",
+          description: "روشن نمی‌شود",
+          status: "در انتظار بررسی",
+          createdAt: "۱۴۰۵/۰۹/۰۸",
+        },
+      ]}
+      translations={translations}
+    />,
+  );
+  expect(screen.getByRole("link", { name: "سفارش ۱۲۳" })).toHaveAttribute(
+    "href",
+    "/store/orders/order",
+  );
+  for (const label of ["هدفون", "در انتظار بررسی", "خرابی", "روشن نمی‌شود"]) {
+    expect(screen.getByText(label)).toBeVisible();
+  }
+});

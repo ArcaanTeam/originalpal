@@ -50,6 +50,7 @@ export async function AdminOrdersPage({
   const { orders, nextBefore } = await readAdminOrders(cursor);
   return (
     <AdminOrdersUI
+      returnsLabel={dictionary.returns.staffTitle}
       translations={labels}
       orders={orders.map(view)}
       nextHref={nextBefore ? `/admin/orders?before=${nextBefore}` : undefined}

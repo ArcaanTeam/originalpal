@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { connection } from "next/server";
 import {
   isCustomerAuthEnabled,
   readCustomerSession,
@@ -12,6 +13,7 @@ import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import CustomerAuth from "./CustomerAuth";
 
 export default async function CustomerAccountPage() {
+  await connection();
   const labels = getDictionary();
   const jar = await cookies();
   const token = parseCustomerSessionToken(
@@ -65,6 +67,22 @@ export default async function CustomerAccountPage() {
               className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
             >
               علاقه‌مندی‌ها
+            </Link>
+          )}
+          {customer && (
+            <Link
+              href="/store/account/returns"
+              className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
+            >
+              {labels.returns.title}
+            </Link>
+          )}
+          {customer && (
+            <Link
+              href="/store/account/wallet"
+              className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
+            >
+              {labels.wallet.title}
             </Link>
           )}
           {isCustomerAuthEnabled() ? (
