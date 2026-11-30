@@ -10,7 +10,10 @@ export const metadata: Metadata = {
 };
 
 export default function GuestOrderRoute(
-  props: ComponentProps<typeof GuestOrderTrackingPage>,
+  props: Pick<
+    ComponentProps<typeof GuestOrderTrackingPage>,
+    "params" | "searchParams"
+  >,
 ) {
   return (
     <Suspense fallback={<p role="status">{labels.loading}</p>}>
