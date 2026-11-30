@@ -14,6 +14,20 @@ import {
 } from "@/lib/infrastructure/persistence/drizzle/schema";
 import { productRecordToDomain } from "@/lib/infrastructure/persistence/product/mapper";
 
+export function categoryMembership(db: DbExecutor, path: string) {
+  const membership = db
+    .select({ found: sql`1` })
+    .from(categoryProducts)
+    .innerJoin(categories, eq(categoryProducts.categoryId, categories.id))
+    .where(
+      and(
+        eq(categoryProducts.productId, products.id),
+        or(eq(categories.path, path), like(categories.path, `${path}/%`)),
+      ),
+    );
+  return exists(membership);
+}
+
 export class DrizzleCategoryRepository implements CategoryRepository {
   constructor(private readonly db: DbExecutor = getDb()) {}
 
@@ -139,23 +153,15 @@ export class DrizzleCategoryRepository implements CategoryRepository {
   }
 
   async listPublishedProducts(category: Category) {
-    const membership = this.db
-      .select({ found: sql`1` })
-      .from(categoryProducts)
-      .innerJoin(categories, eq(categoryProducts.categoryId, categories.id))
-      .where(
-        and(
-          eq(categoryProducts.productId, products.id),
-          or(
-            eq(categories.path, category.path),
-            like(categories.path, `${category.path}/%`),
-          ),
-        ),
-      );
     const rows = await this.db
       .select()
       .from(products)
-      .where(and(eq(products.status, "Published"), exists(membership)))
+      .where(
+        and(
+          eq(products.status, "Published"),
+          categoryMembership(this.db, category.path),
+        ),
+      )
       .orderBy(asc(products.createdAt), asc(products.id));
     return rows.map(productRecordToDomain);
   }

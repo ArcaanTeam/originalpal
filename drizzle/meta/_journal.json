@@ -239,6 +239,146 @@
       "when": 1795938451345,
       "tag": "0033_wallet_refunds",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1795958068365,
+      "tag": "0034_return_evidence",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1795958478579,
+      "tag": "0035_return_staff_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1795959101936,
+      "tag": "0036_store_faq",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1795959826492,
+      "tag": "0037_contact_messages",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1795960184406,
+      "tag": "0038_support_tickets",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1795985344092,
+      "tag": "0039_customer_review_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1795985786448,
+      "tag": "0040_storefront_magazine",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1795986363014,
+      "tag": "0041_storefront_content_pages",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796018352844,
+      "tag": "0042_product_questions",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796018643236,
+      "tag": "0043_product_variant_option_label",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796020070177,
+      "tag": "0044_product_gallery_images",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796020239612,
+      "tag": "0045_product_specifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796022784346,
+      "tag": "0046_related_products",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796022924041,
+      "tag": "0047_product_brands",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796023111326,
+      "tag": "0048_filterable_product_specifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796023292569,
+      "tag": "0049_magazine_topics",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1796023705416,
+      "tag": "0050_newsletter_subscribers",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1796023912760,
+      "tag": "0051_storefront_promotions",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796024249633,
+      "tag": "0052_featured_brands",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796042066307,
+      "tag": "0053_support_ticket_attachments",
+      "breakpoints": true
     }
   ]
 }

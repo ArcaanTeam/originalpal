@@ -13,18 +13,29 @@ import {
   Truck,
   UserRound,
 } from "lucide-react";
-import { searchPublishedProducts } from "@/lib/infrastructure/container";
+import {
+  readStorefrontFooter,
+  searchPublishedProducts,
+} from "@/lib/infrastructure/container";
+import { isGuestOrderSubmissionEnabled } from "@/lib/infrastructure/env";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import StoreCartLink from "@/lib/presentation/ui/features/cart/StoreCartLink";
 import { StoreCategoryRail } from "@/lib/presentation/ui/features/category/StoreCategoryPages";
 import CommerceScreenLoading from "@/lib/presentation/ui/features/commerce/CommerceScreenLoading";
+import StoreBrandRail from "@/lib/presentation/ui/features/commerce/StoreBrandRail";
 import {
   getStoreSearchTerm,
   type StoreSearchParams,
 } from "@/lib/presentation/ui/features/commerce/StoreCatalogPage";
+import StoreHomeCatalogRail from "@/lib/presentation/ui/features/commerce/StoreHomeCatalogRail";
 import StoreMobileMenu from "@/lib/presentation/ui/features/commerce/StoreMobileMenu";
 import StoreProductCards from "@/lib/presentation/ui/features/commerce/StoreProductCards";
+import StorePromotions from "@/lib/presentation/ui/features/commerce/StorePromotions";
+import StoreSearchInput from "@/lib/presentation/ui/features/commerce/StoreSearchInput";
 import loadStoreProductCards from "@/lib/presentation/ui/features/commerce/loadStoreProductCards";
+import { StoreMagazineRail } from "@/lib/presentation/ui/features/content/StoreMagazinePages";
+import StoreNewsletterForm from "@/lib/presentation/ui/features/content/StoreNewsletterForm";
+import { submitNewsletter } from "./newsletter-actions";
 
 const dictionary = getDictionary();
 const labels = dictionary.store;
@@ -38,7 +49,11 @@ function StoreHeader() {
           links={[
             { href: "/store/categories", label: "دسته‌بندی‌ها" },
             { href: "/store/products", label: labels.catalogTitle },
-            { href: "#offers", label: labels.recentProducts },
+            { href: "/store/deals", label: labels.deals },
+            {
+              href: "/store/products?sort=best-selling",
+              label: labels.bestSellers,
+            },
           ]}
         />
         <Link
@@ -60,11 +75,11 @@ function StoreHeader() {
           <Search
             size={18}
             aria-hidden
-            className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-[#929a96]"
+            className="pointer-events-none absolute start-4 top-1/2 z-10 -translate-y-1/2 text-[#929a96]"
           />
-          <input
-            aria-label={labels.search}
-            name="q"
+          <StoreSearchInput
+            label={labels.search}
+            suggestionsLabel={labels.searchSuggestions}
             placeholder="جست‌وجوی محصول، برند یا دسته‌بندی..."
             className="h-11 w-full rounded-xl border border-[#eeece7] bg-[#f8f8f6] ps-12 pe-4 text-sm text-[#25352f] transition outline-none placeholder:text-[#9ba19e] focus:border-[#9bc9bd] focus:bg-white focus:ring-4 focus:ring-[#087e68]/[0.07]"
           />
@@ -79,9 +94,15 @@ function StoreHeader() {
           >
             {labels.catalogTitle}
           </Link>
-          <a href="#popular" className="transition hover:text-[#087e68]">
-            پرفروش‌ها
-          </a>
+          <Link href="/store/deals" className="transition hover:text-[#087e68]">
+            {labels.deals}
+          </Link>
+          <Link
+            href="/store/products?sort=best-selling"
+            className="transition hover:text-[#087e68]"
+          >
+            {labels.bestSellers}
+          </Link>
         </nav>
         <div className="flex shrink-0 items-center gap-2">
           <Link
@@ -108,11 +129,11 @@ function StoreHeader() {
         <Search
           size={17}
           aria-hidden
-          className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-[#929a96]"
+          className="pointer-events-none absolute start-3.5 top-1/2 z-10 -translate-y-1/2 text-[#929a96]"
         />
-        <input
-          aria-label={labels.search}
-          name="q"
+        <StoreSearchInput
+          label={labels.search}
+          suggestionsLabel={labels.searchSuggestions}
           placeholder="جست‌وجوی محصولات..."
           className="h-10 w-full rounded-xl border border-[#eeece7] bg-[#f8f8f6] ps-10 pe-3 text-sm outline-none placeholder:text-[#9ba19e] focus:border-[#9bc9bd]"
         />
@@ -127,7 +148,10 @@ async function StorePageContent({
   searchParams: StoreSearchParams;
 }) {
   const query = await getStoreSearchTerm(searchParams);
-  const products = await searchPublishedProducts(query);
+  const [products, footerPages] = await Promise.all([
+    searchPublishedProducts(query),
+    readStorefrontFooter(),
+  ]);
   const cards = await loadStoreProductCards(products.slice(-8).reverse());
   return (
     <main className="min-h-screen bg-[#fbfbf9] text-[#263630]" dir="rtl">
@@ -138,13 +162,14 @@ async function StorePageContent({
       </div>
       <StoreHeader />
       <div className="mx-auto max-w-[1280px] px-4 pt-5 pb-16 sm:px-7 sm:pt-8 lg:px-10">
-        <p
-          role="status"
-          className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900"
-        >
-          نسخه آزمایشی: نمایش محصولات فعال است؛ ثبت سفارش و مدیریت موجودی هنوز
-          آماده نیست.
-        </p>
+        {!isGuestOrderSubmissionEnabled() && (
+          <p
+            role="status"
+            className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900"
+          >
+            ثبت سفارش در این محیط فعال نیست.
+          </p>
+        )}
         <section className="relative isolate flex min-h-[300px] overflow-hidden rounded-[24px] bg-[#e8f3ec] sm:min-h-[370px] lg:min-h-[410px]">
           <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_50%,rgba(141,194,167,.38),transparent_38%),linear-gradient(110deg,#eaf3eb_0%,#e7f2ec_54%,#d7eae0_100%)]" />
           <div className="relative z-10 flex w-full flex-col justify-center px-6 py-9 sm:w-[58%] sm:px-10 lg:px-16">
@@ -161,7 +186,7 @@ async function StorePageContent({
               کنید.
             </p>
             <a
-              href="#offers"
+              href="#recent-products"
               className="mt-6 flex h-11 w-fit items-center gap-2 rounded-xl bg-[#087e68] px-5 text-[12px] font-bold text-white shadow-lg shadow-[#087e68]/20 transition hover:bg-[#066b59]"
             >
               مشاهده محصولات <ArrowLeft size={16} />
@@ -191,18 +216,25 @@ async function StorePageContent({
               <div className="absolute -bottom-7 -left-16 grid size-28 rotate-[-8deg] place-items-center rounded-[26px] border border-white/70 bg-white/65 text-6xl shadow-lg backdrop-blur lg:size-36 lg:text-7xl">
                 ⌚
               </div>
-              <span className="absolute top-3 -left-24 rounded-2xl bg-white px-3 py-2 text-[11px] font-black text-[#087e68] shadow-lg lg:-left-32 lg:px-4 lg:py-3">
-                تا ۳۰٪ تخفیف
-              </span>
             </div>
           </div>
           <div className="absolute -right-12 -bottom-16 -z-10 size-48 rounded-full border-[22px] border-white/20 sm:hidden" />
         </section>
 
+        <Suspense>
+          <StorePromotions />
+        </Suspense>
         <StoreCategoryRail />
+        <Suspense>
+          <StoreBrandRail />
+        </Suspense>
+        <Suspense>
+          <StoreHomeCatalogRail kind="offers" />
+          <StoreHomeCatalogRail kind="popular" />
+        </Suspense>
 
         <section
-          id="offers"
+          id="recent-products"
           className="mt-10 rounded-[22px] bg-[#173d33] p-4 sm:mt-14 sm:p-6 lg:p-7"
         >
           <div className="mb-4 flex items-center justify-between gap-3 sm:mb-5">
@@ -234,8 +266,11 @@ async function StorePageContent({
           )}
         </section>
 
+        <Suspense>
+          <StoreMagazineRail />
+        </Suspense>
         <section
-          id="popular"
+          id="support"
           className="mt-10 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#e9eee9] bg-white px-5 py-5 sm:mt-12 sm:flex-row sm:px-8"
         >
           <div className="flex items-center gap-3">
@@ -251,15 +286,19 @@ async function StorePageContent({
               </p>
             </div>
           </div>
-          <a
-            href="mailto:hello@originalpal.ir"
+          <Link
+            href="/store/contact"
             className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#dce9e1] px-4 text-xs font-bold text-[#087e68] transition hover:bg-[#f2f7f3] sm:w-auto"
           >
             تماس با پشتیبانی <ArrowUpLeft size={15} />
-          </a>
+          </Link>
         </section>
       </div>
       <footer className="border-t border-[#ecebe6] bg-white">
+        <StoreNewsletterForm
+          submit={submitNewsletter}
+          translations={dictionary.newsletter}
+        />
         <div className="mx-auto flex max-w-[1280px] flex-col gap-3 px-4 py-6 text-center text-[10px] text-[#8a938e] sm:flex-row sm:items-center sm:justify-between sm:px-7 lg:px-10">
           <span className="font-black text-[#34433d]">
             اورجینال‌پل{" "}
@@ -268,6 +307,29 @@ async function StorePageContent({
             </span>
           </span>
           <span>© تمامی حقوق برای اورجینال‌پل محفوظ است.</span>
+          <nav className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs">
+            <Link
+              href="/store/faq"
+              className="font-semibold text-[#087e68] underline-offset-4 hover:underline"
+            >
+              {dictionary.faq.title}
+            </Link>
+            <Link
+              href="/store/magazine"
+              className="font-semibold text-[#087e68] underline-offset-4 hover:underline"
+            >
+              {dictionary.magazine.title}
+            </Link>
+            {footerPages.map((page) => (
+              <Link
+                key={page.slug}
+                href={`/store/pages/${encodeURIComponent(page.slug)}`}
+                className="font-semibold text-[#087e68] underline-offset-4 hover:underline"
+              >
+                {page.title}
+              </Link>
+            ))}
+          </nav>
         </div>
       </footer>
     </main>

@@ -1,0 +1,2 @@
+ALTER TABLE "originalpal"."brands" ADD COLUMN "featured_position" integer;--> statement-breakpoint
+ALTER TABLE "originalpal"."brands" ADD CONSTRAINT "brands_featured_position_valid" CHECK ("originalpal"."brands"."featured_position" >= 0);

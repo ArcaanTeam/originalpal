@@ -3,11 +3,13 @@ import {
   asc,
   desc,
   eq,
+  exists,
   gt,
   inArray,
   isNull,
   lt,
   lte,
+  or,
   sql,
   type SQL,
 } from "drizzle-orm";
@@ -27,6 +29,7 @@ import type {
   PaymentSettlementRepository,
 } from "@/lib/application/port/payment";
 import type { FulfillmentRepository } from "@/lib/application/usecase/order/advanceFulfillment";
+import type { OrderAccess, OrderStatus } from "@/lib/domain/order/order";
 import { DrizzleCartRepository } from "@/lib/infrastructure/persistence/cart/drizzleCartRepository";
 import type { DbExecutor } from "@/lib/infrastructure/persistence/drizzle/client";
 import {
@@ -131,13 +134,18 @@ export class DrizzleOrderRepository
       .limit(limit);
   }
 
-  listCustomerOrders(customerId: string, before?: number) {
+  listCustomerOrders(
+    customerId: string,
+    before?: number,
+    status?: OrderStatus,
+  ) {
     return this.db
       .select(adminSummary)
       .from(orders)
       .where(
         and(
           eq(orders.customerId, customerId),
+          status ? eq(orders.status, status) : undefined,
           before === undefined ? undefined : lt(orders.number, before),
         ),
       )
@@ -166,22 +174,41 @@ export class DrizzleOrderRepository
         number: orders.number,
         status: orders.status,
         payableToman: orders.payableToman,
+        itemsTotalToman: orders.itemsTotalToman,
+        discountToman: orders.discountToman,
+        address: orders.address,
+        shipping: orders.shipping,
         createdAt: orders.createdAt,
         reservationExpiresAt: orders.reservationExpiresAt,
-        carrier: fulfillmentEvents.carrier,
-        trackingCode: fulfillmentEvents.trackingCode,
       })
       .from(orders)
       .leftJoin(carts, eq(carts.id, orders.cartId))
-      .leftJoin(
-        fulfillmentEvents,
-        and(
-          eq(fulfillmentEvents.orderId, orders.id),
-          eq(fulfillmentEvents.status, "shipped"),
-        ),
-      )
       .where(and(eq(orders.id, id), ownership));
-    return row ?? null;
+    if (!row) return null;
+    const [lines, fulfillment] = await Promise.all([
+      this.readOrderLines(id),
+      this.db
+        .select({
+          status: fulfillmentEvents.status,
+          createdAt: fulfillmentEvents.createdAt,
+          carrier: fulfillmentEvents.carrier,
+          trackingCode: fulfillmentEvents.trackingCode,
+        })
+        .from(fulfillmentEvents)
+        .where(eq(fulfillmentEvents.orderId, id))
+        .orderBy(asc(fulfillmentEvents.createdAt)),
+    ]);
+    const shipment = fulfillment.find((event) => event.status === "shipped");
+    return {
+      ...row,
+      lines,
+      carrier: shipment?.carrier ?? null,
+      trackingCode: shipment?.trackingCode ?? null,
+      fulfillment: fulfillment.map(({ status, createdAt }) => ({
+        status,
+        createdAt,
+      })),
+    };
   }
 
   async findAdminOrder(id: string): Promise<AdminOrderDetail | null> {
@@ -206,17 +233,7 @@ export class DrizzleOrderRepository
       )
       .where(eq(orders.id, id));
     if (!order) return null;
-    const lines = await this.db
-      .select({
-        variantId: orderLines.variantId,
-        name: orderLines.name,
-        slug: orderLines.slug,
-        quantity: orderLines.quantity,
-        priceToman: orderLines.priceToman,
-      })
-      .from(orderLines)
-      .where(eq(orderLines.orderId, id))
-      .orderBy(asc(orderLines.variantId));
+    const lines = await this.readOrderLines(id);
     const payments = await this.db
       .select()
       .from(paymentReceipts)
@@ -228,6 +245,20 @@ export class DrizzleOrderRepository
       .where(eq(fulfillmentEvents.orderId, id))
       .orderBy(asc(fulfillmentEvents.createdAt));
     return { ...order, lines, payments, fulfillment };
+  }
+
+  private readOrderLines(id: string) {
+    return this.db
+      .select({
+        variantId: orderLines.variantId,
+        name: orderLines.name,
+        slug: orderLines.slug,
+        quantity: orderLines.quantity,
+        priceToman: orderLines.priceToman,
+      })
+      .from(orderLines)
+      .where(eq(orderLines.orderId, id))
+      .orderBy(asc(orderLines.variantId));
   }
 
   async findOrder(id: string) {
@@ -394,6 +425,57 @@ export class DrizzleOrderRepository
       kind: "payment_receipt",
       createdAt: now,
     });
+  }
+
+  private ownedOrder({ cartId, customerId }: OrderAccess, now: Date) {
+    const activeCart = cartId
+      ? this.db
+          .select({ id: carts.id })
+          .from(carts)
+          .where(and(eq(carts.id, cartId), gt(carts.expiresAt, now)))
+      : undefined;
+    return or(
+      customerId ? eq(orders.customerId, customerId) : undefined,
+      cartId && activeCart
+        ? and(
+            eq(orders.cartId, cartId),
+            isNull(orders.customerId),
+            exists(activeCart),
+          )
+        : undefined,
+    );
+  }
+
+  async lockOwnedOrder(id: string, access: OrderAccess, now: Date) {
+    const ownership = this.ownedOrder(access, now);
+    if (!ownership) return null;
+    const [row] = await this.db
+      .select({ status: orders.status })
+      .from(orders)
+      .where(and(eq(orders.id, id), ownership))
+      .for("no key update");
+    return row?.status ?? null;
+  }
+
+  async listRecoverableOrders(access: OrderAccess, now: Date) {
+    const ownership = this.ownedOrder(access, now);
+    if (!ownership) return [];
+    return this.db
+      .select({
+        id: orders.id,
+        number: orders.number,
+        expiresAt: orders.reservationExpiresAt,
+      })
+      .from(orders)
+      .where(
+        and(
+          ownership,
+          eq(orders.status, "pending_payment"),
+          gt(orders.reservationExpiresAt, now),
+        ),
+      )
+      .orderBy(desc(orders.createdAt), desc(orders.number))
+      .limit(3);
   }
 
   async lockDueOrder(id: string, cutoff: Date) {

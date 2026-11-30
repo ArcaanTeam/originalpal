@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 export interface CustomerReturnView {
   id: string;
@@ -10,6 +11,7 @@ export interface CustomerReturnView {
   description: string;
   status: string;
   walletRefund?: string;
+  evidence?: ReactNode;
   createdAt: string;
 }
 
@@ -73,6 +75,7 @@ export default function CustomerReturnsUI({
                     </>
                   )}
                 </dl>
+                {item.evidence}
                 {item.description && (
                   <p className="text-sm wrap-break-word whitespace-pre-wrap">
                     {item.description}

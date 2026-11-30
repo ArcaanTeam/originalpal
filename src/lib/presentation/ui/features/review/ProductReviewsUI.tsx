@@ -22,6 +22,7 @@ export default function ProductReviewsUI({
 }) {
   return (
     <section
+      id="product-reviews"
       aria-labelledby="product-review-heading"
       className="mt-6 rounded-3xl border border-[#eeece7] bg-white p-5 sm:p-8"
     >

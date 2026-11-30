@@ -11,12 +11,19 @@ it("includes canonical published paths and omits unpublished catalog entries", (
       { slug: "archived", status: "Archived", updatedAt: modified },
     ],
     [{ slug: "headphones" }],
+    new Set(),
+    [{ slug: "buying-guide", publishAt: modified }],
+    [{ slug: "shipping", updatedAt: modified }],
   );
   expect(sitemap.map(({ url }) => url)).toEqual([
     "https://shop.example/store",
     "https://shop.example/store/products",
     "https://shop.example/store/categories",
+    "https://shop.example/store/faq",
+    "https://shop.example/store/magazine",
     "https://shop.example/store/category/headphones",
+    "https://shop.example/store/magazine/buying-guide",
+    "https://shop.example/store/pages/shipping",
     "https://shop.example/store/product/published",
   ]);
   expect(sitemap.at(-1)?.lastModified).toBe(modified);

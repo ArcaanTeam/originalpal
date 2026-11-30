@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { ShippingAddressSnapshot } from "@/lib/domain/order/order";
 import useDeliveryQuote from "@/lib/presentation/data/feature/shipping/useDeliveryQuote";
+import type { SaveCheckoutAddressResult } from "@/lib/presentation/http/order/checkoutAddressForm";
 import {
   formatMessage,
   getDictionary,
@@ -21,8 +22,12 @@ export default function CheckoutShippingPage({
   orderSubmissionEnabled,
   addresses,
   customerContact,
+  saveAddress,
+  signInHref,
 }: {
   orderSubmissionEnabled: boolean;
+  signInHref?: string;
+  saveAddress?: (form: FormData) => Promise<SaveCheckoutAddressResult>;
   customerContact?: Pick<ShippingAddressSnapshot, "recipient" | "mobile">;
   addresses: {
     id: string;
@@ -46,6 +51,7 @@ export default function CheckoutShippingPage({
   return (
     <CheckoutShippingUI
       translations={labels}
+      signInHref={signInHref}
       selectedAddress={selected}
       savedAddresses={addresses.map(({ id, label, address }) => ({
         id,
@@ -74,6 +80,7 @@ export default function CheckoutShippingPage({
           <CheckoutOrderForm
             destination={destination}
             customerContact={customerContact}
+            saveAddress={saveAddress}
             quote={quote.data}
             initialAddress={
               selected?.province === destination.province &&

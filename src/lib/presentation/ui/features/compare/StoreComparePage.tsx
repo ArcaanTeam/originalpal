@@ -4,10 +4,12 @@ import {
   ApplicationErrorCode,
 } from "@/lib/application/errors";
 import { getProductBySlug } from "@/lib/infrastructure/container";
+import { readProductSpecifications } from "@/lib/infrastructure/persistence/product/readProductSpecifications";
 import { parseSelection } from "@/lib/presentation/data/feature/compare/selection";
 import StoreProductImage from "@/lib/presentation/ui/features/commerce/StoreProductImage";
 import loadStoreProductCards from "@/lib/presentation/ui/features/commerce/loadStoreProductCards";
 import RemoveComparedProduct from "./RemoveComparedProduct";
+import { compareSpecificationRows } from "./compareSpecificationRows";
 
 export default async function StoreComparePage({
   searchParams,
@@ -34,18 +36,30 @@ export default async function StoreComparePage({
   );
   const missing = selection.filter((_, index) => results[index] === null);
   const products = results.filter((item) => item !== null);
-  const cards = products.length ? await loadStoreProductCards(products) : [];
+  const [cards, specs] = await Promise.all([
+    products.length ? loadStoreProductCards(products) : [],
+    readProductSpecifications(products.map(({ id }) => id)),
+  ]);
   const rows = [
-    { label: "قیمت", values: cards.map(({ priceLabel }) => priceLabel) },
     {
+      key: "price",
+      label: "قیمت",
+      values: cards.map(({ priceLabel }) => priceLabel),
+    },
+    {
+      key: "stock",
       label: "موجودی",
       values: cards.map(({ availability }) => availability.label),
     },
-    { label: "کد محصول", values: products.map(({ sku }) => sku) },
+    { key: "sku", label: "کد محصول", values: products.map(({ sku }) => sku) },
     {
+      key: "description",
       label: "توضیحات",
       values: cards.map(({ description }) => description || "—"),
     },
+    ...compareSpecificationRows(
+      products.map(({ id }) => specs.get(id) ?? []),
+    ).map((row) => ({ ...row, key: "spec:" + row.key })),
   ];
 
   return (
@@ -105,8 +119,8 @@ export default async function StoreComparePage({
                 </tr>
               </thead>
               <tbody>
-                {rows.map(({ label, values }) => (
-                  <tr key={label} className="border-t border-[#eeece7]">
+                {rows.map(({ key, label, values }) => (
+                  <tr key={key} className="border-t border-[#eeece7]">
                     <th
                       scope="row"
                       className="p-4 text-start align-top whitespace-nowrap"

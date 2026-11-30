@@ -1,12 +1,13 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
 import {
   ApplicationError,
   ApplicationErrorCode,
 } from "@/lib/application/errors";
+import { canReadOrderReceipt } from "@/lib/domain/order/receipt";
 import {
   listEligibleReturnLines,
   readCustomerOrder,
@@ -23,30 +24,51 @@ import {
   customerSessionCookie,
   parseCustomerSessionToken,
 } from "@/lib/presentation/http/customer/customerAuth";
+import {
+  checkoutHref,
+  checkoutNotice,
+  checkoutStage,
+  type CheckoutStage,
+} from "@/lib/presentation/http/payment/checkoutDestination";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { faDateTimeFormatter } from "@/lib/presentation/i18n/faFormatters";
 import RequestReturn from "@/lib/presentation/ui/features/customer/RequestReturn";
+import CancelPendingOrder from "./CancelPendingOrder";
 import DemoPayment from "./DemoPayment";
 import GuestOrderTrackingUI from "./GuestOrderTrackingUI";
+import PrintReceiptButton from "./PrintReceiptButton";
 import ZarinpalPayment from "./ZarinpalPayment";
 
 const dictionary = getDictionary();
 const numbers = new Intl.NumberFormat("fa-IR");
+const money = (amount: bigint) =>
+  `${numbers.format(amount)} ${dictionary.store.toman}`;
 
 export default async function GuestOrderTrackingPage({
   params,
   searchParams,
+  checkoutView,
+  receiptMode = false,
 }: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ payment?: string | string[] }>;
+  params?: Promise<{ id: string }>;
+  searchParams: Promise<{
+    payment?: string | string[];
+    order?: string | string[];
+  }>;
+  checkoutView?: CheckoutStage;
+  receiptMode?: boolean;
 }) {
   await connection();
-  const [{ id }, jar, query] = await Promise.all([
+  const [route, jar, query] = await Promise.all([
     params,
     cookies(),
     searchParams,
   ]);
-  if (!z.uuid().safeParse(id).success) notFound();
+  const requestedId = checkoutView ? query.order : route?.id;
+  if (checkoutView && !requestedId) redirect("/store/cart");
+  const parsedId = z.uuid().safeParse(requestedId);
+  if (!parsedId.success) notFound();
+  const id = parsedId.data;
   const token = parseCustomerSessionToken(
     jar.get(customerSessionCookie)?.value,
   );
@@ -65,25 +87,90 @@ export default async function GuestOrderTrackingPage({
   const order =
     guestOrder ?? (customer ? await readCustomerOrder(customer.id, id) : null);
   if (!order) notFound();
+  const receiptReady = canReadOrderReceipt(order.status);
+  if (receiptMode && !receiptReady) notFound();
+  const notice = checkoutNotice(query.payment);
+  if (checkoutView) {
+    const stage = checkoutStage(order.status, notice);
+    if (checkoutView !== stage) redirect(checkoutHref(id, stage, notice));
+  }
   const returnLines =
-    customer && !guestOrder && order.status === "delivered"
+    !checkoutView &&
+    !receiptMode &&
+    customer &&
+    !guestOrder &&
+    order.status === "delivered"
       ? await listEligibleReturnLines(customer.id, id)
       : null;
   const pending = order.status === "pending_payment";
-  const result = z
-    .enum(["cancelled", "unconfirmed", "review"])
-    .safeParse(query.payment);
   const paymentNotice =
-    result.success && (pending || result.data === "review")
-      ? dictionary.orders.sandboxPayment[result.data]
-      : undefined;
+    notice && (pending || (!checkoutView && notice === "review"))
+      ? dictionary.orders.sandboxPayment[notice]
+      : checkoutView === "failed"
+        ? dictionary.checkout.expired
+        : checkoutView === "success"
+          ? dictionary.checkout.confirmed
+          : undefined;
   const canPay =
-    pending && order.payableToman !== "0" && query.payment !== "review";
+    pending &&
+    order.payableToman !== "0" &&
+    notice !== "review" &&
+    checkoutView !== "failed";
   const sandbox = canPay && getZarinpalSandboxConfig();
   const demo = canPay && !sandbox && isDemoPaymentEnabled();
 
   return (
     <GuestOrderTrackingUI
+      heading={
+        receiptMode
+          ? dictionary.orders.receiptTitle
+          : checkoutView
+            ? dictionary.checkout[checkoutView]
+            : undefined
+      }
+      backLink={
+        receiptMode
+          ? { href: `/store/orders/${id}`, label: dictionary.orders.track }
+          : undefined
+      }
+      orderAction={
+        receiptMode ? (
+          <PrintReceiptButton label={dictionary.orders.printReceipt} />
+        ) : (
+          <div className="flex flex-wrap gap-x-4 print:hidden">
+            {checkoutView && (
+              <Link
+                href={`/store/orders/${id}`}
+                className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline"
+              >
+                {dictionary.orders.track}
+              </Link>
+            )}
+            {checkoutView === "failed" && pending && notice !== "review" && (
+              <Link
+                href={checkoutHref(id, "payment")}
+                className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline"
+              >
+                {dictionary.checkout.retry}
+              </Link>
+            )}
+            {!checkoutView && pending && (
+              <CancelPendingOrder
+                orderId={id}
+                translations={dictionary.orders.cancellation}
+              />
+            )}
+            {receiptReady && (
+              <Link
+                href={`/store/orders/${id}/receipt`}
+                className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline"
+              >
+                {dictionary.orders.receiptTitle}
+              </Link>
+            )}
+          </div>
+        )
+      }
       returnActions={
         returnLines && (
           <section className="space-y-3" aria-labelledby="return-section">
@@ -122,6 +209,8 @@ export default async function GuestOrderTrackingPage({
             orderId={id}
             translations={dictionary.orders.demoPayment}
           />
+        ) : checkoutView === "payment" && canPay ? (
+          <p>{dictionary.checkout.unavailable}</p>
         ) : undefined
       }
       translations={{
@@ -130,15 +219,42 @@ export default async function GuestOrderTrackingPage({
       }}
       number={numbers.format(order.number)}
       status={dictionary.orders.status[order.status]}
-      payable={`${numbers.format(BigInt(order.payableToman))} ${dictionary.store.toman}`}
+      payable={money(BigInt(order.payableToman))}
+      subtotal={money(BigInt(order.itemsTotalToman))}
+      delivery={checkoutView ? undefined : order.address}
+      timeline={
+        checkoutView || receiptMode
+          ? []
+          : order.fulfillment.map(({ status, createdAt }) => ({
+              status,
+              label: dictionary.orders.status[status],
+              date: faDateTimeFormatter.format(createdAt),
+              dateTime: createdAt.toISOString(),
+            }))
+      }
+      deliveryLabels={dictionary.shipping}
+      discount={
+        order.discountToman !== "0" ? money(BigInt(order.discountToman)) : null
+      }
+      shipping={{
+        label: order.shipping.label,
+        price: money(BigInt(order.shipping.priceToman)),
+      }}
+      lines={order.lines.map(({ variantId, name, quantity, priceToman }) => ({
+        variantId,
+        name,
+        quantity: numbers.format(quantity),
+        unitPrice: money(BigInt(priceToman)),
+        lineTotal: money(BigInt(priceToman) * BigInt(quantity)),
+      }))}
       date={faDateTimeFormatter.format(order.createdAt)}
       expiry={
         order.status === "pending_payment"
           ? faDateTimeFormatter.format(order.reservationExpiresAt)
           : null
       }
-      carrier={order.carrier}
-      trackingCode={order.trackingCode}
+      carrier={receiptMode ? null : order.carrier}
+      trackingCode={receiptMode ? null : order.trackingCode}
     />
   );
 }

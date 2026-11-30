@@ -1,4 +1,5 @@
 import type {
+  OrderAccess,
   OrderStatus,
   PendingOrderLine,
   ShippingAddressSnapshot,
@@ -63,6 +64,17 @@ export interface ExpiringOrderRepository {
   lockVariants(ids: string[]): Promise<boolean>;
   release(variantId: string, quantity: number): Promise<boolean>;
   cancel(id: string, now: Date): Promise<void>;
+}
+
+export interface CancellableOrderRepository extends Omit<
+  ExpiringOrderRepository,
+  "lockDueOrder"
+> {
+  lockOwnedOrder(
+    id: string,
+    access: OrderAccess,
+    now: Date,
+  ): Promise<OrderStatus | null>;
 }
 
 export type OrderTransaction<TRepository> = <T>(

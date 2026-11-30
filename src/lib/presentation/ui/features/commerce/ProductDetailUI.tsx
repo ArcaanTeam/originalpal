@@ -14,9 +14,15 @@ export interface ProductDetailUIProps {
   backLabel?: string;
   previewNotice?: string;
   purchaseAction?: ReactNode;
+  variantPurchase?: ReactNode;
   wishlistAction?: ReactNode;
   comparisonAction?: ReactNode;
   reviews?: ReactNode;
+  questions?: ReactNode;
+  gallery?: ReactNode;
+  brandLink?: ReactNode;
+  specifications?: ReactNode;
+  relatedProducts?: ReactNode;
   availability?: StoreProductAvailabilityView;
   product: {
     name: string;
@@ -35,9 +41,15 @@ export default function ProductDetailUI({
   backLabel = t.backToStore,
   previewNotice,
   purchaseAction,
+  variantPurchase,
   wishlistAction,
   comparisonAction,
   reviews,
+  questions,
+  gallery,
+  brandLink,
+  specifications,
+  relatedProducts,
   availability,
 }: ProductDetailUIProps) {
   return (
@@ -58,40 +70,52 @@ export default function ProductDetailUI({
           </p>
         )}
         <article className="grid gap-8 rounded-3xl border border-[#eeece7] bg-white p-5 sm:p-8 md:grid-cols-2">
-          <div className="relative grid min-h-64 place-items-center overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-100 to-teal-50 text-[#087e68]">
-            <StoreProductImage image={product.image} />
-          </div>
+          {gallery ?? (
+            <div className="relative grid min-h-64 place-items-center overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-100 to-teal-50 text-[#087e68]">
+              <StoreProductImage image={product.image} />
+            </div>
+          )}
           <div className="flex flex-col justify-center">
-            <p className="text-xs font-semibold text-[#77837c]">
-              {t.sku} <bdi dir="ltr">{product.sku}</bdi>
-            </p>
+            {!variantPurchase && (
+              <p className="text-xs font-semibold text-[#77837c]">
+                {t.sku} <bdi dir="ltr">{product.sku}</bdi>
+              </p>
+            )}
+            {brandLink}
             <h1 className="mt-3 text-2xl leading-relaxed font-black">
               {product.name}
             </h1>
             <p className="mt-4 text-sm leading-8 whitespace-pre-wrap text-[#68756e]">
               {product.description || t.emptyDescription}
             </p>
-            <p className="mt-8 text-xl font-black text-[#173a30]">
-              {product.priceLabel}
-            </p>
-            {product.listPriceLabel && (
-              <del className="text-xs text-[#68756e]">
-                {product.listPriceLabel}
-              </del>
+            {variantPurchase ?? (
+              <>
+                <p className="mt-8 text-xl font-black text-[#173a30]">
+                  {product.priceLabel}
+                </p>
+                {product.listPriceLabel && (
+                  <del className="text-xs text-[#68756e]">
+                    {product.listPriceLabel}
+                  </del>
+                )}
+                {availability && (
+                  <div className="mt-3">
+                    <StoreProductAvailability availability={availability} />
+                  </div>
+                )}
+                {!previewNotice &&
+                  availability?.available !== false &&
+                  purchaseAction}
+              </>
             )}
-            {availability && (
-              <div className="mt-3">
-                <StoreProductAvailability availability={availability} />
-              </div>
-            )}
-            {!previewNotice &&
-              availability?.available !== false &&
-              purchaseAction}
             {wishlistAction}
             {comparisonAction}
           </div>
         </article>
+        {specifications}
         {reviews}
+        {questions}
+        {relatedProducts}
       </div>
     </main>
   );

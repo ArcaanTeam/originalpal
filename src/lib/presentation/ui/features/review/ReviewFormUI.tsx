@@ -1,9 +1,18 @@
+export type ReviewFormTranslations = Record<
+  "rating" | "chooseRating" | "title" | "body" | "submit" | "submitted",
+  string
+>;
+
 export default function ReviewFormUI({
+  ratings,
+  translations: t,
   pending,
   error,
   submitted,
   onSubmit,
 }: {
+  ratings: string[];
+  translations: ReviewFormTranslations;
   pending: boolean;
   error?: string;
   submitted: boolean;
@@ -12,7 +21,7 @@ export default function ReviewFormUI({
   if (submitted)
     return (
       <p role="status" className="mt-4">
-        دیدگاه شما برای بررسی ثبت شد.
+        {t.submitted}
       </p>
     );
   return (
@@ -23,42 +32,41 @@ export default function ReviewFormUI({
         onSubmit(new FormData(event.currentTarget));
       }}
     >
-      <h3 className="font-semibold">ثبت دیدگاه</h3>
       <label className="grid gap-1">
-        امتیاز
+        {t.rating}
         <select
           name="rating"
           required
           defaultValue=""
-          className="w-fit rounded-lg border p-2"
+          className="min-h-11 w-full rounded-lg border border-[#dce9e1] px-3"
         >
           <option value="" disabled>
-            یک امتیاز انتخاب کنید
+            {t.chooseRating}
           </option>
-          {["۱", "۲", "۳", "۴", "۵"].map((label, index) => (
+          {ratings.map((label, index) => (
             <option key={label} value={index + 1}>
-              {label} از ۵
+              {label}
             </option>
           ))}
         </select>
       </label>
       <label className="grid gap-1">
-        عنوان
+        {t.title}
         <input
           name="title"
           required
           maxLength={160}
-          className="rounded-lg border p-2"
+          className="min-h-11 rounded-lg border border-[#dce9e1] px-3 py-2"
         />
       </label>
       <label className="grid gap-1">
-        متن دیدگاه
+        {t.body}
         <textarea
           name="body"
           required
           maxLength={3000}
           rows={4}
-          className="rounded-lg border p-2"
+          className="min-h-11 rounded-lg border border-[#dce9e1] px-3 py-2"
         />
       </label>
       {error && (
@@ -71,7 +79,7 @@ export default function ReviewFormUI({
         disabled={pending}
         className="min-h-11 w-fit rounded-lg bg-[#087e68] px-4 font-semibold text-white disabled:opacity-60"
       >
-        ارسال دیدگاه
+        {t.submit}
       </button>
     </form>
   );

@@ -24,16 +24,18 @@ interface StoreProductCardsProps {
   products: StoreProductCardView[];
   translations: { viewProduct: string };
   heading?: "h2" | "h3";
+  showCompareLink?: boolean;
 }
 
 export default function StoreProductCards({
   products,
   translations,
   heading: Heading = "h2",
+  showCompareLink = true,
 }: StoreProductCardsProps) {
   return (
     <>
-      <CompareLink />
+      {showCompareLink && <CompareLink />}
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         {products.map((product) => (
           <li key={product.href} className="min-w-0">

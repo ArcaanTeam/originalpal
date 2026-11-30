@@ -13,11 +13,15 @@ function normalizeSearchText(value: string): string {
     .trim();
 }
 
+export function productSearchTerms(query: string) {
+  return normalizeSearchText(query).split(/\s+/).filter(Boolean);
+}
+
 export function searchPublishedProductsUseCase(
   repository: Pick<ProductRepository, "listPublished">,
 ) {
   return async function searchPublishedProducts(query: string) {
-    const terms = normalizeSearchText(query).split(/\s+/).filter(Boolean);
+    const terms = productSearchTerms(query);
     const products = await repository.listPublished();
     if (!terms.length) return products;
 

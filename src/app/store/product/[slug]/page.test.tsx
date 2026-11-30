@@ -11,6 +11,9 @@ vi.mock(
   "@/lib/infrastructure/persistence/product/productSeoRepository",
   () => ({ readProductSeo: vi.fn() }),
 );
+vi.mock("@/lib/infrastructure/persistence/product/readProductGallery", () => ({
+  readProductGallery: async () => [],
+}));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");

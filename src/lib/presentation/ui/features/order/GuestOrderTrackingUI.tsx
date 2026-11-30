@@ -1,13 +1,35 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import type { ShippingAddressSnapshot } from "@/lib/domain/order/order";
 
 interface Props {
+  heading?: string;
+  backLink?: { href: string; label: string };
+  orderAction?: ReactNode;
   returnActions?: ReactNode;
   payment?: ReactNode;
   paymentNotice?: string;
   number: string;
   status: string;
   payable: string;
+  subtotal: string;
+  timeline: readonly {
+    status: string;
+    label: string;
+    date: string;
+    dateTime: string;
+  }[];
+  delivery?: ShippingAddressSnapshot;
+  deliveryLabels: Record<"recipient" | "mobile" | "postalCode", string>;
+  discount: string | null;
+  shipping: { label: string; price: string };
+  lines: readonly {
+    variantId: string;
+    name: string;
+    quantity: string;
+    unitPrice: string;
+    lineTotal: string;
+  }[];
   date: string;
   expiry: string | null;
   carrier: string | null;
@@ -16,6 +38,15 @@ interface Props {
     | "track"
     | "order"
     | "total"
+    | "items"
+    | "subtotal"
+    | "discount"
+    | "shipping"
+    | "fulfillmentHistory"
+    | "address"
+    | "quantity"
+    | "unitPrice"
+    | "lineTotal"
     | "expiry"
     | "carrier"
     | "trackingCode"
@@ -25,12 +56,22 @@ interface Props {
 }
 
 export default function GuestOrderTrackingUI({
+  heading,
+  backLink,
+  orderAction,
   returnActions,
   payment,
   paymentNotice,
   number,
   status,
   payable,
+  subtotal,
+  timeline,
+  delivery,
+  deliveryLabels,
+  discount,
+  shipping,
+  lines,
   date,
   expiry,
   carrier,
@@ -38,24 +79,21 @@ export default function GuestOrderTrackingUI({
   translations: t,
 }: Props) {
   return (
-    <main className="min-h-svh bg-[#fbfbf9] px-4 py-8 text-[#263630]">
+    <main className="min-h-svh bg-[#fbfbf9] px-4 py-8 text-[#263630] print:min-h-0 print:bg-white print:p-0 print:text-black">
       <div className="mx-auto max-w-3xl space-y-5">
         <Link
-          href="/store"
-          className="inline-flex min-h-11 items-center font-semibold text-[#087e68] hover:underline"
+          href={backLink?.href ?? "/store"}
+          className="inline-flex min-h-11 items-center font-semibold text-[#087e68] hover:underline print:hidden"
         >
-          {t.backToStore}
+          {backLink?.label ?? t.backToStore}
         </Link>
-        <h1 className="text-2xl font-bold">{t.track}</h1>
+        <h1 className="text-2xl font-bold">{heading ?? t.track}</h1>
         <section className="space-y-3 rounded-xl border border-[#eeece7] bg-white p-5">
           <h2 className="font-bold">
             {t.order} {number}
           </h2>
           <p>
             {status} · {date}
-          </p>
-          <p>
-            {t.total} · {payable}
           </p>
           {expiry && (
             <p>
@@ -74,7 +112,114 @@ export default function GuestOrderTrackingUI({
           )}
           {paymentNotice && <p role="status">{paymentNotice}</p>}
           {payment}
+          {orderAction}
         </section>
+        {timeline.length > 0 && (
+          <section
+            className="space-y-4 rounded-xl border border-[#eeece7] bg-white p-5"
+            aria-labelledby="order-fulfillment"
+          >
+            <h2 id="order-fulfillment" className="font-bold">
+              {t.fulfillmentHistory}
+            </h2>
+            <ol className="ms-2 space-y-4 border-s border-emerald-200 ps-5">
+              {timeline.map(({ status, label, date, dateTime }) => (
+                <li
+                  key={status}
+                  className="relative flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute -start-6 top-1.5 size-2 rounded-full bg-[#087e68]"
+                  />
+                  <span className="font-semibold">{label}</span>
+                  <time dateTime={dateTime} className="text-muted-foreground">
+                    {date}
+                  </time>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+        <section
+          className="space-y-4 rounded-xl border border-[#eeece7] bg-white p-5"
+          aria-labelledby="order-items"
+        >
+          <h2 id="order-items" className="font-bold">
+            {t.items}
+          </h2>
+          <ul className="divide-y">
+            {lines.map((line) => (
+              <li
+                key={line.variantId}
+                className="space-y-2 py-3 print:break-inside-avoid"
+              >
+                <p className="font-semibold">{line.name}</p>
+                <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 text-sm">
+                  <dt>{t.quantity}</dt>
+                  <dd>{line.quantity}</dd>
+                  <dt>{t.unitPrice}</dt>
+                  <dd>{line.unitPrice}</dd>
+                  <dt>{t.lineTotal}</dt>
+                  <dd>{line.lineTotal}</dd>
+                </dl>
+              </li>
+            ))}
+          </ul>
+          <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-t pt-3 text-sm">
+            <dt>{t.subtotal}</dt>
+            <dd>{subtotal}</dd>
+            <dt>
+              {t.shipping}{" "}
+              <span className="text-muted-foreground">
+                <span aria-hidden="true">(</span>
+                {shipping.label}
+                <span aria-hidden="true">)</span>
+              </span>
+            </dt>
+            <dd>{shipping.price}</dd>
+            {discount && (
+              <>
+                <dt>{t.discount}</dt>
+                <dd>{discount}</dd>
+              </>
+            )}
+            <dt className="font-bold">{t.total}</dt>
+            <dd className="font-bold">{payable}</dd>
+          </dl>
+        </section>
+        {delivery && (
+          <section
+            className="space-y-3 rounded-xl border border-[#eeece7] bg-white p-5"
+            aria-labelledby="order-delivery"
+          >
+            <h2 id="order-delivery" className="font-bold">
+              {t.address}
+            </h2>
+            <address className="space-y-1 text-sm leading-7 not-italic">
+              <p>
+                {delivery.city === delivery.province
+                  ? delivery.city
+                  : `${delivery.city}، ${delivery.province}`}
+              </p>
+              <p className="break-words whitespace-pre-wrap">
+                {delivery.addressLine}
+              </p>
+            </address>
+            <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-t pt-3 text-sm">
+              <dt>{deliveryLabels.recipient}</dt>
+              <dd>{delivery.recipient}</dd>
+              <dt>{deliveryLabels.mobile}</dt>
+              <dd>
+                <bdi dir="ltr">{delivery.mobile}</bdi>
+              </dd>
+              <dt>{deliveryLabels.postalCode}</dt>
+              <dd>
+                <bdi dir="ltr">{delivery.postalCode}</bdi>
+              </dd>
+            </dl>
+          </section>
+        )}
         {returnActions}
       </div>
     </main>

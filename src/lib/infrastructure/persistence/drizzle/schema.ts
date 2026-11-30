@@ -3,6 +3,7 @@ import {
   bigint,
   boolean,
   check,
+  customType,
   foreignKey,
   index,
   integer,
@@ -18,6 +19,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
+import { ticketStatuses, ticketPriorities } from "@/lib/domain/support/ticket";
 import { ORDER_STATUSES, type ShippingAddressSnapshot, type ShippingQuoteSnapshot } from "@/lib/domain/order/order";
 
 /**
@@ -128,6 +130,72 @@ export const products = appSchema.table(
   ],
 );
 
+export const brands = appSchema.table(
+  "brands",
+  {
+    slug: varchar("slug", { length: 80 }).primaryKey(),
+    name: varchar("name", { length: 120 }).notNull(),
+    featuredPosition: integer("featured_position"),
+  },
+  (t) => [
+    check("brands_valid", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND length(btrim(${t.name})) > 0`),
+    check("brands_featured_position_valid", sql`${t.featuredPosition} >= 0`),
+  ],
+);
+
+export const productBrands = appSchema.table(
+  "product_brands",
+  {
+    productId: uuid("product_id").primaryKey().references(() => products.id, { onDelete: "cascade" }),
+    brandSlug: varchar("brand_slug", { length: 80 }).notNull().references(() => brands.slug, { onDelete: "restrict" }),
+  },
+  (t) => [index("product_brands_brand_idx").on(t.brandSlug)],
+);
+
+export const productGalleryImages = appSchema.table(
+  "product_gallery_images",
+  {
+    productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    url: varchar("url", { length: 2048 }).notNull(),
+    alt: varchar("alt", { length: 300 }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.productId, t.position] }),
+    check("product_gallery_images_valid", sql`${t.position} >= 0 AND length(btrim(${t.alt})) > 0 AND length(btrim(${t.url})) > 0`),
+  ],
+);
+
+export const productSpecifications = appSchema.table(
+  "product_specifications",
+  {
+    productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    key: varchar("key", { length: 80 }).notNull(),
+    label: varchar("label", { length: 120 }).notNull(),
+    value: varchar("value", { length: 300 }).notNull(),
+    filterable: boolean("filterable").notNull().default(false),
+    position: integer("position").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.productId, t.key] }),
+    check("product_specifications_valid", sql`${t.position} >= 0 AND length(btrim(${t.key})) > 0 AND length(btrim(${t.label})) > 0 AND length(btrim(${t.value})) > 0`),
+  ],
+);
+
+export const relatedProducts = appSchema.table(
+  "related_products",
+  {
+    productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    relatedProductId: uuid("related_product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.productId, t.relatedProductId] }),
+    index("related_products_target_idx").on(t.relatedProductId),
+    check("related_products_valid", sql`${t.productId} <> ${t.relatedProductId} AND ${t.position} >= 0`),
+  ],
+);
+
 export const productVariants = appSchema.table(
   "product_variants",
   {
@@ -135,6 +203,7 @@ export const productVariants = appSchema.table(
     productId: uuid("product_id").notNull(),
     isDefault: boolean("is_default").notNull().default(false),
     sku: varchar("sku", { length: 80 }).notNull(),
+    optionLabel: varchar("option_label", { length: 120 }),
     priceToman: bigint("price_toman", { mode: "number" }).notNull(),
     createdAt: createdAt(),
     updatedAt: createdAt("updated_at"),
@@ -441,9 +510,34 @@ export const productReviews = appSchema.table("product_reviews", {
   createdAt: createdAt(),
 }, (t) => [
   check("product_reviews_rating_range", sql`${t.rating} BETWEEN 1 AND 5`),
+  index("product_reviews_customer_created_idx").on(t.customerId, t.createdAt, t.id),
   index("product_reviews_product_status_created_idx").on(t.productId, t.status, t.createdAt),
     uniqueIndex("product_reviews_product_customer_key").on(t.productId, t.customerId),
 ]);
+
+export const productQuestionStatus = appSchema.enum("ProductQuestionStatus", [
+  "pending",
+  "approved",
+  "rejected",
+]);
+
+export const productQuestions = appSchema.table(
+  "product_questions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    customerId: uuid("customer_id").references(() => customers.id, { onDelete: "set null" }),
+    body: varchar("body", { length: 1000 }).notNull(),
+    answer: varchar("answer", { length: 2000 }),
+    status: productQuestionStatus("status").notNull().default("pending"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check("product_questions_nonblank_body", sql`length(btrim(${t.body})) > 0`),
+    check("product_questions_nonblank_answer", sql`${t.answer} IS NULL OR length(btrim(${t.answer})) > 0`),
+    index("product_questions_product_status_created_idx").on(t.productId, t.status, t.createdAt, t.id),
+  ],
+);
 
 export const customerAddresses = appSchema.table("customer_addresses", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -575,4 +669,199 @@ export const walletEntries = appSchema.table("wallet_entries", {
 }, (t) => [
   index("wallet_entries_customer_created_idx").on(t.customerId, t.createdAt),
   check("wallet_entries_credit_valid", sql`${t.amountToman} > 0 AND ${t.balanceAfterToman} >= ${t.amountToman}`),
+]);
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
+
+export const returnEvidenceFiles = appSchema.table("return_evidence_files", {
+  id: uuid("id").primaryKey(),
+  returnId: uuid("return_id").notNull().references(() => returnRequests.id, { onDelete: "restrict" }),
+  mediaType: varchar("media_type", { length: 24 }).notNull(),
+  bytes: bytea("bytes").notNull(),
+  createdAt: createdAt(),
+}, (t) => [
+  index("return_evidence_files_return_id_idx").on(t.returnId),
+  check("return_evidence_files_supported_media", sql`${t.mediaType} IN ('image/jpeg', 'image/png', 'image/webp', 'video/mp4')`),
+  check("return_evidence_files_size", sql`octet_length(${t.bytes}) BETWEEN 1 AND CASE WHEN ${t.mediaType} = 'video/mp4' THEN 50000000 ELSE 5000000 END`),
+]);
+
+export const returnStaffNotes = appSchema.table("return_staff_notes", {
+  id: uuid("id").primaryKey(),
+  returnId: uuid("return_id").notNull().references(() => returnRequests.id, { onDelete: "restrict" }),
+  actorId: uuid("actor_id").notNull(),
+  author: text("author").notNull(),
+  note: varchar("note", { length: 2000 }).notNull(),
+  createdAt: createdAt(),
+}, (t) => [
+  index("return_staff_notes_return_created_idx").on(t.returnId, t.createdAt),
+  check("return_staff_notes_nonempty", sql`length(btrim(${t.note})) > 0`),
+]);
+
+export const faqEntries = appSchema.table("faq_entries", {
+  id: uuid("id").primaryKey(),
+  question: varchar("question", { length: 200 }).notNull(),
+  answer: varchar("answer", { length: 3000 }).notNull(),
+  position: integer("position").notNull().default(0),
+  published: boolean("published").notNull().default(false),
+}, (t) => [
+  index("faq_entries_public_position_idx").on(t.position, t.id).where(sql`${t.published}`),
+  check("faq_entries_valid_content", sql`length(btrim(${t.question})) > 0 AND length(btrim(${t.answer})) > 0 AND ${t.position} >= 0`),
+]);
+
+export const contactMessages = appSchema.table("contact_messages", {
+  id: uuid("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  email: varchar("email", { length: 254 }).notNull(),
+  subject: varchar("subject", { length: 160 }).notNull(),
+  message: varchar("message", { length: 3000 }).notNull(),
+  createdAt: createdAt(),
+}, (t) => [
+  index("contact_messages_created_idx").on(t.createdAt, t.id),
+  index("contact_messages_email_created_idx").on(t.email, t.createdAt),
+]);
+
+export const ticketStatus = appSchema.enum("TicketStatus", ticketStatuses);
+export const ticketPriority = appSchema.enum("TicketPriority", ticketPriorities);
+export const ticketSender = appSchema.enum("TicketSender", ["customer", "staff"]);
+
+export const supportTickets = appSchema.table("support_tickets", {
+  id: uuid("id").primaryKey(),
+  customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "restrict" }),
+  orderId: uuid("order_id").references(() => orders.id, { onDelete: "restrict" }),
+  assigneeId: uuid("assignee_id").references(() => users.id, { onDelete: "set null" }),
+  subject: varchar("subject", { length: 160 }).notNull(),
+  priority: ticketPriority("priority").notNull().default("normal"),
+  status: ticketStatus("status").notNull().default("open"),
+  createdAt: createdAt(),
+}, (t) => [
+  index("support_tickets_customer_created_idx").on(t.customerId, t.createdAt, t.id),
+  index("support_tickets_status_created_idx").on(t.status, t.createdAt, t.id),
+]);
+
+export const supportTicketMessages = appSchema.table("support_ticket_messages", {
+  id: uuid("id").primaryKey(),
+  ticketId: uuid("ticket_id").notNull().references(() => supportTickets.id, { onDelete: "restrict" }),
+  sender: ticketSender("sender").notNull(),
+  authorId: uuid("author_id").notNull(),
+  body: varchar("body", { length: 3000 }).notNull(),
+  createdAt: createdAt(),
+}, (t) => [
+  index("support_ticket_messages_ticket_created_idx").on(t.ticketId, t.createdAt, t.id),
+]);
+
+export const magazinePostStatus = appSchema.enum("MagazinePostStatus", ["draft", "scheduled", "published"]);
+
+export const supportTicketAttachments = appSchema.table(
+  "support_ticket_attachments",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    ticketId: uuid("ticket_id").notNull().references(() => supportTickets.id, { onDelete: "cascade" }),
+    mediaType: varchar("media_type", { length: 40 }).notNull(),
+    bytes: bytea("bytes").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("support_ticket_attachments_ticket_idx").on(t.ticketId, t.createdAt),
+    check("support_ticket_attachments_valid", sql`${t.mediaType} in ('image/jpeg','image/png','image/webp') AND octet_length(${t.bytes}) BETWEEN 1 AND 5242880`),
+  ],
+);
+
+export const magazinePosts = appSchema.table("magazine_posts", {
+  id: uuid("id").primaryKey(),
+  slug: varchar("slug", { length: 160 }).notNull().unique(),
+  title: varchar("title", { length: 200 }).notNull(),
+  excerpt: varchar("excerpt", { length: 500 }).notNull(),
+  body: text("body").notNull(),
+  author: varchar("author", { length: 120 }).notNull(),
+  status: magazinePostStatus("status").notNull().default("draft"),
+  publishAt: timestamptz("publish_at"),
+}, (t) => [
+  index("magazine_posts_publication_idx").on(t.status, t.publishAt, t.id),
+  check("magazine_posts_publication_required", sql`${t.status} = 'draft' OR ${t.publishAt} IS NOT NULL`),
+]);
+
+export const newsletterSubscribers = appSchema.table(
+  "newsletter_subscribers",
+  {
+    email: varchar("email", { length: 254 }).primaryKey(),
+    consentedAt: createdAt("consented_at"),
+  },
+  (t) => [
+    check("newsletter_subscribers_canonical_email", sql`${t.email} = lower(btrim(${t.email})) AND length(${t.email}) > 0`),
+  ],
+);
+
+export const magazineTopicKind = appSchema.enum("MagazineTopicKind", ["category", "tag"]);
+
+export const magazineTopics = appSchema.table(
+  "magazine_topics",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    kind: magazineTopicKind("kind").notNull(),
+    slug: varchar("slug", { length: 100 }).notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+  },
+  (t) => [
+    uniqueIndex("magazine_topics_kind_slug_key").on(t.kind, t.slug),
+    check("magazine_topics_valid", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND length(btrim(${t.name})) > 0`),
+  ],
+);
+
+export const magazinePostTopics = appSchema.table(
+  "magazine_post_topics",
+  {
+    postId: uuid("post_id").notNull().references(() => magazinePosts.id, { onDelete: "cascade" }),
+    topicId: uuid("topic_id").notNull().references(() => magazineTopics.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.postId, t.topicId] }),
+    index("magazine_post_topics_topic_idx").on(t.topicId),
+  ],
+);
+
+export const magazinePostProducts = appSchema.table("magazine_post_products", {
+  postId: uuid("post_id").notNull().references(() => magazinePosts.id, { onDelete: "cascade" }),
+  productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+  position: integer("position").notNull().default(0),
+}, (t) => [
+  primaryKey({ columns: [t.postId, t.productId] }),
+  check("magazine_post_products_position", sql`${t.position} >= 0`),
+]);
+
+export const storefrontPromotions = appSchema.table(
+  "storefront_promotions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    title: varchar("title", { length: 160 }).notNull(),
+    description: varchar("description", { length: 300 }).notNull(),
+    href: varchar("href", { length: 500 }).notNull(),
+    actionLabel: varchar("action_label", { length: 80 }).notNull(),
+    imageUrl: varchar("image_url", { length: 2048 }).notNull(),
+    imageAlt: varchar("image_alt", { length: 300 }).notNull(),
+    position: integer("position").notNull(),
+    enabled: boolean("enabled").notNull().default(false),
+    startsAt: timestamptz("starts_at"),
+    endsAt: timestamptz("ends_at"),
+  },
+  (t) => [
+    index("storefront_promotions_order_idx").on(t.enabled, t.position, t.id),
+    check("storefront_promotions_valid", sql`${t.position} >= 0 AND (${t.startsAt} IS NULL OR ${t.endsAt} IS NULL OR ${t.startsAt} < ${t.endsAt})`),
+  ],
+);
+
+export const storefrontPages = appSchema.table("storefront_pages", {
+  id: uuid("id").primaryKey(),
+  slug: varchar("slug", { length: 160 }).notNull().unique(),
+  title: varchar("title", { length: 200 }).notNull(),
+  body: text("body").notNull(),
+  seoTitle: varchar("seo_title", { length: 120 }),
+  seoDescription: varchar("seo_description", { length: 320 }),
+  noindex: boolean("noindex").notNull().default(false),
+  publishedAt: timestamptz("published_at"),
+  showInFooter: boolean("show_in_footer").notNull().default(false),
+  footerPosition: integer("footer_position").notNull().default(0),
+  updatedAt: createdAt("updated_at"),
+}, (t) => [
+  index("storefront_pages_footer_position_idx").on(t.footerPosition, t.id).where(sql`${t.showInFooter}`),
+  check("storefront_pages_footer_position_positive", sql`${t.footerPosition} >= 0`),
 ]);

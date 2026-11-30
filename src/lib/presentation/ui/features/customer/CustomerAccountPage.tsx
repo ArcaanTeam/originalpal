@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import {
   isCustomerAuthEnabled,
@@ -9,17 +10,24 @@ import {
   customerSessionCookie,
   parseCustomerSessionToken,
 } from "@/lib/presentation/http/customer/customerAuth";
+import { customerReturnTo } from "@/lib/presentation/http/customer/customerSignInHref";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import CustomerAuth from "./CustomerAuth";
 
-export default async function CustomerAccountPage() {
+export default async function CustomerAccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ returnTo?: string | string[] }>;
+}) {
   await connection();
   const labels = getDictionary();
-  const jar = await cookies();
+  const [jar, query] = await Promise.all([cookies(), searchParams]);
   const token = parseCustomerSessionToken(
     jar.get(customerSessionCookie)?.value,
   );
   const customer = token ? await readCustomerSession(token) : null;
+  const destination = customerReturnTo(query.returnTo);
+  if (customer && destination) redirect(destination);
 
   return (
     <main className="min-h-svh bg-[#fbfbf9] px-4 py-8 text-[#263630]">
@@ -83,6 +91,22 @@ export default async function CustomerAccountPage() {
               className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
             >
               {labels.wallet.title}
+            </Link>
+          )}
+          {customer && (
+            <Link
+              href="/store/account/messages"
+              className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
+            >
+              {labels.support.title}
+            </Link>
+          )}
+          {customer && (
+            <Link
+              href="/store/account/reviews"
+              className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
+            >
+              {labels.customerReviews.title}
             </Link>
           )}
           {isCustomerAuthEnabled() ? (

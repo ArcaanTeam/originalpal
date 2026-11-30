@@ -76,6 +76,124 @@ export type Dictionary = {
     empty: string;
     loadError: string;
   };
+  magazine: Record<
+    | "title"
+    | "loading"
+    | "empty"
+    | "relatedProducts"
+    | "outline"
+    | "buyingGuides"
+    | "allArticles"
+    | "category"
+    | "tag"
+    | "all"
+    | "clear"
+    | "noMatches",
+    string
+  >;
+  customerReviews: Record<
+    "title" | "loading" | "empty" | "rating" | "previous" | "next",
+    string
+  > & {
+    status: Record<"pending" | "approved" | "rejected", string>;
+  };
+  support: Record<
+    | "title"
+    | "loading"
+    | "newTicket"
+    | "empty"
+    | "subject"
+    | "message"
+    | "order"
+    | "noOrder"
+    | "submit"
+    | "saved"
+    | "invalid"
+    | "signIn"
+    | "orderUnavailable"
+    | "customer"
+    | "staff"
+    | "previous"
+    | "next"
+    | "adminTitle"
+    | "adminDescription"
+    | "customerReply"
+    | "sendReply"
+    | "replySaved"
+    | "closedReply"
+    | "customerLabel"
+    | "statusLabel"
+    | "priorityLabel"
+    | "assignSelf"
+    | "assignee"
+    | "unassigned"
+    | "reply"
+    | "save"
+    | "updated"
+    | "missing"
+    | "conversation"
+    | "attachments"
+    | "attachment"
+    | "evidenceUpload"
+    | "evidenceLimits"
+    | "evidenceUploading"
+    | "evidenceError"
+    | "evidenceSaved",
+    string
+  > & {
+    priority: Record<"low" | "normal" | "high" | "urgent", string>;
+    status: Record<"open" | "in_progress" | "closed", string>;
+  };
+  promotions: Record<"title" | "next" | "previous", string>;
+  newsletter: Record<
+    | "title"
+    | "email"
+    | "consent"
+    | "submit"
+    | "pending"
+    | "saved"
+    | "invalid"
+    | "failed",
+    string
+  >;
+  contact: Record<
+    | "title"
+    | "description"
+    | "name"
+    | "email"
+    | "subject"
+    | "message"
+    | "submit"
+    | "saved"
+    | "invalid"
+    | "limited"
+    | "adminTitle"
+    | "adminDescription"
+    | "empty"
+    | "loading"
+    | "previous"
+    | "next",
+    string
+  >;
+  faq: Record<
+    | "title"
+    | "description"
+    | "loading"
+    | "empty"
+    | "adminTitle"
+    | "adminDescription"
+    | "newEntry"
+    | "question"
+    | "answer"
+    | "position"
+    | "published"
+    | "draft"
+    | "save"
+    | "saved"
+    | "invalid"
+    | "missing",
+    string
+  >;
   wallet: Record<
     | "title"
     | "loading"
@@ -99,10 +217,21 @@ export type Dictionary = {
     | "submitError"
     | "history"
     | "staffTitle"
+    | "staffDetail"
     | "staffEmpty"
     | "staffError"
+    | "staffNotes"
+    | "newStaffNote"
+    | "saveStaffNote"
+    | "staffNoteSaved"
     | "confirmWalletRefund"
     | "walletCredit"
+    | "evidence"
+    | "evidenceUpload"
+    | "evidenceLimits"
+    | "evidenceError"
+    | "evidenceSaved"
+    | "evidenceUploading"
     | "previous"
     | "next",
     string
@@ -129,10 +258,46 @@ export type Dictionary = {
     | "unavailable",
     string
   >;
+  reviewForm: {
+    heading: string;
+    back: string;
+    signIn: string;
+    rating: string;
+    chooseRating: string;
+    score: string;
+    title: string;
+    body: string;
+    submit: string;
+    submitted: string;
+    duplicate: string;
+    failed: string;
+  };
   store: {
     inStock: string;
     outOfStock: string;
     catalogTitle: string;
+    deals: string;
+    allDeals: string;
+    bestSellers: string;
+    allBestSellers: string;
+    emptyDeals: string;
+    sort: string;
+    filters: string;
+    applySort: string;
+    closeFilters: string;
+    sortDefault: string;
+    priceAscending: string;
+    priceDescending: string;
+    maxPrice: string;
+    stockOnly: string;
+    applyFilters: string;
+    brandFilter: string;
+    featuredBrands: string;
+    resultsPage: string;
+    resultsPagination: string;
+    previousResultsPage: string;
+    nextResultsPage: string;
+    searchSuggestions: string;
     search: string;
     searchResults: string;
     emptyCatalog: string;
@@ -140,12 +305,28 @@ export type Dictionary = {
     viewProduct: string;
     recentProducts: string;
     sku: string;
+    specifications: string;
+    relatedProducts: string;
+    variant: string;
     backToStore: string;
     emptyDescription: string;
     toman: string;
     notFoundTitle: string;
+    errorTitle: string;
+    errorDescription: string;
+    retry: string;
     notFoundDescription: string;
   };
+  checkout: Record<
+    | "payment"
+    | "success"
+    | "failed"
+    | "retry"
+    | "expired"
+    | "confirmed"
+    | "unavailable",
+    string
+  >;
   orders: {
     sandboxPayment: Record<
       "pay" | "pending" | "error" | "cancelled" | "unconfirmed" | "review",
@@ -159,6 +340,19 @@ export type Dictionary = {
     trackingCode: string;
     fulfillmentAction: Record<"processing" | "shipped" | "delivered", string>;
     payments: string;
+    cancellation: Record<
+      "start" | "prompt" | "confirm" | "keep" | "error",
+      string
+    >;
+    pendingOrders: string;
+    continuePayment: string;
+    customerTitle: string;
+    customerEmpty: string;
+    emptyFiltered: string;
+    filterStatus: string;
+    allStatuses: string;
+    receiptTitle: string;
+    printReceipt: string;
     receiptDelivery: string;
     receiptAttempts: string;
     receiptQueued: string;
@@ -177,12 +371,23 @@ export type Dictionary = {
     shipping: string;
     address: string;
     items: string;
+    discount: string;
+    quantity: string;
+    unitPrice: string;
+    lineTotal: string;
     subtotal: string;
     total: string;
     loading: string;
     status: Record<import("@/lib/domain/order/order").OrderStatus, string>;
   };
   shipping: {
+    signInForAddresses: string;
+    addressLabel: string;
+    saveAddress: string;
+    addressSaveStatus: Record<
+      "saved" | "invalid" | "signIn" | "limited" | "failed",
+      string
+    >;
     methodSelect: string;
     recipient: string;
     mobile: string;

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { listCustomerAddresses } from "@/lib/infrastructure/persistence/customer/drizzleCustomerAddresses";
 import { customerFromCookies } from "@/lib/presentation/http/customer/customerFromCookies";
+import { customerSignInHref } from "@/lib/presentation/http/customer/customerSignInHref";
 import SavedAddressForm from "./SavedAddressForm";
 
 export default async function CustomerAddressesPage({
@@ -12,7 +13,7 @@ export default async function CustomerAddressesPage({
 }) {
   await connection();
   const customer = await customerFromCookies();
-  if (!customer) redirect("/store/account/profile");
+  if (!customer) redirect(customerSignInHref("/store/account/addresses"));
   const addresses = await listCustomerAddresses(customer.id);
   return (
     <main className="min-h-svh bg-[#fbfbf9] px-4 py-8 text-[#263630]">

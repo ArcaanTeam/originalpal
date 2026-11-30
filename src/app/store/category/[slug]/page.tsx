@@ -6,12 +6,16 @@ import {
   StoreCategoryPage,
 } from "@/lib/presentation/ui/features/category/StoreCategoryPages";
 import CommerceScreenLoading from "@/lib/presentation/ui/features/commerce/CommerceScreenLoading";
+import type { StoreSearchParams } from "@/lib/presentation/ui/features/commerce/StoreCatalogPage";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: StoreSearchParams;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const { category } = await loadStoreCategory(slug);
+  const category = await loadStoreCategory(slug);
   const origin = getServerEnv().STOREFRONT_ORIGIN;
   return {
     title: category.name,
@@ -21,9 +25,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
   };
 }
-async function Content({ params }: Props) {
+async function Content({ params, searchParams }: Props) {
   const { slug } = await params;
-  return <StoreCategoryPage slug={slug} />;
+  return <StoreCategoryPage slug={slug} searchParams={searchParams} />;
 }
 export default function StoreCategoryRoute(props: Props) {
   return (

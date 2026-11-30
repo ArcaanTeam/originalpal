@@ -8,6 +8,7 @@ import {
   customerSessionCookie,
   parseCustomerSessionToken,
 } from "@/lib/presentation/http/customer/customerAuth";
+import { customerSignInHref } from "@/lib/presentation/http/customer/customerSignInHref";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { faDateTimeFormatter } from "@/lib/presentation/i18n/faFormatters";
 import CustomerWalletUI from "./CustomerWalletUI";
@@ -27,7 +28,7 @@ export default async function CustomerWalletPage({
     jar.get(customerSessionCookie)?.value,
   );
   const customer = token ? await readCustomerSession(token) : null;
-  if (!customer) redirect("/store/account/profile");
+  if (!customer) redirect(customerSignInHref("/store/account/wallet"));
 
   const page =
     z.coerce

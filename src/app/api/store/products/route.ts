@@ -1,10 +1,18 @@
 import { connection } from "next/server";
-import { listProducts } from "@/lib/infrastructure/container";
+import {
+  getStoreCategory,
+  listProducts,
+  listStoreCatalogPage,
+} from "@/lib/infrastructure/container";
 import { listStoreProductsHandler } from "@/lib/presentation/http/product/controller";
 
-const deps = { listProducts };
+const deps = {
+  listProducts,
+  listPage: listStoreCatalogPage,
+  getCategory: getStoreCategory,
+};
 
-export async function GET() {
+export async function GET(request: Request) {
   await connection();
-  return listStoreProductsHandler(deps);
+  return listStoreProductsHandler(deps, request);
 }

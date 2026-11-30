@@ -1,5 +1,17 @@
 import { createHash, randomUUID } from "node:crypto";
 import "server-only";
+import type { ContactMessageInput } from "@/lib/application/port/contact";
+import type { SaveFaqInput } from "@/lib/application/port/faq";
+import type { MagazineFilters } from "@/lib/application/port/magazine";
+import type {
+  AddStaffReturnNote,
+  SaveReturnEvidence,
+} from "@/lib/application/port/returns";
+import type { StoreCatalogQuery } from "@/lib/application/port/store-catalog";
+import type {
+  NewSupportTicket,
+  StaffTicketUpdate,
+} from "@/lib/application/port/support";
 import { loginUseCase } from "@/lib/application/usecase/auth/login";
 import type { LoginInput } from "@/lib/application/usecase/auth/login";
 import { logoutUseCase } from "@/lib/application/usecase/auth/logout";
@@ -31,6 +43,7 @@ import {
   type AdjustStockCommand,
 } from "@/lib/application/usecase/inventory/adjustStock";
 import { advanceFulfillmentUseCase } from "@/lib/application/usecase/order/advanceFulfillment";
+import { cancelPendingOrderUseCase } from "@/lib/application/usecase/order/cancelPendingOrder";
 import { expirePendingOrderUseCase } from "@/lib/application/usecase/order/expirePendingOrder";
 import {
   placePendingOrderUseCase,
@@ -55,6 +68,8 @@ import {
   updateProductUseCase,
   type UpdateProductCommand,
 } from "@/lib/application/usecase/product/updateProduct";
+import { addReturnEvidence } from "@/lib/application/usecase/returns/addReturnEvidence";
+import { addStaffReturnNote } from "@/lib/application/usecase/returns/addStaffReturnNote";
 import { refundToWallet } from "@/lib/application/usecase/returns/refundToWallet";
 import { reviewReturn } from "@/lib/application/usecase/returns/reviewReturn";
 import { saveDeliveryRateUseCase } from "@/lib/application/usecase/shipping/manageDeliveryRates";
@@ -66,6 +81,7 @@ import { updateUserRoleUseCase } from "@/lib/application/usecase/user/updateUser
 import type { AppRole } from "@/lib/domain/auth/role";
 import { quoteCart } from "@/lib/domain/cart/quote";
 import { ALLOWED_UPLOAD_MIME_TYPES } from "@/lib/domain/entity/uploadedFile";
+import type { OrderAccess, OrderStatus } from "@/lib/domain/order/order";
 import type { StaffReturnStatus } from "@/lib/domain/order/returns";
 import { JoseAccessTokenService } from "@/lib/infrastructure/auth/jwtAccessToken";
 import { BcryptPasswordHasher } from "@/lib/infrastructure/crypto/bcryptPasswordHasher";
@@ -82,20 +98,59 @@ import {
   DrizzleCategoryRepository,
   writeCategoryTree,
 } from "@/lib/infrastructure/persistence/category/drizzleCategoryRepository";
+import {
+  listContactMessages,
+  storeContactMessage,
+} from "@/lib/infrastructure/persistence/content/contactMessages";
+import {
+  listEditableFaq,
+  saveFaq,
+} from "@/lib/infrastructure/persistence/content/editFaq";
+import { listPublishedFaq } from "@/lib/infrastructure/persistence/content/listPublishedFaq";
+import {
+  listPublishedMagazine,
+  listPublicMagazineTopics,
+  readPublishedMagazineArticle,
+  listMagazineProducts,
+} from "@/lib/infrastructure/persistence/content/readMagazine";
+import {
+  listIndexableStorefrontPages,
+  listStorefrontFooterPages,
+  readPublicStorefrontPage,
+} from "@/lib/infrastructure/persistence/content/readStorefrontPages";
 import { getDb } from "@/lib/infrastructure/persistence/drizzle/client";
 import { DrizzleFileRepository } from "@/lib/infrastructure/persistence/file/drizzleFileRepository";
 import { DrizzleInventoryRepository } from "@/lib/infrastructure/persistence/inventory/drizzleInventoryRepository";
 import { DrizzleOrderRepository } from "@/lib/infrastructure/persistence/order/drizzleOrderRepository";
 import { quoteCheckoutCoupon } from "@/lib/infrastructure/persistence/pricing/quoteCheckoutCoupon";
 import { DrizzleProductRepository } from "@/lib/infrastructure/persistence/product/drizzleProductRepository";
+import {
+  readStoreBrandOptions,
+  readStoreCatalog,
+  readStoreSpecificationOptions,
+} from "@/lib/infrastructure/persistence/product/readStoreCatalog";
+import { DrizzleReturnEvidenceRepository } from "@/lib/infrastructure/persistence/returns/drizzleReturnEvidenceRepository";
 import { DrizzleReturnRepository } from "@/lib/infrastructure/persistence/returns/drizzleReturnRepository";
 import { DrizzleWalletRefundRepository } from "@/lib/infrastructure/persistence/returns/drizzleWalletRefundRepository";
+import { readCustomerReviews } from "@/lib/infrastructure/persistence/review/readCustomerReviews";
 import { DrizzleSessionRepository } from "@/lib/infrastructure/persistence/session/drizzleSessionRepository";
 import {
   listActiveDeliveryRates,
   listDeliveryRates,
   upsertDeliveryRate,
 } from "@/lib/infrastructure/persistence/shipping/drizzleDeliveryRates";
+import {
+  appendCustomerTicketReply,
+  createCustomerTicket,
+  listCustomerTicketMessages,
+  listCustomerTickets,
+} from "@/lib/infrastructure/persistence/support/customerTickets";
+import {
+  listStaffTickets,
+  readStaffTicket,
+  readStaffTicketMessages,
+  updateStaffTicket,
+} from "@/lib/infrastructure/persistence/support/staffTickets";
 import { DrizzleUserRepository } from "@/lib/infrastructure/persistence/user/drizzleUserRepository";
 import { readCustomerWallet } from "@/lib/infrastructure/persistence/wallet/readCustomerWallet";
 import { LocalFileStorage } from "@/lib/infrastructure/storage/localFileStorage";
@@ -397,6 +452,26 @@ export const listProducts = (input: { includeDrafts?: boolean } = {}) =>
 export const getProductBySlug = (slug: string) =>
   getGetProductBySlugUseCase()(slug);
 
+export const listStoreBrandOptions = (
+  query: Pick<
+    StoreCatalogQuery,
+    "term" | "categoryPath" | "brands" | "dealsOnly"
+  >,
+) => readStoreBrandOptions(getDb(), query);
+
+export const listStoreSpecificationOptions = (
+  query: Pick<
+    StoreCatalogQuery,
+    "term" | "categoryPath" | "brands" | "dealsOnly" | "specifications"
+  >,
+) => readStoreSpecificationOptions(getDb(), query);
+
+export const listStoreCatalogPage = (query: StoreCatalogQuery) =>
+  getDb().transaction((tx) => readStoreCatalog(tx, query), {
+    isolationLevel: "repeatable read",
+    accessMode: "read only",
+  });
+
 export const searchPublishedProducts = (query: string) =>
   searchPublishedProductsUseCase(getProductRepository())(query);
 
@@ -494,6 +569,12 @@ function runOrderTransaction<T>(
 export const placePendingOrder = (command: PlacePendingOrderCommand) =>
   placePendingOrderUseCase(runOrderTransaction, () => new Date())(command);
 
+export const cancelPendingOrder = (orderId: string, access: OrderAccess) =>
+  cancelPendingOrderUseCase(runOrderTransaction, () => new Date())(
+    orderId,
+    access,
+  );
+
 export const expirePendingOrder = (orderId: string) =>
   expirePendingOrderUseCase(runOrderTransaction, () => new Date())(orderId);
 
@@ -538,9 +619,36 @@ export const advanceFulfillment = advanceFulfillmentUseCase(
   () => new Date(),
 );
 
+export const readRecoverableCheckoutOrders = (access: OrderAccess) =>
+  new DrizzleOrderRepository(getDb()).listRecoverableOrders(access, new Date());
+
 export const readGuestOrder = readGuestOrderUseCase((cartId, id) =>
   new DrizzleOrderRepository(getDb()).findGuestOrder(cartId, id, new Date()),
 );
+
+export const saveReturnEvidence = (evidence: SaveReturnEvidence) =>
+  getDb().transaction((tx) =>
+    addReturnEvidence(
+      new DrizzleReturnEvidenceRepository(tx),
+      evidence,
+      randomUUID(),
+    ),
+  );
+
+export const readReturnEvidenceFile = (
+  ...args: Parameters<DrizzleReturnEvidenceRepository["read"]>
+) => new DrizzleReturnEvidenceRepository(getDb()).read(...args);
+
+export const saveStaffReturnNote = (input: AddStaffReturnNote) =>
+  addStaffReturnNote(input, (note) =>
+    new DrizzleReturnRepository(getDb()).insertStaffNote(note, randomUUID()),
+  );
+
+export const listStaffReturnNotes = (returnIds: string[]) =>
+  new DrizzleReturnRepository(getDb()).listStaffNotes(returnIds);
+
+export const findStaffReturn = (id: string) =>
+  new DrizzleReturnRepository(getDb()).findForStaff(id);
 
 export const listStaffReturns = (offset: number, limit: number) =>
   new DrizzleReturnRepository(getDb()).listForStaff(offset, limit);
@@ -561,8 +669,77 @@ export const listEligibleReturnLines = (customerId: string, orderId: string) =>
 export const listCustomerReturns = (customerId: string) =>
   new DrizzleReturnRepository(getDb()).listForCustomer(customerId);
 
-export const listCustomerOrders = (customerId: string, before?: number) =>
-  new DrizzleOrderRepository(getDb()).listCustomerOrders(customerId, before);
+export const listCustomerOrders = (
+  customerId: string,
+  before?: number,
+  status?: OrderStatus,
+) =>
+  new DrizzleOrderRepository(getDb()).listCustomerOrders(
+    customerId,
+    before,
+    status,
+  );
 
 export const readCustomerOrder = (customerId: string, orderId: string) =>
   new DrizzleOrderRepository(getDb()).findCustomerOrder(customerId, orderId);
+
+export const readPublishedFaq = () => listPublishedFaq(getDb());
+
+export const readEditableFaq = () => listEditableFaq(getDb());
+export const writeFaq = (fields: SaveFaqInput) => saveFaq(getDb(), fields);
+
+export const sendContactMessage = (input: ContactMessageInput) =>
+  storeContactMessage(getDb(), input);
+export const readContactMessages = (offset: number, limit: number) =>
+  listContactMessages(getDb(), offset, limit);
+
+export const openCustomerTicket = (
+  customerId: string,
+  input: NewSupportTicket,
+) => createCustomerTicket(getDb(), customerId, input);
+export const readCustomerTickets = (
+  customerId: string,
+  offset: number,
+  limit: number,
+) => listCustomerTickets(getDb(), customerId, offset, limit);
+export const readCustomerTicketMessages = (
+  customerId: string,
+  ticketIds: string[],
+) => listCustomerTicketMessages(getDb(), customerId, ticketIds);
+
+export const listAdminTickets = (offset: number, limit: number) =>
+  listStaffTickets(getDb(), offset, limit);
+export const findAdminTicket = (id: string) => readStaffTicket(getDb(), id);
+export const listAdminTicketMessages = (id: string) =>
+  readStaffTicketMessages(getDb(), id);
+export const saveStaffTicket = (input: StaffTicketUpdate) =>
+  updateStaffTicket(getDb(), input);
+
+export const saveCustomerTicketReply = (
+  customerId: string,
+  ticketId: string,
+  message: string,
+) => appendCustomerTicketReply(getDb(), customerId, ticketId, message);
+
+export const listCustomerReviews = (
+  customerId: string,
+  offset: number,
+  limit: number,
+) => readCustomerReviews(getDb(), customerId, offset, limit);
+
+export const readStoreMagazine = (filters: MagazineFilters = {}) =>
+  listPublishedMagazine(getDb(), filters);
+export const readStoreBuyingGuides = () =>
+  listPublishedMagazine(getDb(), { tag: "buying-guide" }, 3);
+export const readStoreMagazineTopics = (articleId?: string) =>
+  listPublicMagazineTopics(getDb(), articleId);
+export const findStoreArticle = (slug: string) =>
+  readPublishedMagazineArticle(getDb(), slug);
+export const readStoreMagazineProducts = (id: string) =>
+  listMagazineProducts(getDb(), id);
+
+export const findPublicStorefrontPage = (slug: string) =>
+  readPublicStorefrontPage(getDb(), slug);
+export const readStorefrontFooter = () => listStorefrontFooterPages(getDb());
+export const readStorefrontSitemapPages = () =>
+  listIndexableStorefrontPages(getDb());

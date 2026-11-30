@@ -31,12 +31,57 @@ const admin = {
 describe("product controller", () => {
   it("returns only published products to store visitors", async () => {
     const listProducts = vi.fn().mockResolvedValue([product]);
-    const response = await listStoreProductsHandler({ listProducts });
+    const response = await listStoreProductsHandler(
+      { listProducts, listPage: vi.fn(), getCategory: vi.fn() },
+      new Request("http://localhost/api/store/products"),
+    );
 
     expect(response.status).toBe(200);
     expect(listProducts).toHaveBeenCalledWith({ includeDrafts: false });
     expect(await response.json()).toMatchObject({
       products: [{ slug: "phone-a55", price_toman: 23_890_000 }],
+    });
+  });
+
+  it("uses the shared filtered query while preserving the public price contract", async () => {
+    const listProducts = vi.fn();
+    const getCategory = vi.fn().mockResolvedValue({ path: "root/charging" });
+    const listPage = vi.fn().mockResolvedValue({
+      items: [{ product, priceToman: 21_000_000, available: true }],
+      page: 2,
+      pageCount: 3,
+    });
+    const request = new Request(
+      "http://localhost/api/store/products?q=Galaxy&brand=samsung&stock=1&sort=price-asc&category=charging&page=2",
+    );
+    const response = await listStoreProductsHandler(
+      { listProducts, listPage, getCategory },
+      request,
+    );
+    expect(response.status).toBe(200);
+    expect(listProducts).not.toHaveBeenCalled();
+    expect(getCategory).toHaveBeenCalledWith("charging");
+    expect(listPage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        categoryPath: "root/charging",
+        term: "Galaxy",
+        brands: ["samsung"],
+        stockOnly: true,
+        sort: "price-asc",
+        page: 2,
+        pageSize: 12,
+      }),
+    );
+    expect(await response.json()).toMatchObject({
+      products: [
+        {
+          slug: "phone-a55",
+          price_toman: 23_890_000,
+          effective_price_toman: 21_000_000,
+          available: true,
+        },
+      ],
+      pagination: { page: 2, page_count: 3, page_size: 12 },
     });
   });
 

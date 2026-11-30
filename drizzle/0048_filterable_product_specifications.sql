@@ -1,0 +1,1 @@
+ALTER TABLE "originalpal"."product_specifications" ADD COLUMN "filterable" boolean DEFAULT false NOT NULL;

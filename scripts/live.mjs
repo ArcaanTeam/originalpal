@@ -66,6 +66,12 @@ try {
         .readUInt32BE() % 1_000_000,
     ).padStart(6, "0");
     process.env.ORIGINALPAL_LIVE_CUSTOMER_OTP = customerCode;
+    process.env.ORIGINALPAL_LIVE_ORDER_EXPIRY_TOKEN = createHmac(
+      "sha256",
+      jwtSecret,
+    )
+      .update("originalpal preview order expiry")
+      .digest("hex");
     const port =
       process.env.ORIGINALPAL_LIVE_PORT ||
       config.ORIGINALPAL_LIVE_PORT ||

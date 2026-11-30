@@ -9,16 +9,19 @@ import remarkEmoji from "remark-emoji";
 import remarkGfm from "remark-gfm";
 import { markdownComponents } from "./markdown-components";
 import "./markdown-content.css";
+import { rehypeMarkdownOutline } from "./markdown-outline";
 import { markdownSanitizeSchema } from "./markdown-plugins";
 
 export interface MarkdownRendererProps {
   content: string;
   className?: string;
+  outlineLabel?: string;
 }
 
 export default function MarkdownRenderer({
   content,
   className,
+  outlineLabel,
 }: MarkdownRendererProps) {
   return (
     <div
@@ -31,6 +34,14 @@ export default function MarkdownRenderer({
         rehypePlugins={[
           rehypeHighlight,
           [rehypeSanitize, markdownSanitizeSchema],
+          ...(outlineLabel
+            ? [
+                [rehypeMarkdownOutline, outlineLabel] as [
+                  typeof rehypeMarkdownOutline,
+                  string,
+                ],
+              ]
+            : []),
         ]}
         components={markdownComponents}
       >

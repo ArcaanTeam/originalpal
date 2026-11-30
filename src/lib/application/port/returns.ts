@@ -14,6 +14,7 @@ export interface CustomerReturn {
   description: string;
   status: ReturnStatus;
   walletRefundToman: string | null;
+  evidenceIds: string[];
   createdAt: Date;
 }
 
@@ -55,4 +56,18 @@ export interface WalletRefundRepository {
       amountToman: string;
     },
   ): Promise<boolean>;
+}
+
+export interface SaveReturnEvidence {
+  returnId: string;
+  customerId: string;
+  mediaType: string;
+  bytes: Uint8Array;
+}
+
+export interface AddStaffReturnNote {
+  returnId: string;
+  actorId: string;
+  author: string;
+  note: string;
 }

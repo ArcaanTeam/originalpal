@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
+import { addReturnEvidence } from "@/lib/application/usecase/returns/addReturnEvidence";
 import { refundToWallet } from "@/lib/application/usecase/returns/refundToWallet";
 import { requestReturnUseCase } from "@/lib/application/usecase/returns/requestReturn";
 import { reviewReturn } from "@/lib/application/usecase/returns/reviewReturn";
@@ -18,6 +19,7 @@ import {
   wallets,
 } from "@/lib/infrastructure/persistence/drizzle/schema";
 import { readCustomerWallet } from "@/lib/infrastructure/persistence/wallet/readCustomerWallet";
+import { DrizzleReturnEvidenceRepository } from "./drizzleReturnEvidenceRepository";
 import { DrizzleReturnRepository } from "./drizzleReturnRepository";
 import { DrizzleWalletRefundRepository } from "./drizzleWalletRefundRepository";
 
@@ -100,6 +102,62 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "1")(
             request({ ...input, customerId: randomUUID() }),
           ).rejects.toMatchObject({ reasonCode: "return_order_not_found" });
           const returnId = await request(input);
+          const staffNote = {
+            returnId,
+            actorId: randomUUID(),
+            author: "fixture-staff",
+            note: "Private inspection note",
+          };
+          await expect(
+            repository.insertStaffNote(staffNote, randomUUID()),
+          ).resolves.toBe(true);
+          await expect(
+            repository.insertStaffNote(
+              { ...staffNote, returnId: randomUUID() },
+              randomUUID(),
+            ),
+          ).resolves.toBe(false);
+          await expect(repository.listStaffNotes([returnId])).resolves.toEqual([
+            expect.objectContaining({
+              returnId,
+              author: staffNote.author,
+              note: staffNote.note,
+            }),
+          ]);
+          const [customerReturn] = await repository.listForCustomer(customerId);
+          expect(customerReturn).not.toHaveProperty("note");
+          expect(customerReturn).not.toHaveProperty("staffNotes");
+          const evidence = new DrizzleReturnEvidenceRepository(tx);
+          const evidenceId = randomUUID();
+          const upload = {
+            returnId,
+            mediaType: "image/jpeg",
+            bytes: Uint8Array.of(255, 216, 255, 224),
+          };
+          await expect(
+            addReturnEvidence(
+              evidence,
+              { ...upload, customerId: randomUUID() },
+              evidenceId,
+            ),
+          ).rejects.toMatchObject({ reasonCode: "return_not_found" });
+          await addReturnEvidence(
+            evidence,
+            { ...upload, customerId },
+            evidenceId,
+          );
+          await expect(
+            evidence.read(returnId, evidenceId, { customerId: randomUUID() }),
+          ).resolves.toBeNull();
+          await expect(
+            evidence.read(returnId, evidenceId, { customerId }),
+          ).resolves.toEqual({
+            mediaType: upload.mediaType,
+            bytes: Buffer.from(upload.bytes),
+          });
+          await expect(
+            evidence.read(returnId, evidenceId, { staff: true }),
+          ).resolves.toMatchObject({ mediaType: upload.mediaType });
           await expect(request(input)).rejects.toMatchObject({
             reasonCode: "return_already_requested",
           });
@@ -111,6 +169,7 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "1")(
               expect.objectContaining({
                 orderId,
                 productName: "Return fixture",
+                evidenceIds: [evidenceId],
                 quantity: 1,
                 status: "requested",
               }),

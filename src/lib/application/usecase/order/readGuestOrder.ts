@@ -1,6 +1,11 @@
 import "server-only";
 import { notFound } from "@/lib/application/errors";
-import type { OrderStatus } from "@/lib/domain/order/order";
+import type {
+  OrderStatus,
+  PendingOrderLine,
+  ShippingAddressSnapshot,
+  ShippingQuoteSnapshot,
+} from "@/lib/domain/order/order";
 
 export interface GuestOrderTracking {
   number: number;
@@ -10,6 +15,12 @@ export interface GuestOrderTracking {
   reservationExpiresAt: Date;
   carrier: string | null;
   trackingCode: string | null;
+  itemsTotalToman: string;
+  discountToman: string;
+  shipping: ShippingQuoteSnapshot;
+  address: ShippingAddressSnapshot;
+  lines: PendingOrderLine[];
+  fulfillment: { status: OrderStatus; createdAt: Date }[];
 }
 
 export function readGuestOrderUseCase(

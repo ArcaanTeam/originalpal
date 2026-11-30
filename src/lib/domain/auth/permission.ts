@@ -3,6 +3,8 @@ import { APP_ROLES } from "./role";
 
 export const Permission = {
   UsersManage: "users:manage",
+  SupportManage: "support:manage",
+  ContentManage: "content:manage",
   ProductsManage: "products:manage",
 } as const;
 

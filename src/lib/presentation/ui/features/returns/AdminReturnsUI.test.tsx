@@ -28,6 +28,9 @@ it("links a return to its staff order and renders its available action", () => {
     "href",
     "/admin/orders/order",
   );
+  expect(
+    screen.getByRole("link", { name: labels.returns.staffDetail }),
+  ).toHaveAttribute("href", "/admin/returns/return");
   expect(screen.getByText(labels.returns.status.requested)).toBeVisible();
   expect(screen.getByRole("button", { name: "تأیید" })).toBeVisible();
 });

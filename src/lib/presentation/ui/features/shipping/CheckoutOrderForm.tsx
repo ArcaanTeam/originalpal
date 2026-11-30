@@ -1,11 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ShippingAddressSnapshot } from "@/lib/domain/order/order";
+import type { OrderStatus } from "@/lib/domain/order/order";
 import { guestCartKey } from "@/lib/presentation/data/feature/cart/useGuestCart";
 import type { DeliveryQuoteDto } from "@/lib/presentation/data/feature/shipping/useDeliveryQuote";
+import type { SaveCheckoutAddressResult } from "@/lib/presentation/http/order/checkoutAddressForm";
+import {
+  checkoutHref,
+  checkoutStage,
+} from "@/lib/presentation/http/payment/checkoutDestination";
 import {
   formatMessage,
   getDictionary,
@@ -20,7 +27,7 @@ const inputStyle = "min-h-11 rounded-md border bg-white px-3";
 type OrderResult = {
   id: string;
   number: number;
-  status: string;
+  status: OrderStatus;
   payableToman: string;
   reservationExpiresAt: string;
 };
@@ -30,21 +37,44 @@ export default function CheckoutOrderForm({
   quote,
   initialAddress,
   customerContact,
+  saveAddress,
 }: {
   destination: { province: string; city: string; couponCode?: string };
   quote: DeliveryQuoteDto;
+  saveAddress?: (form: FormData) => Promise<SaveCheckoutAddressResult>;
   initialAddress?: ShippingAddressSnapshot;
   customerContact?: Pick<ShippingAddressSnapshot, "recipient" | "mobile">;
 }) {
   const client = useQueryClient();
+  const router = useRouter();
   const reference = useRef<{ key: string; id: string } | undefined>(undefined);
   const [result, setResult] = useState<OrderResult>();
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
 
+  const [savingAddress, setSavingAddress] = useState(false);
+  const [addressResult, setAddressResult] =
+    useState<SaveCheckoutAddressResult>();
+
+  async function rememberAddress(form: HTMLFormElement) {
+    if (!saveAddress || savingAddress || pending) return;
+    const data = new FormData(form);
+    data.set("province", destination.province);
+    data.set("city", destination.city);
+    setSavingAddress(true);
+    setAddressResult(undefined);
+    try {
+      setAddressResult(await saveAddress(data));
+    } catch {
+      setAddressResult("failed");
+    } finally {
+      setSavingAddress(false);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || savingAddress) return;
     const fields = new FormData(event.currentTarget);
     const field = (name: string) => String(fields.get(name) ?? "").trim();
     const method = quote.methods.find(
@@ -86,6 +116,7 @@ export default function CheckoutOrderForm({
       );
       setResult(response);
       void client.invalidateQueries({ queryKey: guestCartKey });
+      router.replace(checkoutHref(response.id, checkoutStage(response.status)));
     } catch (error) {
       const reason =
         error instanceof ApiClientError ? error.body.reason : undefined;
@@ -116,17 +147,22 @@ export default function CheckoutOrderForm({
               : labels.orderPending}
         </p>
         <Link
-          href={`/store/orders/${encodeURIComponent(result.id)}`}
+          href={checkoutHref(result.id, checkoutStage(result.status))}
           className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline"
         >
-          {dictionary.orders.track}
+          {result.status === "pending_payment"
+            ? dictionary.checkout.payment
+            : dictionary.orders.track}
         </Link>
       </section>
     );
 
   return (
     <form className="rounded-xl border bg-white p-4" onSubmit={submit}>
-      <fieldset disabled={pending} className="grid gap-4 sm:grid-cols-2">
+      <fieldset
+        disabled={pending || savingAddress}
+        className="grid gap-4 sm:grid-cols-2"
+      >
         <label className="grid gap-2 text-sm">
           {labels.methodSelect}
           <select name="method" required className={inputStyle}>
@@ -187,6 +223,37 @@ export default function CheckoutOrderForm({
             className={inputStyle}
           />
         </label>
+        {saveAddress && !initialAddress && (
+          <div className="space-y-2 rounded-lg border p-3 sm:col-span-2">
+            {addressResult === "saved" ? (
+              <p role="status" className="text-sm text-[#087e68]">
+                {labels.addressSaveStatus.saved}
+              </p>
+            ) : (
+              <>
+                <label className="grid gap-2 text-sm">
+                  {labels.addressLabel}
+                  <input name="label" maxLength={80} className={inputStyle} />
+                </label>
+                {addressResult && (
+                  <p role="alert" className="text-sm text-red-700">
+                    {labels.addressSaveStatus[addressResult]}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    const form = event.currentTarget.form;
+                    if (form) void rememberAddress(form);
+                  }}
+                  className="min-h-11 rounded-lg border px-3 text-sm font-semibold text-[#087e68] disabled:opacity-60"
+                >
+                  {savingAddress ? labels.loading : labels.saveAddress}
+                </button>
+              </>
+            )}
+          </div>
+        )}
         <label className="flex items-center gap-2 text-sm sm:col-span-2">
           <input required type="checkbox" name="acknowledged" />
           {labels.acknowledge}

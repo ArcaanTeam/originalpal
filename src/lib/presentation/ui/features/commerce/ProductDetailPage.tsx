@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
 import {
@@ -6,19 +7,31 @@ import {
   ApplicationErrorCode,
 } from "@/lib/application/errors";
 import type { Product } from "@/lib/domain/entity/product";
+import { applyUnitDiscount } from "@/lib/domain/pricing/productDiscount";
 import { getProductBySlug } from "@/lib/infrastructure/container";
 import { getServerEnv } from "@/lib/infrastructure/env";
+import { readActiveProductDiscounts } from "@/lib/infrastructure/persistence/product/readActiveProductDiscounts";
+import { readProductGallery } from "@/lib/infrastructure/persistence/product/readProductGallery";
+import { readProductSpecifications } from "@/lib/infrastructure/persistence/product/readProductSpecifications";
+import { readProductBrand } from "@/lib/infrastructure/persistence/product/readStoreBrands";
+import { readStoreProductVariants } from "@/lib/infrastructure/persistence/product/readStoreProductVariants";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { productStructuredData } from "@/lib/presentation/seo/productStructuredData";
-import AddToGuestCart from "@/lib/presentation/ui/features/cart/AddToGuestCart";
 import CompareLink from "@/lib/presentation/ui/features/compare/CompareLink";
 import CompareToggle from "@/lib/presentation/ui/features/compare/CompareToggle";
+import ProductQuestions from "@/lib/presentation/ui/features/product-question/ProductQuestions";
 import ProductReviews from "@/lib/presentation/ui/features/review/ProductReviews";
 import ProductWishlistAction from "@/lib/presentation/ui/features/wishlist/ProductWishlistAction";
 import ProductDetailUI from "./ProductDetailUI";
-import loadStoreProductCards from "./loadStoreProductCards";
+import ProductVariantPurchase from "./ProductVariantPurchase";
+import RelatedProducts from "./RelatedProducts";
+import StoreProductGallery from "./StoreProductGallery";
+import StoreProductSpecificationsUI from "./StoreProductSpecificationsUI";
+import { storeBrandHref } from "./storeSearchOptions";
 
 const labels = getDictionary().store;
+const toman = new Intl.NumberFormat("fa-IR");
+const formatPrice = (value: number) => `${toman.format(value)} ${labels.toman}`;
 
 export const getPublishedProduct = cache(async (slug: string) => {
   try {
@@ -33,6 +46,8 @@ export const getPublishedProduct = cache(async (slug: string) => {
     throw error;
   }
 });
+
+export const getProductGallery = cache(readProductGallery);
 
 export function productMetadata(
   product: Product,
@@ -73,8 +88,43 @@ export default async function ProductDetailPage({
 }: {
   product: Product;
 }) {
-  const [card] = await loadStoreProductCards([product]);
-  const { available } = card.availability;
+  const [rows, discounts, additionalImages, specifications, brand] =
+    await Promise.all([
+      readStoreProductVariants(product.id),
+      readActiveProductDiscounts([product.id]),
+      getProductGallery(product.id),
+      readProductSpecifications([product.id]),
+      readProductBrand(product.id),
+    ]);
+  const images = [
+    ...new Map(
+      [...(product.image ? [product.image] : []), ...additionalImages].map(
+        (image) => [image.url, image],
+      ),
+    ).values(),
+  ];
+  const discount = discounts.get(product.id);
+  const variants = rows.map(
+    ({ id, sku, optionLabel, priceToman, available }) => {
+      const price = discount
+        ? applyUnitDiscount(priceToman, discount)
+        : priceToman;
+      return {
+        id,
+        sku,
+        label: optionLabel ?? sku,
+        price,
+        priceLabel: formatPrice(price),
+        listPriceLabel:
+          price !== priceToman ? formatPrice(priceToman) : undefined,
+        availability: {
+          available,
+          label: available ? labels.inStock : labels.outOfStock,
+        },
+      };
+    },
+  );
+  const first = variants[0];
   const origin = getServerEnv().STOREFRONT_ORIGIN;
   return (
     <>
@@ -84,15 +134,32 @@ export default async function ProductDetailPage({
           dangerouslySetInnerHTML={{
             __html: productStructuredData(
               origin,
-              product,
-              card.priceToman,
-              available,
+              { ...product, image: images[0] },
+              first?.price ?? product.priceToman,
+              first?.availability.available ?? false,
             ),
           }}
         />
       )}
       <ProductDetailUI
         translations={labels}
+        brandLink={
+          brand ? (
+            <Link
+              href={storeBrandHref(brand.slug)}
+              className="inline-flex min-h-11 w-fit items-center font-semibold text-[#087e68] hover:underline"
+            >
+              {brand.name}
+            </Link>
+          ) : undefined
+        }
+        gallery={<StoreProductGallery images={images} />}
+        specifications={
+          <StoreProductSpecificationsUI
+            title={labels.specifications}
+            items={specifications.get(product.id) ?? []}
+          />
+        }
         comparisonAction={
           <div className="mt-2 flex flex-wrap items-end gap-2">
             <CompareToggle slug={product.slug} name={product.name} />
@@ -101,28 +168,40 @@ export default async function ProductDetailPage({
         }
         wishlistAction={
           <Suspense>
-            <ProductWishlistAction productId={product.id} />
+            <ProductWishlistAction
+              productId={product.id}
+              productSlug={product.slug}
+            />
           </Suspense>
         }
         reviews={
           <Suspense>
-            <ProductReviews productId={product.id} />
+            <ProductReviews productId={product.id} productSlug={product.slug} />
           </Suspense>
         }
-        purchaseAction={
-          available ? <AddToGuestCart variantId={product.id} /> : undefined
+        questions={
+          <Suspense>
+            <ProductQuestions
+              productId={product.id}
+              productSlug={product.slug}
+            />
+          </Suspense>
         }
-        availability={{
-          available,
-          label: available ? labels.inStock : labels.outOfStock,
-        }}
+        relatedProducts={
+          <Suspense>
+            <RelatedProducts productId={product.id} />
+          </Suspense>
+        }
+        variantPurchase={
+          first ? <ProductVariantPurchase variants={variants} /> : undefined
+        }
+        availability={{ available: false, label: labels.outOfStock }}
         product={{
           name: product.name,
           sku: product.sku,
           description: product.description,
           image: product.image,
-          priceLabel: card.priceLabel,
-          listPriceLabel: card.listPriceLabel,
+          priceLabel: formatPrice(product.priceToman),
         }}
       />
     </>

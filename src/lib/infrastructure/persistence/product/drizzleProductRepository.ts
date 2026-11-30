@@ -63,7 +63,7 @@ export class DrizzleProductRepository implements ProductRepository {
       .select()
       .from(products)
       .where(eq(products.status, "Published"))
-      .orderBy(asc(products.createdAt));
+      .orderBy(asc(products.createdAt), asc(products.id));
     return rows.map(productRecordToDomain);
   }
 

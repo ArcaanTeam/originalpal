@@ -185,3 +185,38 @@
   margin-inline-end: 0.35em;
   vertical-align: middle;
 }
+
+.markdown-content .article-outline {
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.markdown-content .article-outline > p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.markdown-content .article-outline ul {
+  margin-block: 0.375rem 0;
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+.markdown-content .article-outline li {
+  margin: 0;
+}
+
+.markdown-content .article-outline li.article-outline-subsection {
+  margin-inline-start: 1rem;
+}
+
+.markdown-content .article-outline a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+.markdown-content :is(h2, h3)[id^="article-section-"] {
+  scroll-margin-block-start: 1rem;
+}

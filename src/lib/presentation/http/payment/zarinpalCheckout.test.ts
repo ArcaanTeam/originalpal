@@ -46,7 +46,9 @@ it("verifies a successful return and ignores browser-provided order and amount",
   expect(findOrderId).toHaveBeenCalledExactlyOnceWith(authority);
   expect(confirm).toHaveBeenCalledExactlyOnceWith(authority);
   expect(response.status).toBe(303);
-  expect(response.headers.get("location")).toBe(`/store/orders/${orderId}`);
+  expect(response.headers.get("location")).toBe(
+    `/store/checkout/success?order=${orderId}`,
+  );
   expect(response.headers.get("cache-control")).toBe("private, no-store");
 });
 
@@ -100,7 +102,7 @@ it.each([
       confirm: async () => outcome,
     });
     expect(response.headers.get("location")).toBe(
-      `/store/orders/${orderId}?payment=${notice}`,
+      `/store/checkout/failed?order=${orderId}&payment=${notice}`,
     );
   },
 );

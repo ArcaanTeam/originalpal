@@ -1,0 +1,1 @@
+ALTER TABLE "originalpal"."product_variants" ADD COLUMN "option_label" varchar(120);

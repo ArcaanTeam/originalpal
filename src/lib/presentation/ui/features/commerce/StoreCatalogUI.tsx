@@ -1,20 +1,41 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import StoreProductCards, {
   type StoreProductCardView,
 } from "./StoreProductCards";
+import StoreSearchInput from "./StoreSearchInput";
 
 interface StoreCatalogUIProps {
   title: string;
   query: string;
+  searchAction?: string;
+  categorySlug?: string;
+  controls?: ReactNode;
+  mobileControls?: ReactNode;
+  pagination?: { current: string; previous?: string; next?: string };
   products: StoreProductCardView[];
   emptyMessage: string;
-  translations: Record<"backToStore" | "search" | "viewProduct", string>;
+  translations: Record<
+    | "backToStore"
+    | "search"
+    | "searchSuggestions"
+    | "viewProduct"
+    | "resultsPagination"
+    | "previousResultsPage"
+    | "nextResultsPage",
+    string
+  >;
 }
 
 export default function StoreCatalogUI({
   title,
   query,
+  searchAction = "/store/search",
+  categorySlug,
+  controls,
+  mobileControls,
+  pagination,
   products,
   emptyMessage,
   translations: t,
@@ -31,18 +52,22 @@ export default function StoreCatalogUI({
         <header className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-2xl font-black">{title}</h1>
           <form
-            action="/store/search"
+            action={searchAction}
             role="search"
-            className="flex w-full gap-2 sm:w-auto"
+            className={
+              controls
+                ? "flex w-full flex-wrap gap-2"
+                : "flex w-full gap-2 sm:w-auto"
+            }
           >
-            <input
-              type="search"
-              name="q"
-              aria-label={t.search}
-              placeholder={t.search}
-              defaultValue={query}
-              maxLength={120}
-              className="min-h-11 min-w-0 grow rounded-xl border border-[#dce9e1] bg-white px-3 text-sm"
+            <StoreSearchInput
+              key={query}
+              categorySlug={categorySlug}
+              label={t.search}
+              suggestionsLabel={t.searchSuggestions}
+              initial={query}
+              containerClassName="relative min-w-0 grow"
+              className="min-h-11 w-full rounded-xl border border-[#dce9e1] bg-white px-3 text-sm"
             />
             <button
               type="submit"
@@ -51,7 +76,9 @@ export default function StoreCatalogUI({
             >
               <Search aria-hidden="true" size={18} />
             </button>
+            {controls}
           </form>
+          {mobileControls}
         </header>
         {products.length > 0 ? (
           <StoreProductCards products={products} translations={t} />
@@ -59,6 +86,38 @@ export default function StoreCatalogUI({
           <p className="rounded-2xl border border-dashed border-[#dce9e1] bg-white p-10 text-center text-sm">
             {emptyMessage}
           </p>
+        )}
+        {pagination && (
+          <nav
+            aria-label={t.resultsPagination}
+            className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm"
+          >
+            <div>
+              {pagination.previous && (
+                <Link
+                  rel="prev"
+                  href={pagination.previous}
+                  className="inline-flex min-h-11 items-center rounded-xl border border-[#dce9e1] bg-white px-3 font-semibold text-[#087e68]"
+                >
+                  {t.previousResultsPage}
+                </Link>
+              )}
+            </div>
+            <span aria-current="page" className="text-center">
+              {pagination.current}
+            </span>
+            <div className="justify-self-end">
+              {pagination.next && (
+                <Link
+                  rel="next"
+                  href={pagination.next}
+                  className="inline-flex min-h-11 items-center rounded-xl border border-[#dce9e1] bg-white px-3 font-semibold text-[#087e68]"
+                >
+                  {t.nextResultsPage}
+                </Link>
+              )}
+            </div>
+          </nav>
         )}
       </div>
     </main>

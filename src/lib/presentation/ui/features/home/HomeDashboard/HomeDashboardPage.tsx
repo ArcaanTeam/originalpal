@@ -16,7 +16,15 @@ export default async function HomeDashboardPage() {
     return null;
   }
 
-  const homeCopy = getDictionary().home;
+  const { home: homeCopy, faq, contact, support } = getDictionary();
+  const canManageSupport = hasAnyPermission(
+    getPermissionsForRole(session.role),
+    [Permission.SupportManage],
+  );
+  const canManageContent = hasAnyPermission(
+    getPermissionsForRole(session.role),
+    [Permission.ContentManage],
+  );
   const canManageUsers = hasAnyPermission(getPermissionsForRole(session.role), [
     Permission.UsersManage,
   ]);
@@ -42,6 +50,29 @@ export default async function HomeDashboardPage() {
           title: homeCopy.profileTitle,
           description: homeCopy.profileDescription,
         },
+        ...(canManageSupport
+          ? [
+              {
+                href: "/admin/support/tickets",
+                title: support.adminTitle,
+                description: support.adminDescription,
+              },
+            ]
+          : []),
+        ...(canManageContent
+          ? [
+              {
+                href: "/admin/faq",
+                title: faq.adminTitle,
+                description: faq.adminDescription,
+              },
+              {
+                href: "/admin/contact",
+                title: contact.adminTitle,
+                description: contact.adminDescription,
+              },
+            ]
+          : []),
         ...(canManageUsers
           ? [
               {

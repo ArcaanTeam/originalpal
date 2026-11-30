@@ -1,5 +1,10 @@
 import "@testing-library/jest-dom/vitest";
-import { vi } from "vitest";
+import { afterEach, vi } from "vitest";
+
+if (typeof document !== "undefined") {
+  const { cleanup } = await import("@testing-library/react/pure");
+  afterEach(cleanup);
+}
 
 // Integration tests read DATABASE_URL from .env (Node built-in loader).
 try {

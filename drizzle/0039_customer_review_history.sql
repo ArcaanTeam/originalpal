@@ -1,0 +1,1 @@
+CREATE INDEX "product_reviews_customer_created_idx" ON "originalpal"."product_reviews" USING btree ("customer_id","created_at","id");

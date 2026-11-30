@@ -6,6 +6,10 @@ import {
   validationError,
 } from "@/lib/application/errors";
 import type { VerifiedAccessToken } from "@/lib/application/port/auth";
+import type {
+  StoreCatalogPageResult,
+  StoreCatalogQuery,
+} from "@/lib/application/port/store-catalog";
 import type { CreateProductCommand } from "@/lib/application/usecase/product/createProduct";
 import type { UpdateProductCommand } from "@/lib/application/usecase/product/updateProduct";
 import { Permission } from "@/lib/domain/auth/permission";
@@ -16,6 +20,10 @@ import {
   CreateProductSchema,
   UpdateProductSchema,
 } from "./schema";
+import {
+  parseStoreSearchOptions,
+  storeCatalogPageSize,
+} from "./storeCatalogQuery";
 
 export interface ProductControllerDeps {
   listProducts: (input: { includeDrafts: boolean }) => Promise<Product[]>;
@@ -48,11 +56,57 @@ async function listProducts(
   return Response.json({ products: products.map(toProductResponse) });
 }
 
+const publicCatalogKeys = [
+  "q",
+  "stock",
+  "max",
+  "sort",
+  "brand",
+  "spec",
+  "category",
+  "deals",
+  "page",
+];
+
+type StoreProductListDeps = ProductListControllerDeps & {
+  listPage(query: StoreCatalogQuery): Promise<StoreCatalogPageResult>;
+  getCategory(slug: string): Promise<{ path: string }>;
+};
+
 export async function listStoreProductsHandler(
-  deps: ProductListControllerDeps,
+  deps: StoreProductListDeps,
+  request: Request,
 ) {
   try {
-    return await listProducts(deps, false);
+    const params = new URL(request.url).searchParams;
+    if (!publicCatalogKeys.some((key) => params.has(key)))
+      return await listProducts(deps, false);
+
+    const slug = params.get("category")?.trim().toLowerCase();
+    if (slug && (slug.length > 160 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)))
+      throw notFound("category_not_found", "category not found");
+    const category = slug ? await deps.getCategory(slug) : undefined;
+    const query = Object.fromEntries(
+      publicCatalogKeys.map((key) => [key, params.getAll(key)]),
+    );
+    const { items, page, pageCount } = await deps.listPage({
+      ...parseStoreSearchOptions(query),
+      categoryPath: category?.path,
+      dealsOnly: params.get("deals") === "1",
+      pageSize: storeCatalogPageSize,
+    });
+    return Response.json({
+      products: items.map(({ product, priceToman, available }) => ({
+        ...toProductResponse(product),
+        effective_price_toman: priceToman,
+        available,
+      })),
+      pagination: {
+        page,
+        page_count: pageCount,
+        page_size: storeCatalogPageSize,
+      },
+    });
   } catch (error) {
     return writeError(error);
   }

@@ -12,7 +12,9 @@ pnpm live
 
 The command builds the app, creates its PostgreSQL database, applies migrations, and loads sample products, reviews, and orders. Wait for it to print the links and generated admin password. Open the [storefront](http://localhost:3100/store) or sign in as `admin` on the [admin login page](http://localhost:3100/login).
 
-The command also prints the sample customer’s mobile number and sign-in code. On the [customer account page](http://localhost:3100/store/account/profile), request a code for that number and enter the code printed in the terminal. The account has sample orders, a return, and a wallet credit.
+The command also prints the sample customer’s mobile number and sign-in code. On the [customer account page](http://localhost:3100/store/account/profile), request a code for that number and enter the code printed in the terminal. The account has sample orders, returns at different stages, and a wallet credit.
+
+The reviewer preview supports checkout with demo payment. Add an in-stock item to the cart, choose a delivery address, and complete the order using the demo payment button. The preview also runs the order-expiry worker to release unpaid stock reservations automatically.
 
 The first run needs internet access to download images and dependencies. The preview runs on this computer and keeps its database and uploads between runs. Use `pnpm live:stop` to stop it and `pnpm live` to bring it back. If port 3100 is already in use, set `ORIGINALPAL_LIVE_PORT` in `.env.live` to a free port and run `pnpm live` again.
 
@@ -53,6 +55,12 @@ Open [http://localhost:3000](http://localhost:3000) and sign in at `/login` with
 - **Data** — TanStack Query with server prefetch + hydration, typed `requestJson`, API error → message mapping.
 - **i18n** — dictionary-based strings (`fa-IR`, RTL).
 - **Tooling** — Vitest + Testing Library, ESLint, Prettier, Drizzle Kit migrations, Docker image, agent skills in `.claude/skills/`.
+
+## Public product API
+
+`GET /api/store/products` returns the published catalog. Pass `page` or a catalog filter to request pages of 12 products. Supported filters are `q`, `stock=1`, `max` (toman), `sort=price-asc`, `price-desc`, or `best-selling`, `category` (slug), `deals=1`, repeatable `brand` slugs, and repeatable `spec` values in `key:value` form.
+
+Paged results add `pagination`, `effective_price_toman` (including active product discounts), and `available`. The existing `price_toman` field remains the base price.
 
 ## After bootstrapping
 

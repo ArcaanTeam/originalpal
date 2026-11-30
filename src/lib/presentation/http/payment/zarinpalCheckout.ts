@@ -4,6 +4,7 @@ import { invalid, notFound } from "@/lib/application/errors";
 import type { PaymentReceiptOutcome } from "@/lib/application/port/payment";
 import type { OrderAccess } from "@/lib/domain/order/order";
 import { writeError } from "@/lib/presentation/http/errors";
+import { checkoutHref } from "./checkoutDestination";
 import {
   readPaymentAccess,
   type ReadPaymentCustomer,
@@ -96,13 +97,17 @@ export async function returnFromZarinpal(
           : outcome === "applied"
             ? null
             : "review";
-    const location = `/store/orders/${encodeURIComponent(orderId)}`;
+    const location = checkoutHref(
+      orderId,
+      result ? "failed" : "success",
+      result,
+    );
 
     return new Response(null, {
       status: 303,
       headers: {
         ...headers,
-        Location: result ? `${location}?payment=${result}` : location,
+        Location: location,
         "Referrer-Policy": "no-referrer",
       },
     });

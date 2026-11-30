@@ -1,6 +1,7 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import "server-only";
 import type {
+  AddStaffReturnNote,
   CustomerReturn,
   ReturnReviewRepository,
 } from "@/lib/application/port/returns";
@@ -9,7 +10,9 @@ import type { DbExecutor } from "@/lib/infrastructure/persistence/drizzle/client
 import {
   orderLines,
   orders,
+  returnEvidenceFiles,
   returnRequests,
+  returnStaffNotes,
   walletEntries,
 } from "@/lib/infrastructure/persistence/drizzle/schema";
 
@@ -45,11 +48,50 @@ export class DrizzleReturnRepository
       .orderBy(desc(returnRequests.createdAt), desc(returnRequests.id));
   }
 
+  async findForStaff(id: string): Promise<CustomerReturn | null> {
+    const [row] = await this.selectSummaries().where(eq(returnRequests.id, id));
+    return row ?? null;
+  }
+
   listForStaff(offset: number, limit: number): Promise<CustomerReturn[]> {
     return this.selectSummaries()
       .orderBy(desc(returnRequests.createdAt), desc(returnRequests.id))
       .offset(offset)
       .limit(limit);
+  }
+
+  async insertStaffNote(input: AddStaffReturnNote, id: string) {
+    const [row] = await this.db
+      .insert(returnStaffNotes)
+      .select(
+        this.db
+          .select({
+            id: sql<string>`${id}::uuid`.as("id"),
+            returnId: returnRequests.id,
+            actorId: sql<string>`${input.actorId}::uuid`.as("actor_id"),
+            author: sql<string>`${input.author}::text`.as("author"),
+            note: sql<string>`${input.note}::text`.as("note"),
+            createdAt: sql`CURRENT_TIMESTAMP`.as("created_at"),
+          })
+          .from(returnRequests)
+          .where(eq(returnRequests.id, input.returnId)),
+      )
+      .returning({ id: returnStaffNotes.id });
+    return Boolean(row);
+  }
+
+  listStaffNotes(returnIds: string[]) {
+    return this.db
+      .select({
+        id: returnStaffNotes.id,
+        returnId: returnStaffNotes.returnId,
+        author: returnStaffNotes.author,
+        note: returnStaffNotes.note,
+        createdAt: returnStaffNotes.createdAt,
+      })
+      .from(returnStaffNotes)
+      .where(inArray(returnStaffNotes.returnId, returnIds))
+      .orderBy(desc(returnStaffNotes.createdAt), desc(returnStaffNotes.id));
   }
 
   private selectSummaries() {
@@ -65,6 +107,12 @@ export class DrizzleReturnRepository
         description: returnRequests.description,
         status: returnRequests.status,
         walletRefundToman: walletEntries.amountToman,
+        evidenceIds: sql<string[]>`ARRAY(
+          SELECT ${returnEvidenceFiles.id}
+          FROM ${returnEvidenceFiles}
+          WHERE ${returnEvidenceFiles.returnId} = ${returnRequests.id}
+          ORDER BY ${returnEvidenceFiles.createdAt}, ${returnEvidenceFiles.id}
+        )`,
         createdAt: returnRequests.createdAt,
       })
       .from(returnRequests)

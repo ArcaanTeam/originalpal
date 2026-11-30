@@ -1,5 +1,9 @@
 # Original Pal delivery roadmap
 
+## Implementation priority
+
+Complete and verify the storefront before resuming admin panel feature work. Cover every storefront screen in the design, including workflow states, along with its required APIs and realistic, repeatable preview fixtures. Use the seeded preview to verify the customer journeys before moving on to the admin panel.
+
 This roadmap updates the implementation and release sequence for the single full-stack Next.js repository. The [original scope](00-implementation-plan.md), [domain model](02-domain-model.md), and numbered HTML exports in `docs/uiux/` supply the product requirements. The [original architecture](01-architecture.md) supplies transaction and module boundaries. Its separate apps and Python deployment instructions describe the previous stack. Several referenced artifacts, including the standalone screen map and frontend architecture guide, are absent from this checkout. Export 0 supplies the screen map.
 
 ## Current implementation compared with the designs

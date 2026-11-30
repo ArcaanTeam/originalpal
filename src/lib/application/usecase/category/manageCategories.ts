@@ -95,14 +95,11 @@ export function setCategoryAssignmentUseCase(
 }
 
 export function getStoreCategoryUseCase(
-  repository: Pick<CategoryRepository, "findBySlug" | "listPublishedProducts">,
+  repository: Pick<CategoryRepository, "findBySlug">,
 ) {
   return async (slug: string) => {
     const category = await repository.findBySlug(slug.trim().toLowerCase());
     if (!category) throw notFound("category_not_found", "category not found");
-    return {
-      category,
-      products: await repository.listPublishedProducts(category),
-    };
+    return category;
   };
 }

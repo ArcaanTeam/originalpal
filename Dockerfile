@@ -62,6 +62,7 @@ COPY --from=builder \
   /app/scripts/create-database.mjs \
   /app/scripts/db-diagnostics.mjs \
   ./scripts/
+COPY --from=builder /app/scripts/fixtures/return-evidence.jpg ./scripts/fixtures/return-evidence.jpg
 COPY --from=script-deps /out/node_modules ./scripts/node_modules
 
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh

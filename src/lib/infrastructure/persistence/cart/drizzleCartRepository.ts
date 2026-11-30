@@ -26,7 +26,7 @@ export class DrizzleCartRepository implements CartRepository {
         variantId: cartLines.variantId,
         quantity: cartLines.quantity,
         product: {
-          name: products.name,
+          name: sql<string>`concat_ws(' · ', ${products.name}, ${productVariants.optionLabel})`,
           slug: products.slug,
           priceToman: productVariants.priceToman,
         },

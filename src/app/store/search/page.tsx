@@ -18,7 +18,7 @@ export default function StoreSearchRoute({
 }) {
   return (
     <Suspense fallback={<CommerceScreenLoading area="store" />}>
-      <StoreCatalogPage searchParams={searchParams} />
+      <StoreCatalogPage pathname="/store/search" searchParams={searchParams} />
     </Suspense>
   );
 }

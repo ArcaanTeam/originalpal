@@ -11,17 +11,21 @@ interface AdminReturnView {
   description: string;
   status: string;
   walletRefund?: string;
+  evidence?: ReactNode;
+  staffNotes?: ReactNode;
   date: string;
   actions: ReactNode;
 }
 
 interface Props {
   items: AdminReturnView[];
+  detail?: boolean;
   previousHref?: string;
   nextHref?: string;
   translations: Record<
     | "staffTitle"
     | "staffEmpty"
+    | "staffDetail"
     | "order"
     | "quantity"
     | "reason"
@@ -37,13 +41,21 @@ const link =
 
 export default function AdminReturnsUI({
   items,
+  detail = false,
   previousHref,
   nextHref,
   translations: t,
 }: Props) {
   return (
     <main className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-8">
-      <h1 className="text-2xl font-bold">{t.staffTitle}</h1>
+      {detail && (
+        <Link href="/admin/returns" className={link}>
+          {t.staffTitle}
+        </Link>
+      )}
+      <h1 className="text-2xl font-bold">
+        {detail ? t.staffDetail : t.staffTitle}
+      </h1>
       {items.length ? (
         <ul className="space-y-3">
           {items.map((item) => (
@@ -70,6 +82,7 @@ export default function AdminReturnsUI({
                   </>
                 )}
               </dl>
+              {item.evidence}
               {item.description && (
                 <p className="text-sm wrap-break-word whitespace-pre-wrap">
                   {item.description}
@@ -79,8 +92,14 @@ export default function AdminReturnsUI({
                 <Link href={`/admin/orders/${item.orderId}`} className={link}>
                   {t.order} {item.orderNumber}
                 </Link>
+                {!detail && (
+                  <Link href={`/admin/returns/${item.id}`} className={link}>
+                    {t.staffDetail}
+                  </Link>
+                )}
                 {item.actions}
               </div>
+              {item.staffNotes}
             </li>
           ))}
         </ul>

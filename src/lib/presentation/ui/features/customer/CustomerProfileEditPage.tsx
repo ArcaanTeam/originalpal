@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import type { ComponentProps } from "react";
 import { customerFromCookies } from "@/lib/presentation/http/customer/customerFromCookies";
+import { customerSignInHref } from "@/lib/presentation/http/customer/customerSignInHref";
 import CustomerProfileForm from "./CustomerProfileForm";
 
 export default async function CustomerProfileEditPage({
@@ -12,7 +13,7 @@ export default async function CustomerProfileEditPage({
 }) {
   await connection();
   const customer = await customerFromCookies();
-  if (!customer) redirect("/store/account/profile");
+  if (!customer) redirect(customerSignInHref("/store/account/profile/edit"));
 
   return (
     <main className="min-h-svh bg-[#fbfbf9] px-4 py-8 text-[#263630]">

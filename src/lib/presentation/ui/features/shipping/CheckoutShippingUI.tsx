@@ -14,6 +14,7 @@ interface Props {
   translations: Record<
     | "title"
     | "cart"
+    | "signInForAddresses"
     | "province"
     | "city"
     | "quote"
@@ -25,6 +26,7 @@ interface Props {
   >;
   methods: ShippingMethodView[] | undefined;
   selectedAddress?: { province: string; city: string };
+  signInHref?: string;
   savedAddresses: { id: string; label: string }[];
   selectedAddressId: string;
   onSelectAddress(id: string): void;
@@ -44,6 +46,7 @@ export default function CheckoutShippingUI({
   methods,
   selectedAddress,
   savedAddresses,
+  signInHref,
   selectedAddressId,
   onSelectAddress,
   orderForm,
@@ -62,6 +65,14 @@ export default function CheckoutShippingUI({
           {t.cart}
         </Link>
         <h1 className="text-2xl font-black">{t.title}</h1>
+        {signInHref && (
+          <Link
+            href={signInHref}
+            className="inline-flex min-h-11 items-center rounded-xl border border-[#dce9e1] bg-white px-3 text-sm font-semibold text-[#087e68] hover:underline"
+          >
+            {t.signInForAddresses}
+          </Link>
+        )}
         {savedAddresses.length > 0 && (
           <label className="grid gap-2 text-sm">
             نشانی ذخیره‌شده

@@ -11,8 +11,9 @@ import {
   listCategories,
 } from "@/lib/infrastructure/container";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
-import StoreCatalogUI from "@/lib/presentation/ui/features/commerce/StoreCatalogUI";
-import loadStoreProductCards from "@/lib/presentation/ui/features/commerce/loadStoreProductCards";
+import StoreCatalogPage, {
+  type StoreSearchParams,
+} from "@/lib/presentation/ui/features/commerce/StoreCatalogPage";
 import StoreCategoriesUI, { type CategoryView } from "./StoreCategoriesUI";
 
 const labels = getDictionary();
@@ -107,15 +108,19 @@ export const loadStoreCategory = cache(async (slug: string) => {
   }
 });
 
-export async function StoreCategoryPage({ slug }: { slug: string }) {
-  const { category, products } = await loadStoreCategory(slug);
+export async function StoreCategoryPage({
+  slug,
+  searchParams,
+}: {
+  slug: string;
+  searchParams: StoreSearchParams;
+}) {
+  const category = await loadStoreCategory(slug);
   return (
-    <StoreCatalogUI
-      translations={labels.store}
-      title={category.name}
-      query=""
-      products={await loadStoreProductCards(products)}
-      emptyMessage={labels.category.emptyProducts}
+    <StoreCatalogPage
+      searchParams={searchParams}
+      pathname={categoryHref(category.slug)}
+      category={category}
     />
   );
 }

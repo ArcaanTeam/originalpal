@@ -30,6 +30,9 @@ services:
       ADMIN_USERNAME: admin
       ADMIN_PASSWORD: ${ORIGINALPAL_LIVE_ADMIN_PASSWORD:?Run pnpm live}
       STOREFRONT_ORIGIN: http://localhost:${ORIGINALPAL_LIVE_PORT:-3100}
+      ENABLE_GUEST_ORDER_SUBMISSION: "true"
+      ENABLE_DEMO_PAYMENTS: "true"
+      ORDER_EXPIRY_TOKEN: ${ORIGINALPAL_LIVE_ORDER_EXPIRY_TOKEN:-}
       RUN_SEED: "true"
       RUN_PREVIEW_SEED: "true"
       PREVIEW_CUSTOMER_MOBILE: "09000000000"
@@ -46,11 +49,23 @@ services:
         - CMD
         - node
         - -e
-        - "fetch('http://127.0.0.1:3000/api/store/products').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+        - "fetch('http://127.0.0.1:3000/api/store/products?page=1').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
       interval: 3s
       timeout: 5s
       start_period: 30s
       retries: 15
+
+  order-expiry:
+    image: node:24-alpine
+    init: true
+    environment:
+      ORDER_EXPIRY_TOKEN: ${ORIGINALPAL_LIVE_ORDER_EXPIRY_TOKEN:-}
+    command: ["node", "/worker/order-expiry-worker.mjs"]
+    volumes:
+      - ./scripts/order-expiry-worker.mjs:/worker/order-expiry-worker.mjs:ro
+    depends_on:
+      app:
+        condition: service_healthy
 
 volumes:
   postgres_data:

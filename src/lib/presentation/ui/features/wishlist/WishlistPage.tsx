@@ -6,6 +6,7 @@ import { applyUnitDiscount } from "@/lib/domain/pricing/productDiscount";
 import { listWishlist } from "@/lib/infrastructure/persistence/customer/drizzleWishlist";
 import { readActiveProductDiscounts } from "@/lib/infrastructure/persistence/product/readActiveProductDiscounts";
 import { customerFromCookies } from "@/lib/presentation/http/customer/customerFromCookies";
+import { customerSignInHref } from "@/lib/presentation/http/customer/customerSignInHref";
 import StoreProductImage from "@/lib/presentation/ui/features/commerce/StoreProductImage";
 import WishlistButton from "./WishlistButton";
 
@@ -21,7 +22,7 @@ export default async function WishlistPage({
     customerFromCookies(),
     searchParams,
   ]);
-  if (!customer) redirect("/store/account/profile");
+  if (!customer) redirect(customerSignInHref("/store/account/wishlist"));
   const items = await listWishlist(
     customer.id,
     z.uuid().safeParse(query.before).data,

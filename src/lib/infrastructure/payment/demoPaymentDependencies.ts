@@ -7,16 +7,13 @@ import { isGuestOrderSubmissionEnabled } from "@/lib/infrastructure/env";
 import { getDb } from "@/lib/infrastructure/persistence/drizzle/client";
 import { DrizzleOrderRepository } from "@/lib/infrastructure/persistence/order/drizzleOrderRepository";
 import { DrizzlePaymentAttemptRepository } from "@/lib/infrastructure/persistence/payment/drizzlePaymentAttemptRepository";
+import { canUseDemoPayment } from "./demoPaymentEnvironment";
 import { FakePaymentGateway } from "./fakePaymentGateway";
 
 const gateway = new FakePaymentGateway();
 
 export function isDemoPaymentEnabled() {
-  return (
-    process.env.NODE_ENV === "development" &&
-    process.env.ENABLE_DEMO_PAYMENTS === "true" &&
-    isGuestOrderSubmissionEnabled()
-  );
+  return canUseDemoPayment(process.env, isGuestOrderSubmissionEnabled());
 }
 
 export function getDemoPaymentDependencies() {

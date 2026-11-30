@@ -35,6 +35,7 @@ Dependency rule: `presentation → application → domain`; `infrastructure → 
 - Migrations: SQL in [drizzle/](drizzle/), config in [drizzle.config.ts](drizzle.config.ts). Change the schema, then `pnpm migrate:diff <name>` (drizzle-kit generate) and commit the SQL. Never edit an applied migration.
 - `pnpm migrate:deploy` runs [scripts/migrate.mjs](scripts/migrate.mjs) (also run by `docker-entrypoint.sh` when `RUN_MIGRATIONS` is not false).
 - `pnpm db:seed` (alias `pnpm seed`) upserts the admin user; `pnpm db:studio` opens Drizzle Studio.
+- For every feature that displays or depends on database data, add realistic fictional fixtures to `scripts/seed-preview.mjs` in the same change. Seed the related records and representative states needed to review the feature through `pnpm live`. Keep the seed repeatable and verify that the fixtures appear in the preview before calling the feature complete.
 - `.env` is read with Node's built-in `process.loadEnvFile()` (no dotenv).
 
 ```bash
@@ -102,6 +103,8 @@ Copy these when adding a feature — every layer is represented:
 | Route          | `src/app/(shell)/admin/users/page.tsx` (prefetch via `ServerQueryHydration`)                                  |
 
 ## Post-change checks
+
+At the end of each implementation phase, verify the phase, commit its changes, and push the commit to the configured remote. Confirm the remote received it before closing the phase.
 
 Agents: `pnpm format:changed`, then lint/typecheck when logic changed. Claude Code runs this as a Stop hook (`.claude/hooks/session-gate.sh`).
 
