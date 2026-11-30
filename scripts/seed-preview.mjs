@@ -991,28 +991,28 @@ try {
     );
     const ownedReviews = [
       [
-        12,
+        "vacuum-flask-500",
         5,
         "برای سفر جاگیر نیست",
         "بسته‌بندی مرتب بود و قبل از سفر به دستم رسید. برای استفاده روزمره هم مناسب است.",
         "approved",
       ],
       [
-        3,
+        "anker-nano-30w",
         4,
         "شارژر سبک و جمع‌وجور",
         "برای سفر فضای کمی می‌گیرد. سرعت شارژ با کابل مناسب خوب است.",
         "pending",
       ],
       [
-        9,
+        "timemore-c2",
         2,
         "پیگیری بسته آسیب‌دیده",
         "برای بسته‌ای که آسیب دیده بود درخواست مرجوعی ثبت کردم و منتظر نتیجه بودم.",
         "rejected",
       ],
       [
-        2,
+        "ugreen-usbc-cable",
         5,
         "اتصال مطمئن برای شارژ روزانه",
         "کابل را با شارژر لپ‌تاپ امتحان کردم. اتصال روی میز ثابت است و روکش کابل بعد از چند هفته استفاده هنوز سالم مانده است.",
@@ -1021,9 +1021,9 @@ try {
     ];
     for (const [
       index,
-      [productIndex, rating, title, body, status],
+      [productSlug, rating, title, body, status],
     ] of ownedReviews.entries()) {
-      const product = catalog[productIndex];
+      const product = catalogBySlug.get(productSlug);
       if (!product) continue;
       await db.query(
         `INSERT INTO product_reviews (id,product_id,customer_id,author,rating,title,body,status,created_at)
