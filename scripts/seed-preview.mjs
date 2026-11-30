@@ -33,6 +33,8 @@ const categories = [
   ["home", "خانه و آشپزخانه"],
   ["coffee", "قهوه و دمنوش", "home"],
   ["travel", "سفر و فضای باز"],
+  ["travel-drinkware", "بطری و ماگ سفری", "travel"],
+  ["travel-bags", "کوله‌پشتی و نظم‌دهنده", "travel"],
 ];
 
 const products = [
@@ -288,6 +290,22 @@ try {
       "INSERT INTO category_products (category_id,product_id) VALUES ($1,$2)",
       [categoryIds.get(category).id, id],
     );
+  }
+
+  const travelGroups = [
+    ["travel-drinkware", ["vacuum-flask-500", "insulated-travel-mug"]],
+    ["travel-bags", ["daypack-18l", "travel-organizer-set"]],
+  ];
+  for (const [slug, productSlugs] of travelGroups) {
+    const category = categoryIds.get(slug);
+    if (!category) continue;
+    for (const product of catalog) {
+      if (!product || !productSlugs.includes(product.slug)) continue;
+      await db.query(
+        "INSERT INTO category_products (category_id,product_id) VALUES ($1,$2) ON CONFLICT DO NOTHING",
+        [category.id, product.id],
+      );
+    }
   }
 
   const galleryExamples = [

@@ -20,6 +20,8 @@ import {
   getStoreCategory,
   listCategories,
 } from "@/lib/infrastructure/container";
+import { isCustomerAuthEnabled } from "@/lib/infrastructure/customer/customerAuthDependencies";
+import { customerFromCookies } from "@/lib/presentation/http/customer/customerFromCookies";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import StoreCatalogPage, {
   type StoreSearchParams,
@@ -83,7 +85,7 @@ const categoryIcons: Record<string, LucideIcon> = {
 
 export async function StoreCategoryShortcuts() {
   await connection();
-  const categories = (await readCategories()).slice(0, 8);
+  const categories = (await readCategories()).slice(0, 10);
   if (!categories.length) return null;
 
   return (
@@ -112,13 +114,24 @@ export async function StoreCategoryShortcuts() {
 
 export async function StoreCategoryRail() {
   await connection();
-  const roots = (await readCategories())
-    .filter((category) => !category.parentId)
-    .slice(0, 6);
+  const [categories, customer] = await Promise.all([
+    readCategories(),
+    customerFromCookies(),
+  ]);
+  const roots = categories.filter(({ parentId }) => !parentId).slice(0, 6);
+  const childrenByRoot = Map.groupBy(categories, ({ parentId }) => parentId);
+  const showSignIn = !customer && isCustomerAuthEnabled();
+
   return (
-    <section id="categories" className="pt-9 sm:pt-12">
+    <section
+      id="categories"
+      aria-labelledby="home-category-title"
+      className="pt-8 sm:pt-10"
+    >
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-lg font-black">{labels.category.title}</h2>
+        <h2 id="home-category-title" className="text-lg font-black">
+          {labels.category.title}
+        </h2>
         <Link
           href="/store/categories"
           className="inline-flex min-h-11 items-center text-sm font-semibold text-[#087e68] hover:underline"
@@ -126,20 +139,55 @@ export async function StoreCategoryRail() {
           {labels.category.all}
         </Link>
       </div>
-      {roots.length > 0 && (
-        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-          {roots.map((category) => (
-            <li key={category.id}>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {roots.map(({ id, slug, name }) => {
+          const children = (childrenByRoot.get(id) ?? []).slice(0, 4);
+          const Icon = categoryIcons[slug] ?? Grid2X2;
+          return (
+            <article
+              key={id}
+              className="flex flex-col gap-3 rounded-xl border border-[#e9eee9] bg-white p-4"
+            >
+              <h3 className="flex items-center gap-2 font-bold">
+                <Icon size={18} aria-hidden="true" className="text-[#087e68]" />
+                {name}
+              </h3>
+              {!!children.length && (
+                <ul className="grid grid-cols-2 gap-2">
+                  {children.map((child) => (
+                    <li key={child.id}>
+                      <Link
+                        href={categoryHref(child.slug)}
+                        className="flex min-h-11 items-center rounded-lg bg-[#edf6f1] px-2 py-1 text-xs font-semibold hover:text-[#087e68]"
+                      >
+                        {child.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <Link
-                href={categoryHref(category.slug)}
-                className="flex min-h-20 items-center justify-center rounded-xl border border-[#e9eee9] bg-white p-3 text-center text-sm font-semibold hover:text-[#087e68]"
+                href={categoryHref(slug)}
+                aria-label={`مشاهدهٔ محصولات ${name}`}
+                className="mt-auto inline-flex min-h-11 w-fit items-center text-sm font-semibold text-[#087e68] hover:underline"
               >
-                {category.name}
+                مشاهده بیشتر
               </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+            </article>
+          );
+        })}
+        {showSignIn && (
+          <aside className="flex flex-col justify-center gap-3 rounded-xl border border-[#dce9e1] bg-[#edf6f1] p-4">
+            <h3 className="font-bold">برای دیدن سفارش‌ها وارد شوید</h3>
+            <Link
+              href="/store/account/profile"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#087e68] px-3 text-sm font-semibold text-white"
+            >
+              ورود به حساب
+            </Link>
+          </aside>
+        )}
+      </div>
     </section>
   );
 }

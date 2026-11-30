@@ -15,7 +15,7 @@ The storefront is the first release gate. The design board numbers refer to the 
 
 ## Home board comparison
 
-Compared the exported desktop and mobile Home boards with the seeded preview. The mobile preview now shows a horizontally scrollable row of live categories immediately before a shorter hero. Playwright verifies that opening the headphone shortcut reaches its category page. The desktop preview retains its existing introductory hero above the promotion carousel. Its campaign placement, grouped category panels and sign-in callout still differ from the desktop board.
+Compared the exported desktop and mobile Home boards with the seeded preview. Mobile shows a horizontally scrollable row of live categories immediately before the lead campaign. The desktop preview now opens with the active campaign and real product imagery, followed by grouped category panels and a guest sign-in callout. The active campaign links to its catalog destination. The home checks cover campaign switching, seeded category destinations, and sign-in entry. The header treatment and the remaining home rails still need visual sign-off.
 
 ## Preview environment
 
