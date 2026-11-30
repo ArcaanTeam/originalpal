@@ -22,6 +22,8 @@ test("searches the seeded storefront and renders a real 404", async ({
     page.getByRole("heading", { name: /Soundcore/, level: 1 }),
   ).toBeVisible();
 
+  await expect(page.getByRole("searchbox")).toHaveCount(1);
+
   const response = await page.goto("/store/absent-preview-route");
   expect(response?.status()).toBe(404);
   await expect(
@@ -87,4 +89,31 @@ test("mobile filter and sort preserve each other", async ({
   await sort.getByRole("button", { name: "اعمال مرتب‌سازی" }).click();
   await expect(page).toHaveURL(/sort=best-selling/);
   expect(new URL(page.url()).searchParams.get("spec")).toBe("wireless:بلوتوث");
+});
+
+test("storefront navigation stays available from product to cart", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/store/product/soundcore-q20i");
+  const header = page.getByRole("banner");
+  await expect(
+    header.getByRole("link", { name: "اورجینال پل، صفحه اصلی" }),
+  ).toBeVisible();
+
+  const mobile = testInfo.project.name === "mobile";
+  const toggle = header.getByRole("button", { name: "منو" });
+  if (mobile) {
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  }
+
+  await header.getByRole("link", { name: /سبد خرید/ }).click();
+  await expect(page).toHaveURL(/\/store\/cart$/);
+  await expect(header.getByRole("link", { name: "حساب کاربری" })).toBeVisible();
+  if (mobile) {
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await page.goBack();
+    await expect(page).toHaveURL(/\/store\/product\/soundcore-q20i$/);
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  }
 });

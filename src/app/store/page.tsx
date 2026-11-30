@@ -5,13 +5,10 @@ import {
   ArrowUpLeft,
   ChevronLeft,
   Headphones,
-  Heart,
-  Search,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
   Truck,
-  UserRound,
 } from "lucide-react";
 import {
   readStorefrontFooter,
@@ -19,7 +16,6 @@ import {
 } from "@/lib/infrastructure/container";
 import { isGuestOrderSubmissionEnabled } from "@/lib/infrastructure/env";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
-import StoreCartLink from "@/lib/presentation/ui/features/cart/StoreCartLink";
 import { StoreCategoryRail } from "@/lib/presentation/ui/features/category/StoreCategoryPages";
 import CommerceScreenLoading from "@/lib/presentation/ui/features/commerce/CommerceScreenLoading";
 import StoreBrandRail from "@/lib/presentation/ui/features/commerce/StoreBrandRail";
@@ -28,10 +24,8 @@ import {
   type StoreSearchParams,
 } from "@/lib/presentation/ui/features/commerce/StoreCatalogPage";
 import StoreHomeCatalogRail from "@/lib/presentation/ui/features/commerce/StoreHomeCatalogRail";
-import StoreMobileMenu from "@/lib/presentation/ui/features/commerce/StoreMobileMenu";
 import StoreProductCards from "@/lib/presentation/ui/features/commerce/StoreProductCards";
 import StorePromotions from "@/lib/presentation/ui/features/commerce/StorePromotions";
-import StoreSearchInput from "@/lib/presentation/ui/features/commerce/StoreSearchInput";
 import loadStoreProductCards from "@/lib/presentation/ui/features/commerce/loadStoreProductCards";
 import { StoreMagazineRail } from "@/lib/presentation/ui/features/content/StoreMagazinePages";
 import StoreNewsletterForm from "@/lib/presentation/ui/features/content/StoreNewsletterForm";
@@ -39,108 +33,6 @@ import { submitNewsletter } from "./newsletter-actions";
 
 const dictionary = getDictionary();
 const labels = dictionary.store;
-
-function StoreHeader() {
-  return (
-    <header className="sticky top-0 z-30 border-b border-[#eeece7] bg-white/95 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-[1280px] items-center gap-5 px-4 py-3 sm:px-7 lg:px-10">
-        <StoreMobileMenu
-          label="منو"
-          links={[
-            { href: "/store/categories", label: "دسته‌بندی‌ها" },
-            { href: "/store/products", label: labels.catalogTitle },
-            { href: "/store/deals", label: labels.deals },
-            {
-              href: "/store/products?sort=best-selling",
-              label: labels.bestSellers,
-            },
-          ]}
-        />
-        <Link
-          href="/store"
-          className="flex shrink-0 items-center gap-2.5"
-          aria-label="اورجینال پل، صفحه اصلی"
-        >
-          <span className="grid size-10 place-items-center rounded-[14px] bg-[#087e68] text-white shadow-sm">
-            <ShoppingBag size={21} strokeWidth={2.2} />
-          </span>
-          <span className="text-[19px] font-black tracking-tight text-[#172a25]">
-            اورجینال<span className="text-[#087e68]">‌پل</span>
-          </span>
-        </Link>
-        <form
-          action="/store/search"
-          className="relative hidden max-w-[520px] flex-1 md:block"
-        >
-          <Search
-            size={18}
-            aria-hidden
-            className="pointer-events-none absolute start-4 top-1/2 z-10 -translate-y-1/2 text-[#929a96]"
-          />
-          <StoreSearchInput
-            label={labels.search}
-            suggestionsLabel={labels.searchSuggestions}
-            placeholder="جست‌وجوی محصول، برند یا دسته‌بندی..."
-            className="h-11 w-full rounded-xl border border-[#eeece7] bg-[#f8f8f6] ps-12 pe-4 text-sm text-[#25352f] transition outline-none placeholder:text-[#9ba19e] focus:border-[#9bc9bd] focus:bg-white focus:ring-4 focus:ring-[#087e68]/[0.07]"
-          />
-        </form>
-        <nav className="ms-auto hidden items-center gap-6 text-[13px] font-semibold text-[#56625d] lg:flex">
-          <a href="#categories" className="transition hover:text-[#087e68]">
-            دسته‌بندی‌ها
-          </a>
-          <Link
-            href="/store/products"
-            className="transition hover:text-[#087e68]"
-          >
-            {labels.catalogTitle}
-          </Link>
-          <Link href="/store/deals" className="transition hover:text-[#087e68]">
-            {labels.deals}
-          </Link>
-          <Link
-            href="/store/products?sort=best-selling"
-            className="transition hover:text-[#087e68]"
-          >
-            {labels.bestSellers}
-          </Link>
-        </nav>
-        <div className="flex shrink-0 items-center gap-2">
-          <Link
-            href="/store/account/wishlist"
-            aria-label="علاقه‌مندی‌ها"
-            className="hidden size-10 place-items-center rounded-xl text-[#56625d] hover:bg-[#f5f6f3] sm:grid"
-          >
-            <Heart size={19} aria-hidden />
-          </Link>
-          <Link
-            href="/store/account/profile"
-            aria-label={dictionary.customer.account}
-            className="inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl border border-[#e6e9e5] px-2 text-[13px] font-bold text-[#34433d] transition hover:border-[#087e68] hover:text-[#087e68] sm:px-4"
-          >
-            <UserRound size={17} aria-hidden />
-            <span className="hidden sm:inline">
-              {dictionary.customer.account}
-            </span>
-          </Link>
-          <StoreCartLink />
-        </div>
-      </div>
-      <form action="/store/search" className="relative mx-4 mb-3 md:hidden">
-        <Search
-          size={17}
-          aria-hidden
-          className="pointer-events-none absolute start-3.5 top-1/2 z-10 -translate-y-1/2 text-[#929a96]"
-        />
-        <StoreSearchInput
-          label={labels.search}
-          suggestionsLabel={labels.searchSuggestions}
-          placeholder="جست‌وجوی محصولات..."
-          className="h-10 w-full rounded-xl border border-[#eeece7] bg-[#f8f8f6] ps-10 pe-3 text-sm outline-none placeholder:text-[#9ba19e] focus:border-[#9bc9bd]"
-        />
-      </form>
-    </header>
-  );
-}
 
 async function StorePageContent({
   searchParams,
@@ -155,12 +47,6 @@ async function StorePageContent({
   const cards = await loadStoreProductCards(products.slice(-8).reverse());
   return (
     <main className="min-h-screen bg-[#fbfbf9] text-[#263630]" dir="rtl">
-      <div className="bg-[#123b32] px-4 py-2 text-center text-[11px] font-medium text-white sm:text-xs">
-        ارسال رایگان برای سفارش‌های بالای ۳ میلیون تومان{" "}
-        <span className="mx-1 text-[#a6d8c4]">·</span> خرید مطمئن، تجربه‌ای
-        متفاوت
-      </div>
-      <StoreHeader />
       <div className="mx-auto max-w-[1280px] px-4 pt-5 pb-16 sm:px-7 sm:pt-8 lg:px-10">
         {!isGuestOrderSubmissionEnabled() && (
           <p

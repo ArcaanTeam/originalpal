@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { Menu } from "lucide-react";
 
@@ -11,7 +12,11 @@ export default function StoreMobileMenu({
   label: string;
   links: readonly { href: string; label: string }[];
 }) {
-  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const [menu, setMenu] = useState({ pathname, open: false });
+  if (menu.pathname !== pathname) setMenu({ pathname, open: false });
+  const open = menu.pathname === pathname && menu.open;
+  const setOpen = (next: boolean) => setMenu({ pathname, open: next });
   const id = useId();
   const toggle = useRef<HTMLButtonElement>(null);
 
