@@ -1549,15 +1549,62 @@ try {
       published: false,
     },
   ];
-  for (const [index, page] of storefrontContent.entries()) {
+  const previewLegalPages = {
+    terms: {
+      title: "شرایط استفاده از فروشگاه آزمایشی",
+      description: "شرایط سفارش، پرداخت و پیگیری در نسخهٔ آزمایشی اورجینال‌پل.",
+      body: [
+        "## سفارش آزمایشی",
+        "این فروشگاه برای بررسی مسیر خرید آماده شده است. پرداخت آزمایشی مبلغی از شما کم نمی‌کند و سفارش ثبت‌شده به ارسال واقعی منجر نمی‌شود.",
+        "## بررسی مبلغ و روش ارسال",
+        "سبد خرید، نشانی گیرنده و مبلغ نهایی را قبل از تأیید بررسی کنید. اگر قیمت یا موجودی تغییر کرده باشد، مبلغ جدید در مرحلهٔ ارسال نمایش داده می‌شود.",
+        "پس از پرداخت آزمایشی می‌توانید وضعیت سفارش را از [سفارش‌های من](/store/account/orders) پیگیری کنید.",
+      ].join("\n\n"),
+    },
+    privacy: {
+      title: "حریم خصوصی در فروشگاه آزمایشی",
+      description: "نحوهٔ استفاده از اطلاعات نمونه در نسخهٔ بررسی فروشگاه.",
+      body: [
+        "## اطلاعات مورد استفاده",
+        "نام گیرنده، نشانی و شمارهٔ تماس برای نمایش روند سفارش و ارسال در پایگاه دادهٔ همین نسخه ذخیره می‌شوند. برای بررسی فروشگاه از اطلاعات ساختگی استفاده کنید.",
+        "## پیگیری و دسترسی",
+        "سفارش‌ها، نشانی‌ها و پیام‌های پشتیبانی در حساب مشتری نمایش داده می‌شوند. دیدگاه محصول پس از بررسی ممکن است در صفحهٔ محصول منتشر شود.",
+      ].join("\n\n"),
+    },
+  };
+  for (const [index, fixture] of storefrontContent.entries()) {
+    const legal = dockerPreview ? previewLegalPages[fixture.slug] : undefined;
+    const page = legal
+      ? { ...fixture, ...legal, published: true, noindex: true }
+      : fixture;
+    const id = fixtureId("aa00", index + 1);
     const publishedAt = page.published
       ? new Date(Date.now() - (index + 2) * 86_400_000)
       : null;
+    if (legal) {
+      await db.query(
+        `UPDATE storefront_pages
+         SET title=$3, body=$4, seo_description=$5, noindex=true, published_at=$6
+         WHERE id=$1 AND slug=$2 AND published_at IS NULL
+           AND title=$7 AND body=$8 AND seo_description=$9`,
+        [
+          id,
+          page.slug,
+          page.title,
+          page.body,
+          page.description,
+          publishedAt,
+          fixture.title,
+          fixture.body,
+          fixture.description,
+        ],
+      );
+    }
     await db.query(
       `INSERT INTO storefront_pages (id,slug,title,body,seo_description,noindex,published_at,show_in_footer,footer_position)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT DO NOTHING`,
       [
-        fixtureId("aa00", index + 1),
+        id,
         page.slug,
         page.title,
         page.body,

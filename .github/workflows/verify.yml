@@ -1,0 +1,93 @@
+name: Verify
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: originalpal_ci
+          POSTGRES_PASSWORD: originalpal_ci
+          POSTGRES_DB: originalpal_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U originalpal_ci -d originalpal_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://originalpal_ci:originalpal_ci@localhost:5432/originalpal_ci
+      SKIP_ENV_VALIDATION: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.16.1 --activate
+          pnpm install --frozen-lockfile
+      - name: Check formatting of changed files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+            BASE=$(git hash-object -w -t tree /dev/null)
+          fi
+          git diff --check "$BASE" HEAD
+          git diff --diff-filter=ACMR --name-only -z "$BASE" HEAD |
+            xargs -0 -r pnpm exec prettier --check --ignore-unknown --
+      - name: Lint
+        run: pnpm lint
+      - name: Migrate a clean database
+        run: pnpm migrate:deploy
+      - name: Verify upgrade from the previous revision
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          UPGRADE_DATABASE_URL: postgresql://originalpal_ci:originalpal_ci@localhost:5432/originalpal_upgrade
+        run: |
+          if ! git cat-file -e "$BASE:drizzle/meta/_journal.json" 2>/dev/null; then
+            echo "No previous migration journal to upgrade."
+            exit 0
+          fi
+          node --input-type=module <<'JS'
+          import pg from "pg";
+          const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
+          await db.connect();
+          try {
+            await db.query("CREATE DATABASE originalpal_upgrade");
+          } finally {
+            await db.end();
+          }
+          JS
+          baseline=$(mktemp -d)
+          trap 'rm -rf "$baseline"' EXIT
+          git archive "$BASE" drizzle | tar -x -C "$baseline"
+          mkdir "$baseline/scripts"
+          cp scripts/migrate.mjs scripts/db-diagnostics.mjs "$baseline/scripts/"
+          ln -s "$PWD/node_modules" "$baseline/node_modules"
+          DATABASE_URL="$UPGRADE_DATABASE_URL" node "$baseline/scripts/migrate.mjs"
+          DATABASE_URL="$UPGRADE_DATABASE_URL" pnpm migrate:deploy
+      - name: Run unit and PostgreSQL integration tests
+        env:
+          RUN_DB_INTEGRATION: "1"
+        run: pnpm test --no-file-parallelism
+      - name: Build
+        run: pnpm build
+      - name: Type check
+        run: pnpm typecheck

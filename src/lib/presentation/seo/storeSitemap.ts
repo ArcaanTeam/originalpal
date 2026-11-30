@@ -1,6 +1,14 @@
 import type { MetadataRoute } from "next";
 import type { Product } from "@/lib/domain/entity/product";
 
+export const storeSitemapPages = [
+  "/store",
+  "/store/products",
+  "/store/categories",
+  "/store/faq",
+  "/store/magazine",
+];
+
 export function buildStoreSitemap(
   origin: string,
   products: readonly Pick<Product, "slug" | "status" | "updatedAt">[],
@@ -10,15 +18,8 @@ export function buildStoreSitemap(
   contentPages: readonly { slug: string; updatedAt: Date }[] = [],
 ): MetadataRoute.Sitemap {
   const url = (path: string) => new URL(path, origin).href;
-  const pages = [
-    "/store",
-    "/store/products",
-    "/store/categories",
-    "/store/faq",
-    "/store/magazine",
-  ];
   return [
-    ...pages.map((path) => ({ url: url(path) })),
+    ...storeSitemapPages.map((path) => ({ url: url(path) })),
     ...categories.map(({ slug }) => ({
       url: url(`/store/category/${encodeURIComponent(slug)}`),
     })),

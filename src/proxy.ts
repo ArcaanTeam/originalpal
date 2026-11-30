@@ -15,6 +15,7 @@ import {
   getApiRoutePermissions,
   getPageRoutePermissions,
 } from "@/lib/presentation/auth/route-permissions";
+import { storeLegacyDestination } from "@/lib/presentation/http/store/storeLegacyDestination";
 
 const PUBLIC_PATHS = [
   "/robots.txt",
@@ -118,6 +119,17 @@ export async function proxy(request: NextRequest) {
   }
 
   if (request.method === "GET" || request.method === "HEAD") {
+    if (pathname.startsWith("/store/")) {
+      const segments = pathname.slice("/store/".length).split("/");
+      const destination = storeLegacyDestination(
+        segments,
+        request.nextUrl.searchParams,
+      );
+      if (destination) {
+        return NextResponse.redirect(new URL(destination, request.url));
+      }
+    }
+
     const productPath = /^\/store\/product\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(
       pathname,
     );
