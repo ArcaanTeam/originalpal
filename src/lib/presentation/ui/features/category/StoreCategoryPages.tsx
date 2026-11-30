@@ -3,6 +3,16 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
 import {
+  Cable,
+  Coffee,
+  CookingPot,
+  Grid2X2,
+  Headphones,
+  Laptop,
+  Tent,
+  type LucideIcon,
+} from "lucide-react";
+import {
   ApplicationError,
   ApplicationErrorCode,
 } from "@/lib/application/errors";
@@ -61,9 +71,48 @@ export async function StoreCategoriesPage() {
   );
 }
 
+const readCategories = cache(listCategories);
+const categoryIcons: Record<string, LucideIcon> = {
+  digital: Laptop,
+  headphones: Headphones,
+  charging: Cable,
+  home: CookingPot,
+  coffee: Coffee,
+  travel: Tent,
+};
+
+export async function StoreCategoryShortcuts() {
+  await connection();
+  const categories = (await readCategories()).slice(0, 8);
+  if (!categories.length) return null;
+
+  return (
+    <nav aria-label={labels.category.title} className="mb-4 sm:hidden">
+      <ul className="flex gap-2 overflow-x-auto py-1">
+        {categories.map(({ id, slug, name }) => {
+          const Icon = categoryIcons[slug] ?? Grid2X2;
+          return (
+            <li key={id} className="w-24 shrink-0">
+              <Link
+                href={categoryHref(slug)}
+                className="flex h-full flex-col items-center gap-1.5 rounded-xl border border-[#e9eee9] bg-white px-2 py-2 text-center text-xs font-semibold hover:text-[#087e68] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#087e68]"
+              >
+                <span className="grid size-9 place-items-center rounded-lg bg-[#edf6f1] text-[#087e68]">
+                  <Icon aria-hidden="true" size={18} />
+                </span>
+                {name}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
 export async function StoreCategoryRail() {
   await connection();
-  const roots = (await listCategories())
+  const roots = (await readCategories())
     .filter((category) => !category.parentId)
     .slice(0, 6);
   return (

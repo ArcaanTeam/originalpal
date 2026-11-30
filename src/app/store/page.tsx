@@ -16,7 +16,10 @@ import {
 } from "@/lib/infrastructure/container";
 import { isGuestOrderSubmissionEnabled } from "@/lib/infrastructure/env";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
-import { StoreCategoryRail } from "@/lib/presentation/ui/features/category/StoreCategoryPages";
+import {
+  StoreCategoryRail,
+  StoreCategoryShortcuts,
+} from "@/lib/presentation/ui/features/category/StoreCategoryPages";
 import CommerceScreenLoading from "@/lib/presentation/ui/features/commerce/CommerceScreenLoading";
 import StoreBrandRail from "@/lib/presentation/ui/features/commerce/StoreBrandRail";
 import {
@@ -56,10 +59,11 @@ async function StorePageContent({
             ثبت سفارش در این محیط فعال نیست.
           </p>
         )}
-        <section className="relative isolate flex min-h-[300px] overflow-hidden rounded-[24px] bg-[#e8f3ec] sm:min-h-[370px] lg:min-h-[410px]">
+        <StoreCategoryShortcuts />
+        <section className="relative isolate flex min-h-56 overflow-hidden rounded-[24px] bg-[#e8f3ec] sm:min-h-[370px] lg:min-h-[410px]">
           <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_50%,rgba(141,194,167,.38),transparent_38%),linear-gradient(110deg,#eaf3eb_0%,#e7f2ec_54%,#d7eae0_100%)]" />
-          <div className="relative z-10 flex w-full flex-col justify-center px-6 py-9 sm:w-[58%] sm:px-10 lg:px-16">
-            <span className="mb-4 flex w-fit items-center gap-1.5 rounded-full border border-[#c4dfd0] bg-white/65 px-3 py-1.5 text-[10px] font-bold text-[#28785e] sm:text-xs">
+          <div className="relative z-10 flex w-full flex-col justify-center px-5 py-5 sm:w-[58%] sm:px-10 sm:py-9 lg:px-16">
+            <span className="mb-4 hidden w-fit items-center gap-1.5 rounded-full border border-[#c4dfd0] bg-white/65 px-3 py-1.5 text-[10px] font-bold text-[#28785e] sm:flex sm:text-xs">
               <Sparkles size={13} /> انتخاب هوشمندانه، خرید مطمئن
             </span>
             <h1 className="max-w-[520px] text-[27px] leading-[1.65] font-black tracking-tight text-[#173a30] sm:text-[38px] lg:text-[46px]">
@@ -67,17 +71,17 @@ async function StorePageContent({
               <br />
               <span className="text-[#087e68]">با قیمتی که دوست دارید</span>
             </h1>
-            <p className="mt-3 max-w-[390px] text-[12px] leading-7 text-[#63756d] sm:text-[14px]">
+            <p className="mt-2 max-w-[390px] text-[12px] leading-7 text-[#63756d] sm:mt-3 sm:text-[14px]">
               دنیای محصولات دیجیتال و روزمره را با ضمانت اصالت و ارسال سریع کشف
               کنید.
             </p>
             <a
               href="#recent-products"
-              className="mt-6 flex h-11 w-fit items-center gap-2 rounded-xl bg-[#087e68] px-5 text-[12px] font-bold text-white shadow-lg shadow-[#087e68]/20 transition hover:bg-[#066b59]"
+              className="mt-4 flex h-11 w-fit items-center gap-2 rounded-xl bg-[#087e68] px-5 text-[12px] font-bold text-white shadow-lg shadow-[#087e68]/20 transition hover:bg-[#066b59] sm:mt-6"
             >
               مشاهده محصولات <ArrowLeft size={16} />
             </a>
-            <div className="mt-7 flex items-center gap-4 text-[10px] font-semibold text-[#71827a] sm:gap-6 sm:text-[11px]">
+            <div className="mt-7 hidden items-center gap-4 text-[10px] font-semibold text-[#71827a] sm:flex sm:gap-6 sm:text-[11px]">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck size={15} className="text-[#087e68]" /> ضمانت اصالت
                 کالا

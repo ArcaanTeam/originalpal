@@ -13,6 +13,10 @@ The storefront is the first release gate. The design board numbers refer to the 
 | 8 · Content            | Magazine, article, contact, FAQ, and seeded terms and privacy pages at both widths. Playwright submits the contact form and verifies that a seeded draft article stays private                                                                                              | Visual comparison                                                                                               |
 | 9 · Errors             | Unknown storefront URL returned HTTP 404, rendered the localized screen, and included noindex. The legacy search alias redirected with filters intact. On mobile, the storefront error screen recovered through Retry after an isolated database was restarted              | Compare both error boards and verify desktop recovery                                                           |
 
+## Home board comparison
+
+Compared the exported desktop and mobile Home boards with the seeded preview. The mobile preview now shows a horizontally scrollable row of live categories immediately before a shorter hero. Playwright verifies that opening the headphone shortcut reaches its category page. The desktop preview retains its existing introductory hero above the promotion carousel. Its campaign placement, grouped category panels and sign-in callout still differ from the desktop board.
+
 ## Preview environment
 
 The one-command preview built successfully with the browser test packages in their own workspace, outside the Docker build context. PostgreSQL, the storefront, and the order-expiry worker reached healthy status. The complete Playwright suite on that stack passed 21 checks with three viewport-specific skips. After `pnpm live:stop` and `pnpm live`, the order ID count and fingerprint were identical.
