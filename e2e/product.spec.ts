@@ -1,0 +1,42 @@
+import { expect, test } from "@playwright/test";
+
+test("loads seeded photos and switches the gallery by keyboard", async ({
+  page,
+}) => {
+  await page.goto("/store/product/soundcore-q20i");
+  const front = "نمای سه‌ربع هدفون مشکی Soundcore Q20i";
+  const controls = "نمای دکمه‌ها و درگاه شارژ هدفون Soundcore Q20i";
+  const thumbnail = page.getByRole("button", { name: front, exact: true });
+  await expect(
+    page.getByRole("img", { name: front, exact: true }),
+  ).toBeVisible();
+
+  await thumbnail.focus();
+  await page.keyboard.press("ArrowLeft");
+  const selected = page.getByRole("button", { name: controls, exact: true });
+  await expect(selected).toBeFocused();
+  await expect(selected).toHaveAttribute("aria-pressed", "true");
+  const image = page.getByRole("img", { name: controls, exact: true });
+  await expect(image).toBeVisible();
+  await expect
+    .poll(() => image.evaluate((img) => (img as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+});
+
+test("changes a seeded cable variant and adds the selected SKU to the cart", async ({
+  page,
+}) => {
+  await page.goto("/store/product/ugreen-usbc-cable");
+  await page.getByRole("combobox").selectOption({ label: "طول ۲ متر" });
+  await expect(page.getByText("PREVIEW-006-2M", { exact: true })).toBeVisible();
+  await expect(page.getByText(/۵۹۰[٬,]۰۰۰/).first()).toBeVisible();
+  const added = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/api/store/cart" &&
+      response.request().method() === "PUT",
+  );
+  await page.getByRole("button", { name: "افزودن به سبد خرید" }).click();
+  expect((await added).ok()).toBe(true);
+  await page.goto("/store/cart");
+  await expect(page.getByText(/طول ۲ متر/).first()).toBeVisible();
+});

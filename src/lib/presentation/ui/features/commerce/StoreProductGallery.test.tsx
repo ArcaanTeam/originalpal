@@ -18,3 +18,26 @@ it("keeps a single image simple and switches between labeled gallery photos", ()
     detail.url,
   );
 });
+
+it("moves focus and selection through the RTL thumbnails with the keyboard", () => {
+  const images = ["نمای روبه‌رو", "نمای دکمه‌ها", "نمای تاشده"].map(
+    (alt, index) => ({ url: `/preview/${index}.webp`, alt }),
+  );
+  render(
+    <div dir="rtl">
+      <StoreProductGallery images={images} />
+    </div>,
+  );
+  const buttons = screen.getAllByRole("button");
+  buttons[0].focus();
+  fireEvent.keyDown(buttons[0], { key: "ArrowLeft" });
+  expect(buttons[1]).toHaveFocus();
+  expect(buttons[1]).toHaveAttribute("aria-pressed", "true");
+  fireEvent.keyDown(buttons[1], { key: "End" });
+  expect(buttons[2]).toHaveFocus();
+  fireEvent.keyDown(buttons[2], { key: "ArrowLeft" });
+  expect(buttons[0]).toHaveFocus();
+  fireEvent.keyDown(buttons[0], { key: "ArrowRight" });
+  expect(buttons[2]).toHaveFocus();
+  expect(screen.getByRole("img", { name: images[2].alt })).toBeVisible();
+});
