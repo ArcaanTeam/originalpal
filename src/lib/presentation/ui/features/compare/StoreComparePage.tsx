@@ -71,7 +71,9 @@ export default async function StoreComparePage({
         >
           بازگشت به محصولات
         </Link>
-        <h1 className="text-2xl font-bold">مقایسه محصولات</h1>
+        <h1 id="comparison-heading" className="text-2xl font-bold">
+          مقایسه محصولات
+        </h1>
         {missing.length > 0 && (
           <div>
             <p role="status">برخی محصولات انتخاب‌شده دیگر در دسترس نیستند.</p>
@@ -90,7 +92,12 @@ export default async function StoreComparePage({
           </div>
         )}
         {cards.length ? (
-          <div className="overflow-x-auto rounded-xl border border-[#eeece7] bg-white">
+          <div
+            role="region"
+            aria-labelledby="comparison-heading"
+            tabIndex={0}
+            className="overflow-x-auto rounded-xl border border-[#eeece7] bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087e68]"
+          >
             <table className="w-full text-start text-sm">
               <thead>
                 <tr>
