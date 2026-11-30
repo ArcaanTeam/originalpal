@@ -18,6 +18,18 @@ The reviewer preview supports checkout with demo payment. Add an in-stock item t
 
 The first run needs internet access to download images and dependencies. The preview runs on this computer and keeps its database and uploads between runs. Use `pnpm live:stop` to stop it and `pnpm live` to bring it back. If port 3100 is already in use, set `ORIGINALPAL_LIVE_PORT` in `.env.live` to a free port and run `pnpm live` again.
 
+## Storefront browser checks
+
+Run the browser suite against a seeded preview with demo checkout enabled. The purchase check creates a demo order and consumes one unit of preview stock per viewport.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+The suite defaults to the preview at port 3100. Set `PLAYWRIGHT_BASE_URL` for a different preview address or `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use an installed Chromium-compatible browser. Set `PLAYWRIGHT_PREVIEW_OTP` to the code printed by `pnpm live` to include the signed-in order check.
+
 ## Development setup
 
 ```bash

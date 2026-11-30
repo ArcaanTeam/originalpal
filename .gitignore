@@ -47,3 +47,7 @@ next-env.d.ts
 
 graphify-out/
 docs/uiux/
+
+# Playwright artifacts
+/playwright-report/
+/test-results/
