@@ -1,3 +1,6 @@
+packages:
+  - e2e
+
 # The reviewer launcher runs before any dependencies are installed on the host.
 verifyDepsBeforeRun: false
 

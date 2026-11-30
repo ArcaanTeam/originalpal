@@ -24,7 +24,7 @@ Run the browser suite against a seeded preview with demo checkout enabled. The p
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm exec playwright install chromium
+pnpm --dir e2e exec playwright install chromium
 pnpm test:e2e
 ```
 

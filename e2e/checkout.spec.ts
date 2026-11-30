@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("guest can buy a seeded product with demo payment and open the receipt", async ({
+test("guest can retry payment for a seeded product and open the receipt", async ({
   page,
 }) => {
   await page.goto("/store/cart");
@@ -31,6 +31,14 @@ test("guest can buy a seeded product with demo payment and open the receipt", as
   await expect(page).toHaveURL(/\/store\/checkout\/payment\?order=/);
   const orderId = new URL(page.url()).searchParams.get("order");
   expect(orderId).toBeTruthy();
+
+  await page.goto(`/store/checkout/failed?order=${orderId}&payment=cancelled`);
+  await expect(
+    page.getByRole("heading", { name: "پرداخت کامل نشد" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "تلاش دوباره برای پرداخت" }).click();
+  await expect(page).toHaveURL(/\/store\/checkout\/payment\?order=/);
+
   await page.getByRole("button", { name: "انجام پرداخت آزمایشی" }).click();
   await expect(page).toHaveURL(/\/store\/checkout\/success\?order=/);
   await expect(

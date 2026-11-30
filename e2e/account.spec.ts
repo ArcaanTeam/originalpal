@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 
 const accountPath = "/store/account/orders";
@@ -35,4 +36,27 @@ test("customer signs in and opens a seeded shipped order", async ({
   await expect(
     page.getByText("ارسال‌شده", { exact: true }).first(),
   ).toBeVisible();
+
+  await test.step("links a support ticket to the shipped order", async () => {
+    await page.goto("/store/account/messages");
+    const subject = "پیگیری بستهٔ آزمایشی " + randomUUID().slice(0, 8);
+    await page.getByText("درخواست پشتیبانی جدید", { exact: true }).click();
+    await page.getByLabel("موضوع", { exact: true }).fill(subject);
+    await page
+      .getByLabel("سفارش مرتبط (اختیاری)")
+      .selectOption(shippedOrder.split("/").at(-1)!);
+    await page
+      .getByLabel("متن پیام", { exact: true })
+      .fill("لطفاً وضعیت و زمان تحویل بسته را بررسی کنید.");
+    await page
+      .getByRole("button", { name: "ثبت درخواست", exact: true })
+      .click();
+    await expect(
+      page.getByText("درخواست شما ثبت شد.", { exact: true }),
+    ).toBeVisible();
+    await page.reload();
+    await expect(
+      page.locator("summary").filter({ hasText: subject }),
+    ).toBeVisible();
+  });
 });

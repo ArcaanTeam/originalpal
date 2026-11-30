@@ -40,3 +40,23 @@ test("changes a seeded cable variant and adds the selected SKU to the cart", asy
   await page.goto("/store/cart");
   await expect(page.getByText(/طول ۲ متر/).first()).toBeVisible();
 });
+
+test("prevents adding the seeded out-of-stock color", async ({ page }) => {
+  await page.goto("/store/product/soundcore-q20i");
+  const variants = page.getByRole("combobox");
+  const add = page.getByRole("button", { name: "افزودن به سبد خرید" });
+  await expect(add).toBeVisible();
+
+  await variants.selectOption({ label: "رنگ سفید" });
+  await expect(
+    page.getByText("PREVIEW-001-WHITE", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("ناموجود", { exact: true })).toBeVisible();
+  await expect(add).toHaveCount(0);
+
+  await variants.selectOption({ label: "رنگ آبی" });
+  await expect(
+    page.getByText("PREVIEW-001-BLUE", { exact: true }),
+  ).toBeVisible();
+  await expect(add).toBeEnabled();
+});

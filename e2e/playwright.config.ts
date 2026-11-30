@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
 
 export default defineConfig({
-  testDir: "./e2e",
+  testDir: ".",
   use: {
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3100",
     launchOptions: executablePath ? { executablePath } : undefined,

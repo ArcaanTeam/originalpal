@@ -21,6 +21,9 @@ uploads
 **/*.test.tsx
 vitest.config.mts
 eslint.config.mjs
+e2e
+playwright-report
+test-results
 
 # Docs and misc
 README.md
