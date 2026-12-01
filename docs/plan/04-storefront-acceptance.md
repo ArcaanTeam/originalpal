@@ -27,7 +27,7 @@ The empty search screen provides spelling and query tips, a category directory l
 
 ## Review form boards
 
-The write-a-review form exposes five native star choices with labels and visible keyboard focus. The signed-in browser flow checks that a keyboard-selected score reaches the review API and that the seeded duplicate review is rejected. Separate positive and negative notes are saved with the review, visible to its customer and to moderators, and shown publicly after approval. Seeded approved notes render on the product page and seeded pending notes remain private. Review media and the optional author display control remain open.
+The write-a-review form exposes five native star choices with labels and visible keyboard focus. The signed-in browser flow checks that a keyboard-selected score reaches the review API and that the seeded duplicate review is rejected. Separate positive and negative notes are saved with the review, visible to its customer and to moderators, and shown publicly after approval. Seeded approved notes render on the product page and seeded pending notes remain private. Review author names are anonymous by default. Customers with a profile display name can opt in to show that name, and the server takes it from the authenticated account. The preview includes both named and anonymous reviews. Review media remains open.
 
 ## Changed quotes and payment recovery
 

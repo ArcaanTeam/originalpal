@@ -8,6 +8,7 @@ export interface ReviewSubmission {
   rating: number;
   title: string;
   body: string;
+  author?: string;
   pros?: string;
   cons?: string;
 }

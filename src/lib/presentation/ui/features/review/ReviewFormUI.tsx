@@ -15,6 +15,7 @@ export type ReviewFormTranslations = Record<
 
 export default function ReviewFormUI({
   ratings,
+  showNameLabel,
   translations: t,
   pending,
   error,
@@ -22,6 +23,7 @@ export default function ReviewFormUI({
   onSubmit,
 }: {
   ratings: string[];
+  showNameLabel?: string;
   translations: ReviewFormTranslations;
   pending: boolean;
   error?: string;
@@ -95,6 +97,16 @@ export default function ReviewFormUI({
           </label>
         ))}
       </div>
+      {showNameLabel && (
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            name="showName"
+            className="size-4 accent-[#087e68]"
+          />
+          {showNameLabel}
+        </label>
+      )}
       {error && (
         <p role="alert" className="text-red-800">
           {error}

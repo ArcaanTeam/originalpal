@@ -28,7 +28,13 @@ export default async function WriteProductReviewPage({
       productName={product.name}
       backLabel={labels.back}
       backHref={productHref + "#product-reviews"}
-      form={<ReviewForm productId={product.id} translations={labels} />}
+      form={
+        <ReviewForm
+          productId={product.id}
+          displayName={customer.displayName?.trim()}
+          translations={labels}
+        />
+      }
     />
   );
 }

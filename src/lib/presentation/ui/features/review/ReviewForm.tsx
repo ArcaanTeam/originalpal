@@ -6,11 +6,14 @@ import ReviewFormUI, { type ReviewFormTranslations } from "./ReviewFormUI";
 
 export default function ReviewForm({
   productId,
+  displayName,
   translations,
 }: {
   productId: string;
+  displayName?: string | null;
   translations: ReviewFormTranslations & {
     score: string;
+    showName: string;
     duplicate: string;
     failed: string;
   };
@@ -19,6 +22,11 @@ export default function ReviewForm({
   return (
     <ReviewFormUI
       translations={translations}
+      showNameLabel={
+        displayName
+          ? formatMessage(translations.showName, { name: displayName })
+          : undefined
+      }
       ratings={["۱", "۲", "۳", "۴", "۵"].map((score) =>
         formatMessage(translations.score, { score }),
       )}

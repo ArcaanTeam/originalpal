@@ -76,6 +76,13 @@ test("shows approved review notes and keeps pending notes private", async ({
   await expect(
     page.getByRole("region", { name: "دیدگاه‌های خریداران" }),
   ).toBeVisible();
+  const anonymousReview = page
+    .getByRole("region", { name: "دیدگاه‌های خریداران" })
+    .locator("li")
+    .filter({
+      has: page.getByRole("heading", { name: "کیس سبک برای استفاده روزمره" }),
+    });
+  await expect(anonymousReview.getByText(/کاربر فروشگاه/)).toBeVisible();
   await expect(
     page.getByText("صدای میکروفون در خیابان کمی ضعیف است", { exact: true }),
   ).toHaveCount(0);

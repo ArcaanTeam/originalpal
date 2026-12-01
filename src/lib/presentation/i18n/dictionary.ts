@@ -259,6 +259,7 @@ export type Dictionary = {
     string
   >;
   reviewForm: {
+    showName: string;
     pros: string;
     cons: string;
     heading: string;

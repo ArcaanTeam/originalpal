@@ -16,13 +16,16 @@ const payload = z.object({
   body: z.string().max(3000),
   pros: z.string().max(reviewNoteMaxLength).optional(),
   cons: z.string().max(reviewNoteMaxLength).optional(),
+  showName: z.boolean().optional(),
 });
 const headers = { "Cache-Control": "private, no-store" };
 
 export async function submitReviewHandler(
   request: NextRequest,
   deps: {
-    readSession(token: string): Promise<{ id: string } | null>;
+    readSession(
+      token: string,
+    ): Promise<{ id: string; displayName?: string | null } | null>;
     submit(review: ReviewSubmission): Promise<void>;
   },
 ) {
@@ -50,7 +53,13 @@ export async function submitReviewHandler(
     const parsed = payload.safeParse(await request.json().catch(() => null));
     if (!parsed.success) throw invalid("review_invalid", "invalid review");
 
-    await deps.submit({ ...parsed.data, customerId: customer.id });
+    const { showName, ...feedback } = parsed.data;
+    const author = showName ? customer.displayName?.trim() : undefined;
+    await deps.submit({
+      ...feedback,
+      customerId: customer.id,
+      ...(author && { author }),
+    });
     return Response.json({ status: "pending" }, { status: 201, headers });
   } catch (error) {
     const response = writeError(error);

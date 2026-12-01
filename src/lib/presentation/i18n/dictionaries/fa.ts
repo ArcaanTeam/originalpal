@@ -273,6 +273,7 @@ const fa: Dictionary = {
     unavailable: "ورود با شماره همراه در حال حاضر در دسترس نیست.",
   },
   reviewForm: {
+    showName: "نام «{name}» کنار دیدگاه نمایش داده شود.",
     pros: "نکات مثبت",
     cons: "نکات منفی",
     heading: "ثبت دیدگاه",

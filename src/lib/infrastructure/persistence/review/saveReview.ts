@@ -23,7 +23,11 @@ export function saveReview(review: ReviewSubmission) {
 
     const [created] = await tx
       .insert(productReviews)
-      .values({ ...review, author: "کاربر فروشگاه", status: "pending" })
+      .values({
+        ...review,
+        author: review.author ?? "کاربر فروشگاه",
+        status: "pending",
+      })
       .onConflictDoNothing({
         target: [productReviews.productId, productReviews.customerId],
       })
