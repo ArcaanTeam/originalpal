@@ -22,6 +22,7 @@ interface StoreCatalogUIProps {
   pagination?: { current: string; previous?: string; next?: string };
   products: StoreProductCardView[];
   emptyMessage: string;
+  emptyContent?: ReactNode;
   translations: Record<
     | "backToStore"
     | "search"
@@ -47,6 +48,7 @@ export default function StoreCatalogUI({
   pagination,
   products,
   emptyMessage,
+  emptyContent,
   translations: t,
 }: StoreCatalogUIProps) {
   return (
@@ -122,9 +124,11 @@ export default function StoreCatalogUI({
         {products.length > 0 ? (
           <StoreProductCards products={products} translations={t} />
         ) : (
-          <p className="rounded-2xl border border-dashed border-[#dce9e1] bg-white p-10 text-center text-sm">
-            {emptyMessage}
-          </p>
+          (emptyContent ?? (
+            <p className="rounded-2xl border border-dashed border-[#dce9e1] bg-white p-10 text-center text-sm">
+              {emptyMessage}
+            </p>
+          ))
         )}
         {pagination && (
           <nav

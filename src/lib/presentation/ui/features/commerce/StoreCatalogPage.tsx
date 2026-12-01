@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { Suspense } from "react";
 import {
   listStoreBrandOptions,
   listStoreCatalogPage,
@@ -14,7 +15,9 @@ import {
   getDictionary,
 } from "@/lib/presentation/i18n/dictionary";
 import StoreCatalogUI from "./StoreCatalogUI";
+import StoreHomeCatalogRail from "./StoreHomeCatalogRail";
 import StoreSearchControls from "./StoreSearchControls";
+import StoreSearchEmptyUI from "./StoreSearchEmptyUI";
 import { loadStoreCatalogCards } from "./loadStoreProductCards";
 import { storeResultsHref } from "./storeSearchOptions";
 
@@ -58,6 +61,14 @@ export default async function StoreCatalogPage({
       listStoreSpecificationOptions(catalogQuery),
     ]);
   const cards = await loadStoreCatalogCards(items);
+  const hasFilters =
+    options.stockOnly ||
+    options.maxPrice !== undefined ||
+    options.brands.length > 0 ||
+    options.specifications.length > 0;
+  const clearHref = query
+    ? pathname + "?" + new URLSearchParams({ q: query })
+    : pathname;
   const numbers = new Intl.NumberFormat("fa-IR");
   const controls = {
     action: pathname,
@@ -130,13 +141,29 @@ export default async function StoreCatalogPage({
       }
       controls={<StoreSearchControls {...controls} />}
       mobileControls={<StoreSearchControls mobile {...controls} />}
+      emptyContent={
+        isSearch && cards.length === 0 ? (
+          <>
+            <StoreSearchEmptyUI
+              clearHref={hasFilters ? clearHref : undefined}
+              translations={{
+                title: labels.searchEmptyTitle,
+                description: labels.searchEmptyDescription,
+                clear: labels.searchClearFilters,
+                spellingTip: labels.searchSpellingTip,
+                simplifyTip: labels.searchSimplifyTip,
+                categories: categoryLabels.all,
+                home: labels.backToStore,
+              }}
+            />
+            <Suspense fallback={null}>
+              <StoreHomeCatalogRail kind="popular" />
+            </Suspense>
+          </>
+        ) : undefined
+      }
       emptyMessage={
-        isSearch ||
-        query ||
-        options.stockOnly ||
-        options.maxPrice !== undefined ||
-        options.brands.length > 0 ||
-        options.specifications.length > 0
+        isSearch || query || hasFilters
           ? labels.noResults
           : category
             ? categoryLabels.emptyProducts

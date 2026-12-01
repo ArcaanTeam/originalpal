@@ -316,6 +316,12 @@ const fa: Dictionary = {
     search: "جست‌وجوی محصولات",
     searchResults: "نتایج جست‌وجو برای «{query}»",
     emptyCatalog: "هنوز محصولی برای نمایش منتشر نشده است.",
+    searchEmptyTitle: "نتیجه‌ای پیدا نشد",
+    searchEmptyDescription:
+      "عبارت دیگری جست‌وجو کنید یا دسته‌بندی‌های فروشگاه را مرور کنید.",
+    searchClearFilters: "پاک کردن فیلترها",
+    searchSpellingTip: "املای عبارت جست‌وجو را بررسی کنید.",
+    searchSimplifyTip: "از کلمه‌ای ساده‌تر یا عمومی‌تر استفاده کنید.",
     noResults: "محصولی پیدا نشد. عبارت دیگری را جست‌وجو کنید.",
     viewProduct: "مشاهده محصول",
     recentProducts: "محصولات تازه",

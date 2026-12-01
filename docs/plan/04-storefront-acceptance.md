@@ -21,6 +21,10 @@ Compared the exported desktop and mobile Home boards with the seeded preview. Mo
 
 The category directory has a desktop group index and mobile disclosures. Playwright verifies both paths to the seeded travel drinkware listing, including its flask product. The deals checks verify that active seeded discounts show the previous price and that the expired Redmi offer stays out of the listing on both viewports. Compared both Deals boards with the storefront. The live page now has a dedicated banner and catalog category shortcuts. Desktop and mobile Playwright checks verify that the seeded travel offer appears when selected and stays scoped after sorting. The countdown and remaining visual details are still open.
 
+## No Results boards
+
+The empty search screen provides spelling and query tips, a category directory link, an action to clear filters while keeping the search term, and a rail of in-stock bestsellers. The browser scenarios cover an unmatched term and a matching item excluded by a price filter at both widths.
+
 ## Preview environment
 
 The one-command preview built successfully with the browser test packages in their own workspace, outside the Docker build context. PostgreSQL, the storefront, and the order-expiry worker reached healthy status. The complete Playwright suite on that stack passed 21 checks with three viewport-specific skips. After `pnpm live:stop` and `pnpm live`, the order ID count and fingerprint were identical.

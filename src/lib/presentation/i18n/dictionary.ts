@@ -302,6 +302,11 @@ export type Dictionary = {
     search: string;
     searchResults: string;
     emptyCatalog: string;
+    searchEmptyTitle: string;
+    searchEmptyDescription: string;
+    searchClearFilters: string;
+    searchSpellingTip: string;
+    searchSimplifyTip: string;
     noResults: string;
     viewProduct: string;
     recentProducts: string;
