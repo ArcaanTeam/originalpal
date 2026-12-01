@@ -325,6 +325,7 @@ export type Dictionary = {
     notFoundTitle: string;
     errorTitle: string;
     errorDescription: string;
+    errorSupport: string;
     retry: string;
     notFoundSearch: string;
     notFoundDeals: string;
