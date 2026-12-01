@@ -6,6 +6,9 @@ const { list } = vi.hoisted(() => ({ list: vi.fn() }));
 vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("@/lib/infrastructure/container", () => ({
   listStoreCatalogPage: list,
+  listCategories: async () => [
+    { slug: "headphones", name: "هدفون و هندزفری", path: "digital/headphones" },
+  ],
   listStoreBrandOptions: async () => [],
   listStoreSpecificationOptions: async () => [],
 }));
@@ -39,5 +42,29 @@ it("queries active offers and renders their prices with deal pagination", async 
   expect(screen.getByRole("link", { name: "صفحه بعد" })).toHaveAttribute(
     "href",
     "/store/deals?stock=1&page=2",
+  );
+});
+
+it("scopes offers to a real category and retains it in pagination", async () => {
+  list.mockResolvedValue({ items: [], page: 1, pageCount: 2 });
+  render(
+    await StoreDealsPage({
+      searchParams: Promise.resolve({ category: "headphones", stock: "1" }),
+    }),
+  );
+  expect(list).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      dealsOnly: true,
+      categoryPath: "digital/headphones",
+      stockOnly: true,
+    }),
+  );
+  expect(screen.getByRole("link", { name: "هدفون و هندزفری" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  expect(screen.getByRole("link", { name: "صفحه بعد" })).toHaveAttribute(
+    "href",
+    "/store/deals?stock=1&category=headphones&page=2",
   );
 });

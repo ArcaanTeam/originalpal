@@ -16,3 +16,34 @@ test("shows active seeded discounts and omits the expired headphone offer", asyn
   await expect(offer.locator("del")).toBeVisible();
   await expect(page.getByRole("heading", { name: /Buds 5/ })).toHaveCount(0);
 });
+
+test("keeps the active deal category when changing the sort order", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/store/deals");
+  const category = page
+    .getByRole("navigation", { name: "دسته‌بندی‌ها" })
+    .getByRole("link", { name: "سفر و فضای باز" });
+  await category.click();
+  await expect(category).toHaveAttribute("aria-current", "page");
+  await expect(
+    page.getByRole("heading", { name: /کوله‌پشتی شهری/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Soundcore Q20i/ }),
+  ).toHaveCount(0);
+  if (testInfo.project.name === "mobile") {
+    await page.getByRole("button", { name: "مرتب‌سازی" }).click();
+    const sheet = page.getByRole("dialog", { name: "مرتب‌سازی" });
+    await sheet.getByRole("combobox").selectOption("price-asc");
+    await sheet.getByRole("button", { name: "اعمال مرتب‌سازی" }).click();
+  } else {
+    await page.locator('select[name="sort"]').selectOption("price-asc");
+    await page.getByRole("button", { name: "اعمال فیلترها" }).click();
+  }
+  await expect(page).toHaveURL(/sort=price-asc/);
+  expect(new URL(page.url()).searchParams.get("category")).toBe("travel");
+  await expect(
+    page.getByRole("heading", { name: /کوله‌پشتی شهری/ }),
+  ).toBeVisible();
+});

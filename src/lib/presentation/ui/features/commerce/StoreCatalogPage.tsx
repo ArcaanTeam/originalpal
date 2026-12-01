@@ -28,19 +28,29 @@ export default async function StoreCatalogPage({
   searchParams,
   pathname,
   category,
-  dealsOnly = false,
+  dealCategories,
 }: {
   searchParams: StoreSearchParams;
   pathname: string;
-  dealsOnly?: boolean;
+  dealCategories?: { path: string; name: string; slug: string }[];
   category?: { path: string; name: string; slug: string };
 }) {
   await connection();
-  const options = parseStoreSearchOptions(await searchParams);
+  const params = await searchParams;
+  const options = parseStoreSearchOptions(params);
+  const dealsOnly = dealCategories !== undefined;
+  const dealCategory = dealCategories?.find(
+    ({ slug }) => slug === params.category,
+  );
+  const selectedCategory = dealCategory ?? category;
   const { term: query } = options;
   const isSearch = pathname === "/store/search";
   const { store: labels, category: categoryLabels } = getDictionary();
-  const catalogQuery = { ...options, categoryPath: category?.path, dealsOnly };
+  const catalogQuery = {
+    ...options,
+    categoryPath: selectedCategory?.path,
+    dealsOnly,
+  };
   const [{ items, page, pageCount }, brands, specifications] =
     await Promise.all([
       listStoreCatalogPage({ ...catalogQuery, pageSize: storeCatalogPageSize }),
@@ -51,6 +61,7 @@ export default async function StoreCatalogPage({
   const numbers = new Intl.NumberFormat("fa-IR");
   const controls = {
     action: pathname,
+    dealCategory: dealCategory?.slug,
     options,
     brands,
     specifications,
@@ -68,7 +79,26 @@ export default async function StoreCatalogPage({
       }
       query={query}
       searchAction={pathname}
-      categorySlug={category?.slug}
+      categorySlug={selectedCategory?.slug}
+      dealCategory={dealCategory?.slug}
+      introduction={dealsOnly ? labels.dealsDescription : undefined}
+      categoryLinks={
+        dealCategories && {
+          label: categoryLabels.title,
+          items: [
+            {
+              label: categoryLabels.all,
+              href: storeResultsHref(pathname, options, 1),
+              selected: !dealCategory,
+            },
+            ...dealCategories.map(({ name, slug }) => ({
+              label: name,
+              href: storeResultsHref(pathname, options, 1, slug),
+              selected: slug === dealCategory?.slug,
+            })),
+          ],
+        }
+      }
       products={cards}
       pagination={
         pageCount > 1
@@ -79,11 +109,21 @@ export default async function StoreCatalogPage({
               }),
               previous:
                 page > 1
-                  ? storeResultsHref(pathname, options, page - 1)
+                  ? storeResultsHref(
+                      pathname,
+                      options,
+                      page - 1,
+                      dealCategory?.slug,
+                    )
                   : undefined,
               next:
                 page < pageCount
-                  ? storeResultsHref(pathname, options, page + 1)
+                  ? storeResultsHref(
+                      pathname,
+                      options,
+                      page + 1,
+                      dealCategory?.slug,
+                    )
                   : undefined,
             }
           : undefined

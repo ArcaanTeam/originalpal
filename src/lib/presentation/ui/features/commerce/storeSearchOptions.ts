@@ -4,8 +4,10 @@ export function storeResultsHref(
   pathname: string,
   options: StoreSearchOptions,
   page: number,
+  dealCategory?: string,
 ) {
   const query = storeResultsParams(options);
+  if (dealCategory) query.set("category", dealCategory);
   if (page > 1) query.set("page", String(page));
   const search = query.toString();
   return search ? pathname + "?" + search : pathname;

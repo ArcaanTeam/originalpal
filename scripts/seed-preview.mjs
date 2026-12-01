@@ -1188,6 +1188,7 @@ try {
     [10, "fixed", 90000],
     [3, "percent", 15],
     [6, "fixed", 120000],
+    [13, "percent", 12], // 18-liter daypack
     [20, "percent", 5, new Date(offerTime + 14 * offerDay)],
     [1, "percent", 8, null, new Date(offerTime - offerDay)],
   ]) {

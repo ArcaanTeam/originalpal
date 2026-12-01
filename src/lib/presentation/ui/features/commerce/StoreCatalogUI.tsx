@@ -11,6 +11,12 @@ interface StoreCatalogUIProps {
   query: string;
   searchAction?: string;
   categorySlug?: string;
+  dealCategory?: string;
+  introduction?: string;
+  categoryLinks?: {
+    label: string;
+    items: { label: string; href: string; selected: boolean }[];
+  };
   controls?: ReactNode;
   mobileControls?: ReactNode;
   pagination?: { current: string; previous?: string; next?: string };
@@ -33,6 +39,9 @@ export default function StoreCatalogUI({
   query,
   searchAction = "/store/search",
   categorySlug,
+  dealCategory,
+  introduction,
+  categoryLinks,
   controls,
   mobileControls,
   pagination,
@@ -50,7 +59,34 @@ export default function StoreCatalogUI({
           <ArrowRight aria-hidden="true" size={16} /> {t.backToStore}
         </Link>
         <header className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-2xl font-black">{title}</h1>
+          {introduction ? (
+            <div className="w-full rounded-2xl bg-[#191e29] p-5 text-white sm:p-8">
+              <h1 className="text-2xl font-black">{title}</h1>
+              <p className="mt-2 text-sm text-[#e2e8ed]">{introduction}</p>
+            </div>
+          ) : (
+            <h1 className="text-2xl font-black">{title}</h1>
+          )}
+          {categoryLinks && (
+            <nav
+              aria-label={categoryLinks.label}
+              className="w-full min-w-0 overflow-x-auto py-1"
+            >
+              <ul className="flex gap-2">
+                {categoryLinks.items.map(({ label, href, selected }) => (
+                  <li key={href} className="shrink-0">
+                    <Link
+                      href={href}
+                      aria-current={selected ? "page" : undefined}
+                      className="inline-flex min-h-11 items-center rounded-full border border-[#dce9e1] bg-white px-4 text-sm font-semibold text-[#145b4e] aria-[current=page]:bg-[#145b4e] aria-[current=page]:text-white"
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
           <form
             action={searchAction}
             role="search"
@@ -60,6 +96,9 @@ export default function StoreCatalogUI({
                 : "flex w-full gap-2 sm:w-auto"
             }
           >
+            {dealCategory && (
+              <input type="hidden" name="category" value={dealCategory} />
+            )}
             <StoreSearchInput
               key={query}
               categorySlug={categorySlug}

@@ -290,6 +290,7 @@ const fa: Dictionary = {
     inStock: "موجود در انبار",
     outOfStock: "ناموجود",
     catalogTitle: "همه محصولات",
+    dealsDescription: "تخفیف‌های فعال روی کالاهای فروشگاه را مرور کنید.",
     deals: "پیشنهادهای ویژه",
     allDeals: "همهٔ پیشنهادهای ویژه",
     bestSellers: "پرفروش‌ها",

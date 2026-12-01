@@ -19,7 +19,7 @@ Compared the exported desktop and mobile Home boards with the seeded preview. Mo
 
 ## Category and deals checks
 
-The category directory has a desktop group index and mobile disclosures. Playwright verifies both paths to the seeded travel drinkware listing, including its flask product. The deals checks verify that active seeded discounts show the previous price and that the expired Redmi offer stays out of the listing on both viewports. The deals board still needs its visual comparison.
+The category directory has a desktop group index and mobile disclosures. Playwright verifies both paths to the seeded travel drinkware listing, including its flask product. The deals checks verify that active seeded discounts show the previous price and that the expired Redmi offer stays out of the listing on both viewports. Compared both Deals boards with the storefront. The live page now has a dedicated banner and catalog category shortcuts. Desktop and mobile Playwright checks verify that the seeded travel offer appears when selected and stays scoped after sorting. The countdown and remaining visual details are still open.
 
 ## Preview environment
 

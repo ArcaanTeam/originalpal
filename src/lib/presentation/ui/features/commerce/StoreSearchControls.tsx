@@ -17,6 +17,7 @@ const submitClass =
 
 export default function StoreSearchControls({
   options,
+  dealCategory,
   mobile,
   action,
   brands,
@@ -24,6 +25,7 @@ export default function StoreSearchControls({
   translations: t,
 }: {
   options: StoreSearchOptions;
+  dealCategory?: string;
   mobile?: boolean;
   action: string;
   brands: { slug: string; name: string }[];
@@ -197,6 +199,9 @@ export default function StoreSearchControls({
               </SheetClose>
             </div>
             <form action={action} className="grid gap-3 pt-3">
+              {dealCategory && (
+                <input type="hidden" name="category" value={dealCategory} />
+              )}
               {[...parameters]
                 .filter(([name]) => retained.includes(name))
                 .map(([name, value]) => (

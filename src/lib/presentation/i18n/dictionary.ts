@@ -276,6 +276,7 @@ export type Dictionary = {
     inStock: string;
     outOfStock: string;
     catalogTitle: string;
+    dealsDescription: string;
     deals: string;
     allDeals: string;
     bestSellers: string;
