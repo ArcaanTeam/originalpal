@@ -342,6 +342,9 @@ const fa: Dictionary = {
     errorDescription:
       "بارگذاری این صفحه با مشکل روبه‌رو شد. دوباره تلاش کنید یا به صفحهٔ فروشگاه برگردید.",
     retry: "تلاش دوباره",
+    notFoundSearch: "جست‌وجو در اورجینال پل",
+    notFoundDeals: "مشاهده تخفیف‌ها",
+    notFoundCategories: "دسته‌بندی‌ها",
     notFoundDescription:
       "ممکن است نشانی تغییر کرده باشد یا محصول دیگر در فروشگاه نمایش داده نشود.",
   },

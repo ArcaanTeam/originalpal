@@ -33,6 +33,20 @@ test("searches the seeded storefront and renders a real 404", async ({
     "content",
     /noindex/,
   );
+  const recovery = page.getByRole("main");
+  await expect(
+    recovery.getByRole("link", { name: "مشاهده تخفیف‌ها" }),
+  ).toHaveAttribute("href", "/store/deals");
+  await expect(
+    recovery.getByRole("link", { name: "دسته‌بندی‌ها" }),
+  ).toHaveAttribute("href", "/store/categories");
+  const recoverySearch = recovery.getByRole("searchbox");
+  await recoverySearch.fill("Soundcore");
+  await recoverySearch.press("Enter");
+  await expect(page).toHaveURL(/\/store\/search\?q=Soundcore/);
+  await expect(
+    page.getByRole("heading", { name: /Soundcore/, level: 1 }),
+  ).toBeVisible();
   expect(staffAuthRequests).toEqual([]);
 });
 

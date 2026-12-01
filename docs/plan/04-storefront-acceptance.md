@@ -41,6 +41,10 @@ Desktop and mobile browser checks change the seeded daypack quantity after a quo
 
 The verification screen displays a localized resend countdown based on the server's cooldown. A browser check advances the client clock, verifies that resend becomes available, and completes sign-in with the original code. The running app uses six-digit codes. The number-edit action returns focus to the phone field and clears the abandoned code entry. A desktop and mobile browser scenario checks that a corrected number is used for the next request. The remaining visual details are tracked separately.
 
+## Storefront error boards
+
+The 404 page provides a search form and direct links to the storefront, deals, and category directory. Playwright verified at 390 px and 1280 px that an unknown URL returns HTTP 404 with noindex, and that searching from the error page reaches the seeded catalog results. These controls can render without a database read on the error page. The exported desktop board additionally shows product recommendations and the responsive boards include storefront chrome. Those visual details and desktop recovery from a server error remain open.
+
 ## Preview environment
 
 The one-command preview built successfully with the browser test packages in their own workspace, outside the Docker build context. PostgreSQL, the storefront, and the order-expiry worker reached healthy status. The complete Playwright suite on that stack passed 21 checks with three viewport-specific skips. After `pnpm live:stop` and `pnpm live`, the order ID count and fingerprint were identical.

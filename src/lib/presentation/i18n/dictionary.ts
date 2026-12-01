@@ -326,6 +326,9 @@ export type Dictionary = {
     errorTitle: string;
     errorDescription: string;
     retry: string;
+    notFoundSearch: string;
+    notFoundDeals: string;
+    notFoundCategories: string;
     notFoundDescription: string;
   };
   checkout: Record<
