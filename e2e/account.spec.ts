@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 const accountPath = "/store/account/orders";
 const customerCode = process.env.PLAYWRIGHT_PREVIEW_OTP;
 const shippedOrder = "/store/orders/764e1eb0-ad49-4a87-8f92-400000000003";
+const deliveredOrder = "/store/orders/764e1eb0-ad49-4a87-8f92-400000000004";
 
 test("guest sees the customer sign-in flow for private order history", async ({
   page,
@@ -13,6 +14,21 @@ test("guest sees the customer sign-in flow for private order history", async ({
     page.getByRole("heading", { name: "ورود یا ثبت‌نام" }),
   ).toBeVisible();
   expect(new URL(page.url()).searchParams.get("returnTo")).toBe(accountPath);
+});
+
+test("keeps a seeded customer receipt private from guests", async ({
+  page,
+}) => {
+  await page.goto(deliveredOrder + "/receipt");
+  await expect(
+    page.getByRole("heading", { name: "صفحه پیدا نشد" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "چاپ رسید" })).toHaveCount(0);
+  const robots = page.locator('meta[name="robots"]');
+  await expect(robots.first()).toHaveAttribute("content", /noindex/);
+  await expect(
+    page.locator('meta[name="robots"]:not([content*="noindex"])'),
+  ).toHaveCount(0);
 });
 
 test("customer signs in and opens a seeded shipped order", async ({
@@ -46,6 +62,18 @@ test("customer signs in and opens a seeded shipped order", async ({
     page.getByText("ارسال‌شده", { exact: true }).first(),
   ).toBeVisible();
 
+  await test.step("reads tracking and the receipt for the shipped order", async () => {
+    const timeline = page.getByRole("region", { name: "تاریخچه ارسال" });
+    await expect(timeline.getByRole("listitem")).toHaveCount(2);
+    await expect(page.getByText("DEMO-IR-1002")).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "درخواست‌های مرجوعی" }),
+    ).toHaveCount(0);
+    await page.getByRole("link", { name: "رسید خرید", exact: true }).click();
+    await expect(page.getByRole("button", { name: "چاپ رسید" })).toBeVisible();
+    await expect(page.getByText("DEMO-IR-1002")).toBeHidden();
+  });
+
   await test.step("links a support ticket to the shipped order", async () => {
     await page.goto("/store/account/messages");
     const subject = "پیگیری بستهٔ آزمایشی " + randomUUID().slice(0, 8);
@@ -66,6 +94,30 @@ test("customer signs in and opens a seeded shipped order", async ({
     await page.reload();
     await expect(
       page.locator("summary").filter({ hasText: subject }),
+    ).toBeVisible();
+  });
+
+  await test.step("offers a return for the remaining delivered line at mobile width", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(deliveredOrder);
+    const returns = page.getByRole("region", { name: "درخواست‌های مرجوعی" });
+    const flask = returns.locator("summary").filter({ hasText: /فلاسک/ });
+    await expect(flask).toBeVisible();
+    await expect(
+      returns.locator("summary").filter({ hasText: /تایم‌مور/ }),
+    ).toHaveCount(0);
+    await flask.click();
+    await expect(
+      returns.getByRole("spinbutton", { name: "تعداد" }),
+    ).toHaveAttribute("max", "1");
+    await expect(
+      returns.getByRole("button", { name: "ثبت درخواست مرجوعی" }),
+    ).toBeVisible();
+    await returns
+      .getByRole("link", { name: "مشاهده درخواست‌های مرجوعی من" })
+      .click();
+    await expect(
+      page.getByText("وجه بازپرداخت شد", { exact: true }).first(),
     ).toBeVisible();
   });
 

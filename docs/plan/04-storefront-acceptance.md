@@ -47,6 +47,10 @@ Desktop and mobile browser checks change the seeded daypack quantity after a quo
 
 The verification screen displays a localized resend countdown based on the server's cooldown. A browser check advances the client clock, verifies that resend becomes available, and completes sign-in with the original code. The running app uses six-digit codes. The number-edit action returns focus to the phone field and clears the abandoned code entry. A desktop and mobile browser scenario checks that a corrected number is used for the next request. The remaining visual details are tracked separately.
 
+## Seeded order and return checks
+
+Guests who open the seeded customer's receipt see the storefront 404 and noindex at both widths. The signed-in browser opens a shipped order, sees its two fulfillment events and tracking code, and follows the link to its printable receipt. At 390 px the delivered order offers a one-unit return for the flask, and the already-refunded grinder is excluded. The return history shows the existing refund. This check leaves the eligible line available to the reviewer.
+
 ## Storefront error boards
 
 The 404 page provides a search form and direct links to the storefront, deals, and category directory. Playwright verified at 390 px and 1280 px that an unknown URL returns HTTP 404 with noindex, and that searching from the error page reaches the seeded catalog results. These controls can render without a database read on the error page. The exported desktop board additionally shows product recommendations and the responsive boards include storefront chrome. The server-error screen gives shoppers actions to retry, return to the storefront, or open the contact page. It keeps internal error text private. After stopping an isolated seeded database, browser checks confirmed the fallback and support link at 390 px and 1280 px. After the database restarted, Retry returned both browsers to the seeded Soundcore results. The remaining visual details are open.
