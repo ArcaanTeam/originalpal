@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { invalid, unauthorized } from "@/lib/application/errors";
+import { customerOtpIssueLimits } from "@/lib/application/usecase/customer/issueCustomerOtp";
 import { writeError } from "@/lib/presentation/http/errors";
 
 export const customerSessionCookie = "originalpal_customer_session";
@@ -60,9 +61,14 @@ export async function customerAuthHandler(
 
     const data = parsed.data;
     if (data.action === "issue") {
-      return NextResponse.json(await dependencies.issue(data.mobile), {
-        headers,
-      });
+      const challenge = await dependencies.issue(data.mobile);
+      return NextResponse.json(
+        {
+          ...challenge,
+          resendAfterSeconds: customerOtpIssueLimits.cooldownMs / 1000,
+        },
+        { headers },
+      );
     }
 
     const cookieOptions = {

@@ -33,6 +33,10 @@ The write-a-review form exposes five native star choices with labels and visible
 
 Desktop and mobile browser checks change the seeded daypack quantity after a quote, confirm that submitting the old total returns HTTP 409, and calculate the new total. The demo payment check also simulates a single service outage, verifies that the retry message appears, and completes payment and opens the receipt on a second attempt. Live payment-provider verification is a production launch gate.
 
+## Verification code boards
+
+The verification screen displays a localized resend countdown based on the server's cooldown. A browser check advances the client clock, verifies that resend becomes available, and completes sign-in with the original code. The running app uses six-digit codes. The board's number-edit action and remaining visual details are tracked separately.
+
 ## Preview environment
 
 The one-command preview built successfully with the browser test packages in their own workspace, outside the Docker build context. PostgreSQL, the storefront, and the order-expiry worker reached healthy status. The complete Playwright suite on that stack passed 21 checks with three viewport-specific skips. After `pnpm live:stop` and `pnpm live`, the order ID count and fingerprint were identical.

@@ -21,9 +21,17 @@ test("customer signs in and opens a seeded shipped order", async ({
   test.skip(testInfo.project.name !== "desktop", "The preview OTP is shared");
   test.skip(!customerCode, "Set PLAYWRIGHT_PREVIEW_OTP to the preview code");
 
+  await page.clock.install();
   await page.goto(accountPath);
   await page.getByLabel("شماره همراه").fill("09000000000");
   await page.getByRole("button", { name: "ارسال کد", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: /ارسال دوباره تا/ }),
+  ).toBeDisabled();
+  await page.clock.fastForward(61_000);
+  await expect(
+    page.getByRole("button", { name: "ارسال دوباره کد", exact: true }),
+  ).toBeEnabled();
   await page.getByLabel("کد تأیید").fill(customerCode!);
   await page.getByRole("button", { name: "تأیید و ورود" }).click();
 

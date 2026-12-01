@@ -6,6 +6,7 @@ export interface CustomerSignInUIProps {
   verifying: boolean;
   pending: boolean;
   failed: boolean;
+  resendHint?: string;
   onSubmit(data: FormData): void;
   onResend(): void;
 }
@@ -15,6 +16,7 @@ export default function CustomerSignInUI({
   verifying,
   pending,
   failed,
+  resendHint,
   onSubmit,
   onResend,
 }: CustomerSignInUIProps) {
@@ -69,11 +71,11 @@ export default function CustomerSignInUI({
       {verifying && (
         <button
           type="button"
-          disabled={pending}
+          disabled={pending || Boolean(resendHint)}
           onClick={onResend}
           className="min-h-11 font-semibold text-[#087e68] disabled:opacity-60"
         >
-          {labels.resend}
+          {resendHint ?? labels.resend}
         </button>
       )}
     </form>

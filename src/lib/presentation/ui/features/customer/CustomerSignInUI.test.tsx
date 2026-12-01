@@ -28,3 +28,32 @@ it("uses the appropriate autocomplete fields and exposes resend during verificat
   fireEvent.click(screen.getByRole("button", { name: "Resend" }));
   expect(onResend).toHaveBeenCalledTimes(1);
 });
+
+it("disables resend during the wait while keeping verification available", () => {
+  const onResend = vi.fn();
+  render(
+    <CustomerSignInUI
+      labels={{
+        mobile: "Mobile",
+        code: "Code",
+        send: "Send",
+        verify: "Verify",
+        resend: "Resend",
+        error: "Error",
+      }}
+      verifying
+      pending={false}
+      failed={false}
+      resendHint="Resend available in 30 seconds"
+      onSubmit={vi.fn()}
+      onResend={onResend}
+    />,
+  );
+  const button = screen.getByRole("button", {
+    name: "Resend available in 30 seconds",
+  });
+  expect(button).toBeDisabled();
+  fireEvent.click(button);
+  expect(onResend).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Verify" })).toBeEnabled();
+});

@@ -52,3 +52,21 @@ it("blocks cross-site requests and revokes the opaque token on sign-out", async 
   expect(deps.revoke).toHaveBeenCalledExactlyOnceWith(token);
   expect(response.headers.get("set-cookie")).toMatch(/Max-Age=0/i);
 });
+
+it("reports the resend cooldown with the issued challenge", async () => {
+  const deps = {
+    issue: vi.fn().mockResolvedValue({ id, expiresAt }),
+    signIn: vi.fn(),
+    revoke: vi.fn(),
+  };
+  const response = await customerAuthHandler(
+    request({ action: "issue", mobile: "09123456789" }),
+    deps,
+    true,
+  );
+  expect(await response.json()).toEqual({
+    id,
+    expiresAt: expiresAt.toISOString(),
+    resendAfterSeconds: 60,
+  });
+});

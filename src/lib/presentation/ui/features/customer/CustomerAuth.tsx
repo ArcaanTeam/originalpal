@@ -2,16 +2,22 @@
 
 import { useRouter } from "next/navigation";
 import useCustomerAuth from "@/lib/presentation/data/feature/customer/useCustomerAuth";
+import { formatMessage } from "@/lib/presentation/i18n/dictionary";
 import CustomerSignInUI, {
   type CustomerSignInUIProps,
 } from "./CustomerSignInUI";
+
+const secondsFormat = new Intl.NumberFormat("fa-IR");
 
 export default function CustomerAuth({
   mobile,
   labels,
 }: {
   mobile?: string;
-  labels: CustomerSignInUIProps["labels"] & { logout: string };
+  labels: CustomerSignInUIProps["labels"] & {
+    logout: string;
+    resendWait: string;
+  };
 }) {
   const router = useRouter();
   const auth = useCustomerAuth(() => router.refresh());
@@ -41,6 +47,13 @@ export default function CustomerAuth({
       failed={auth.failed}
       onSubmit={auth.submit}
       onResend={auth.resend}
+      resendHint={
+        auth.resendSeconds > 0
+          ? formatMessage(labels.resendWait, {
+              seconds: secondsFormat.format(auth.resendSeconds),
+            })
+          : undefined
+      }
     />
   );
 }

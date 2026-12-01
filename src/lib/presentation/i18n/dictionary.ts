@@ -253,6 +253,7 @@ export type Dictionary = {
     | "send"
     | "verify"
     | "resend"
+    | "resendWait"
     | "error"
     | "logout"
     | "unavailable",
