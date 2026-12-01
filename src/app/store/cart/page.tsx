@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
-import StoreCartPage from "@/lib/presentation/ui/features/cart/StoreCartPage";
+import StoreCartContent from "@/lib/presentation/ui/features/cart/StoreCartContent";
 import PendingCheckoutOrders from "@/lib/presentation/ui/features/order/PendingCheckoutOrders";
 
 export const metadata: Metadata = {
@@ -15,7 +15,9 @@ export default function CartRoute() {
       <Suspense>
         <PendingCheckoutOrders />
       </Suspense>
-      <StoreCartPage />
+      <Suspense>
+        <StoreCartContent />
+      </Suspense>
     </>
   );
 }

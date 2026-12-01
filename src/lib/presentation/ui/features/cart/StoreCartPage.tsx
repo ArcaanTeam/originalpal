@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   useChangeGuestCart,
   useGuestCart,
@@ -13,7 +14,13 @@ const formatter = new Intl.NumberFormat("fa-IR");
 const toman = (value: number | string) =>
   `${formatter.format(BigInt(value))} ${dictionary.store.toman}`;
 
-export default function StoreCartPage() {
+export default function StoreCartPage({
+  recommendations,
+  signInHref,
+}: {
+  recommendations?: ReactNode;
+  signInHref?: string;
+}) {
   const query = useGuestCart();
   const change = useChangeGuestCart();
   if (!query.data) {
@@ -41,6 +48,8 @@ export default function StoreCartPage() {
   return (
     <StoreCartUI
       translations={labels}
+      recommendations={recommendations}
+      signInHref={signInHref}
       pending={change.isPending}
       subtotal={toman(query.data.subtotalToman)}
       lines={query.data.lines.map((line) => ({

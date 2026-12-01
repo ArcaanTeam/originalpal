@@ -449,6 +449,9 @@ export type Dictionary = {
     remove: string;
     subtotal: string;
     estimated: string;
+    startShopping: string;
+    emptyDescription: string;
+    signIn: string;
     continue: string;
     loading: string;
     loadError: string;

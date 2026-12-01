@@ -44,3 +44,8 @@ it("returns to the product-specific review form after sign-in", () => {
   expect(customerReturnTo(target)).toBe(target);
   expect(customerReturnTo(target + "?returnTo=//outside.test")).toBeUndefined();
 });
+
+it("returns to the cart after sign-in", () => {
+  expect(customerReturnTo("/store/cart")).toBe("/store/cart");
+  expect(customerReturnTo("/store/cart?next=//outside.test")).toBeUndefined();
+});

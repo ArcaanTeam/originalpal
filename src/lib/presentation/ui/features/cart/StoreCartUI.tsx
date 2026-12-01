@@ -1,4 +1,6 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { ShoppingBag } from "lucide-react";
 
 export interface CartLineView {
   id: string;
@@ -24,9 +26,13 @@ interface Props {
     | "subtotal"
     | "quoteShipping"
     | "estimated"
-    | "continue",
+    | "startShopping"
+    | "emptyDescription"
+    | "signIn",
     string
   >;
+  recommendations?: ReactNode;
+  signInHref?: string;
   onSet: (id: string, quantity: number) => void;
 }
 
@@ -36,6 +42,8 @@ export default function StoreCartUI({
   pending,
   translations: t,
   onSet,
+  recommendations,
+  signInHref,
 }: Props) {
   return (
     <main className="min-h-svh bg-[#fbfbf9] px-4 py-8 text-[#263630]">
@@ -48,15 +56,38 @@ export default function StoreCartUI({
         </Link>
         <h1 className="text-2xl font-black">{t.title}</h1>
         {lines.length === 0 ? (
-          <div className="space-y-3 rounded-xl border border-[#eeece7] bg-white p-6">
-            <p>{t.empty}</p>
-            <Link
-              href="/store/products"
-              className="inline-flex min-h-11 items-center font-semibold text-[#087e68] hover:underline"
+          <>
+            <section
+              aria-labelledby="cart-empty-title"
+              className="grid justify-items-center gap-4 rounded-xl border border-[#eeece7] bg-white px-5 py-10 text-center md:py-14"
             >
-              {t.continue}
-            </Link>
-          </div>
+              <ShoppingBag
+                aria-hidden="true"
+                className="size-12 rounded-xl bg-[#e6f4ee] p-3 text-[#087e68]"
+              />
+              <h2 id="cart-empty-title" className="text-xl font-black">
+                {t.empty}
+              </h2>
+              <p className="text-sm text-[#5e675e]">{t.emptyDescription}</p>
+              <div className="flex flex-wrap justify-center gap-3">
+                <Link
+                  href="/store/products"
+                  className="inline-flex min-h-11 items-center rounded-lg bg-[#087e68] px-5 font-semibold text-white hover:bg-[#076957]"
+                >
+                  {t.startShopping}
+                </Link>
+                {signInHref && (
+                  <Link
+                    href={signInHref}
+                    className="inline-flex min-h-11 items-center rounded-lg border border-[#087e68] px-5 font-semibold text-[#087e68] hover:underline"
+                  >
+                    {t.signIn}
+                  </Link>
+                )}
+              </div>
+            </section>
+            {recommendations}
+          </>
         ) : (
           <div className="grid gap-4 md:grid-cols-[1fr_16rem]">
             <ul className="divide-y rounded-xl border border-[#eeece7] bg-white">

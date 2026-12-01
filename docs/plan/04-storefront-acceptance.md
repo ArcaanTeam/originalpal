@@ -29,6 +29,10 @@ The empty search screen provides spelling and query tips, a category directory l
 
 The write-a-review form exposes five native star choices with labels and visible keyboard focus. The signed-in browser flow checks that a keyboard-selected score reaches the review API and that the seeded duplicate review is rejected. Separate positive and negative notes are saved with the review, visible to its customer and to moderators, and shown publicly after approval. Seeded approved notes render on the product page and seeded pending notes remain private. Review author names are anonymous by default. Customers with a profile display name can opt in to show that name, and the server takes it from the authenticated account. The preview includes both named and anonymous reviews. Review media remains open.
 
+## Empty cart boards
+
+The empty cart offers a direct path to browse products and gives guests a sign-in link that preserves the cart as the return destination. It shows a rail of in-stock bestsellers from seeded paid orders, labeled with how the products were selected. The populated cart still shows its line items and checkout summary.
+
 ## Changed quotes and payment recovery
 
 Desktop and mobile browser checks change the seeded daypack quantity after a quote, confirm that submitting the old total returns HTTP 409, and calculate the new total. The demo payment check also simulates a single service outage, verifies that the retry message appears, and completes payment and opens the receipt on a second attempt. Live payment-provider verification is a production launch gate.

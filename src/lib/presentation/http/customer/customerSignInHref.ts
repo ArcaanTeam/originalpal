@@ -7,7 +7,8 @@ const accountDestination =
 export function customerReturnTo(value: string | string[] | undefined) {
   if (typeof value !== "string" || value.length > 300) return undefined;
   if (/\s/.test(value)) return undefined;
-  return value === "/store/checkout/shipping" ||
+  return value === "/store/cart" ||
+    value === "/store/checkout/shipping" ||
     productDestination.test(value) ||
     accountDestination.test(value)
     ? value
