@@ -563,10 +563,11 @@ try {
       cableVariant ? [cableVariant, 2] : [5, 2],
     ]);
     orderExamples.push(["processing", "کاوه نمونه", "تبریز", [3, 5]]);
+    orderExamples.push(["delivered", "کاوه نمونه", "تبریز", [4], 18]);
   }
   for (const [
     index,
-    [status, recipient, city, items],
+    [status, recipient, city, items, daysAgo = index + 1],
   ] of orderExamples.entries()) {
     const lines = items.map((item) => {
       if (typeof item !== "number") return item;
@@ -592,7 +593,7 @@ try {
     const priceToman = subtotal >= 3000000 ? 0 : 69000;
     const created = pending
       ? new Date()
-      : new Date(Date.now() - (index + 1) * 86400000);
+      : new Date(Date.now() - daysAgo * 86400000);
     const { rowCount } = await db.query(
       "INSERT INTO orders (id,cart_id,status,address,shipping,items_total_toman,payable_toman,reservation_expires_at,created_at,updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$9) ON CONFLICT DO NOTHING",
       [
@@ -613,6 +614,7 @@ try {
             "آذربایجان شرقی",
             "آذربایجان شرقی",
             "آذربایجان شرقی",
+            "آذربایجان شرقی",
           ][index],
           city,
           addressLine: [
@@ -623,6 +625,7 @@ try {
             "احمدآباد، کوچه نمونه پنج، پلاک ۳۱",
             "جنت‌آباد، کوچه نمونه شش، پلاک ۱۸، واحد ۱",
             "رشدیه، کوچه نمونه هفت، پلاک ۴۲، واحد ۳",
+            "ولیعصر، کوچه نمونه چهار، پلاک ۱۶، طبقه دوم",
             "ولیعصر، کوچه نمونه چهار، پلاک ۱۶، طبقه دوم",
             "ولیعصر، کوچه نمونه چهار، پلاک ۱۶، طبقه دوم",
             "ولیعصر، کوچه نمونه چهار، پلاک ۱۶، طبقه دوم",
@@ -771,6 +774,7 @@ try {
           fixtureId("4000", 8),
           fixtureId("4000", 9),
           fixtureId("4000", 10),
+          fixtureId("4000", 11),
         ],
         previewMobile,
       ],

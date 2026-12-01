@@ -16,7 +16,12 @@ export default function useRequestReturn(onSuccess: () => void) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input),
       });
-      if (!response.ok) throw new Error("Return request failed");
+      if (!response.ok) {
+        const error = await response.json().catch(() => null);
+        throw new Error(
+          error?.reason === "return_window_closed" ? "window_closed" : "failed",
+        );
+      }
     },
     onSuccess,
   });

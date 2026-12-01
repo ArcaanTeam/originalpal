@@ -123,6 +123,31 @@ test("customer signs in and opens a seeded shipped order", async ({
     ).toBeVisible();
   });
 
+  await test.step("hides return controls and rejects a request for an older delivery", async () => {
+    const orderId = "764e1eb0-ad49-4a87-8f92-400000000011";
+    await page.goto(`/store/orders/${orderId}`);
+    const returns = page.getByRole("region", { name: "درخواست‌های مرجوعی" });
+    await expect(
+      returns.getByText("مهلت درخواست مرجوعی تا ۷ روز پس از تحویل است."),
+    ).toBeVisible();
+    await expect(
+      returns.getByRole("button", { name: "ثبت درخواست مرجوعی" }),
+    ).toHaveCount(0);
+    const response = await page.request.post("/api/store/customer/returns", {
+      data: {
+        orderId,
+        variantId: "764e1eb0-ad49-4a87-8f92-200000000005",
+        quantity: 1,
+        reason: "کالا آسیب دیده است",
+        description: "",
+      },
+    });
+    expect(response.status()).toBe(409);
+    expect(await response.json()).toMatchObject({
+      reason: "return_window_closed",
+    });
+  });
+
   if (process.env.PLAYWRIGHT_CREATE_RETURN === "1") {
     await test.step("submits a return and adds evidence on a fresh preview database", async () => {
       await page.goto(deliveredOrder);

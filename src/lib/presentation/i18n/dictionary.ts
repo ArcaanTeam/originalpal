@@ -207,6 +207,9 @@ export type Dictionary = {
     string
   >;
   returns: Record<
+    | "window"
+    | "noEligibleLines"
+    | "windowClosed"
     | "title"
     | "loading"
     | "empty"

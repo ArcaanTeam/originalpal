@@ -11,6 +11,7 @@ import {
 } from "@/lib/infrastructure/persistence/drizzle/client";
 import {
   customers,
+  fulfillmentEvents,
   orderLines,
   orders,
   paymentReceipts,
@@ -67,6 +68,7 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "1")(
             itemsTotalToman: "100",
             payableToman: "100",
             reservationExpiresAt: now,
+            updatedAt: now,
           });
           await tx.insert(orderLines).values({
             orderId,
@@ -78,12 +80,12 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "1")(
           });
           const repository = new DrizzleReturnRepository(tx);
           await expect(
-            repository.listEligibleLines(customerId, orderId),
+            repository.listEligibleLines(customerId, orderId, now),
           ).resolves.toEqual([
             { variantId: productId, name: "Return fixture", quantity: 1 },
           ]);
           await expect(
-            repository.listEligibleLines(randomUUID(), orderId),
+            repository.listEligibleLines(randomUUID(), orderId, now),
           ).resolves.toEqual([]);
           const request = requestReturnUseCase(
             (op) => op(repository),
@@ -101,6 +103,22 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "1")(
           await expect(
             request({ ...input, customerId: randomUUID() }),
           ).rejects.toMatchObject({ reasonCode: "return_order_not_found" });
+          await tx.insert(fulfillmentEvents).values({
+            orderId,
+            status: "delivered",
+            actorId: randomUUID(),
+            createdAt: new Date(now.getTime() - 8 * 86_400_000),
+          });
+          await expect(
+            repository.listEligibleLines(customerId, orderId, now),
+          ).resolves.toEqual([]);
+          await expect(request(input)).rejects.toMatchObject({
+            reasonCode: "return_window_closed",
+          });
+          await tx
+            .update(fulfillmentEvents)
+            .set({ createdAt: now })
+            .where(eq(fulfillmentEvents.orderId, orderId));
           const returnId = await request(input);
           const staffNote = {
             returnId,
@@ -162,7 +180,7 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "1")(
             reasonCode: "return_already_requested",
           });
           await expect(
-            repository.listEligibleLines(customerId, orderId),
+            repository.listEligibleLines(customerId, orderId, now),
           ).resolves.toEqual([]);
           await expect(repository.listForCustomer(customerId)).resolves.toEqual(
             [

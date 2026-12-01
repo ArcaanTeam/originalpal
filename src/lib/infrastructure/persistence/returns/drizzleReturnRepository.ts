@@ -6,8 +6,10 @@ import type {
   ReturnReviewRepository,
 } from "@/lib/application/port/returns";
 import type { ReturnRequestRepository } from "@/lib/application/usecase/returns/requestReturn";
+import { earliestReturnableDelivery } from "@/lib/domain/order/returnWindow";
 import type { DbExecutor } from "@/lib/infrastructure/persistence/drizzle/client";
 import {
+  fulfillmentEvents,
   orderLines,
   orders,
   returnEvidenceFiles,
@@ -15,6 +17,13 @@ import {
   returnStaffNotes,
   walletEntries,
 } from "@/lib/infrastructure/persistence/drizzle/schema";
+
+// Legacy delivered orders may predate fulfillment history.
+const deliveryTime = sql<Date>`coalesce(
+  (select ${fulfillmentEvents.createdAt} from ${fulfillmentEvents}
+   where ${fulfillmentEvents.orderId} = ${orders.id} and ${fulfillmentEvents.status} = 'delivered'),
+  ${orders.updatedAt}
+)`.mapWith(orders.updatedAt);
 
 export class DrizzleReturnRepository
   implements ReturnRequestRepository, ReturnReviewRepository
@@ -127,7 +136,7 @@ export class DrizzleReturnRepository
       );
   }
 
-  listEligibleLines(customerId: string, orderId: string) {
+  listEligibleLines(customerId: string, orderId: string, now: Date) {
     return this.db
       .select({
         variantId: orderLines.variantId,
@@ -148,6 +157,7 @@ export class DrizzleReturnRepository
           eq(orders.id, orderId),
           eq(orders.customerId, customerId),
           eq(orders.status, "delivered"),
+          sql`${deliveryTime} between ${earliestReturnableDelivery(now).toISOString()}::timestamptz and ${now.toISOString()}::timestamptz`,
           isNull(returnRequests.id),
         ),
       )
@@ -156,7 +166,11 @@ export class DrizzleReturnRepository
 
   async find(customerId: string, orderId: string, variantId: string) {
     const [line] = await this.db
-      .select({ status: orders.status, quantity: orderLines.quantity })
+      .select({
+        status: orders.status,
+        quantity: orderLines.quantity,
+        deliveredAt: deliveryTime,
+      })
       .from(orders)
       .innerJoin(orderLines, eq(orderLines.orderId, orders.id))
       .where(

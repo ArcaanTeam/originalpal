@@ -27,7 +27,13 @@ export default function RequestReturn({
       productName={productName}
       available={available}
       busy={mutation.isPending || mutation.isSuccess}
-      error={mutation.isError ? labels.submitError : undefined}
+      error={
+        mutation.error?.message === "window_closed"
+          ? labels.windowClosed
+          : mutation.isError
+            ? labels.submitError
+            : undefined
+      }
       onSubmitRequest={(values) =>
         mutation.mutate({ orderId, variantId, ...values })
       }

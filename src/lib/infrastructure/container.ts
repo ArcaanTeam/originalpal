@@ -664,7 +664,11 @@ export const changeReturnStatus = (id: string, status: StaffReturnStatus) =>
   reviewReturn(new DrizzleReturnRepository(getDb()))(id, status);
 
 export const listEligibleReturnLines = (customerId: string, orderId: string) =>
-  new DrizzleReturnRepository(getDb()).listEligibleLines(customerId, orderId);
+  new DrizzleReturnRepository(getDb()).listEligibleLines(
+    customerId,
+    orderId,
+    new Date(),
+  );
 
 export const listCustomerReturns = (customerId: string) =>
   new DrizzleReturnRepository(getDb()).listForCustomer(customerId);

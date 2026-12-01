@@ -2,6 +2,7 @@ import "server-only";
 import { conflict, invalid, notFound } from "@/lib/application/errors";
 import type { OrderTransaction } from "@/lib/application/port/order";
 import type { OrderStatus } from "@/lib/domain/order/order";
+import { earliestReturnableDelivery } from "@/lib/domain/order/returnWindow";
 
 export interface ReturnRequestInput {
   customerId: string;
@@ -17,7 +18,11 @@ export interface ReturnRequestRepository {
     customerId: string,
     orderId: string,
     variantId: string,
-  ): Promise<{ status: OrderStatus; quantity: number } | null>;
+  ): Promise<{
+    status: OrderStatus;
+    quantity: number;
+    deliveredAt: Date;
+  } | null>;
   save(
     input: Omit<ReturnRequestInput, "customerId"> & {
       id: string;
@@ -58,6 +63,13 @@ export function requestReturnUseCase(
           "order line is not eligible for return",
         );
       }
+      const createdAt = now();
+      if (
+        line.deliveredAt < earliestReturnableDelivery(createdAt) ||
+        line.deliveredAt > createdAt
+      ) {
+        throw conflict("return_window_closed", "the return window is closed");
+      }
       const requestId = id();
       if (
         !(await repository.save({
@@ -67,7 +79,7 @@ export function requestReturnUseCase(
           id: requestId,
           reason,
           description,
-          createdAt: now(),
+          createdAt,
         }))
       ) {
         throw conflict(

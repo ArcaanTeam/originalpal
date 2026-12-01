@@ -177,6 +177,14 @@ export default async function GuestOrderTrackingPage({
             <h2 id="return-section" className="font-bold">
               {dictionary.returns.title}
             </h2>
+            <p className="text-sm text-[#58665f]">
+              {dictionary.returns.window}
+            </p>
+            {returnLines.length === 0 && (
+              <p className="text-sm text-[#58665f]">
+                {dictionary.returns.noEligibleLines}
+              </p>
+            )}
             {returnLines.map((line) => (
               <RequestReturn
                 key={line.variantId}
