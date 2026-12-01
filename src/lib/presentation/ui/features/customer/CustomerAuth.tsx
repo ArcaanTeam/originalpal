@@ -43,6 +43,7 @@ export default function CustomerAuth({
     <CustomerSignInUI
       labels={labels}
       verifying={auth.verifying}
+      challengeId={auth.challengeId}
       pending={auth.pending}
       failed={auth.failed}
       onSubmit={auth.submit}

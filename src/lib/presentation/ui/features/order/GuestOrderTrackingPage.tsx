@@ -33,6 +33,7 @@ import {
 } from "@/lib/presentation/http/payment/checkoutDestination";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { faDateTimeFormatter } from "@/lib/presentation/i18n/faFormatters";
+import CustomerAccountFrame from "@/lib/presentation/ui/features/customer/CustomerAccountFrame";
 import RequestReturn from "@/lib/presentation/ui/features/customer/RequestReturn";
 import CancelPendingOrder from "./CancelPendingOrder";
 import CheckoutProgress from "./CheckoutProgress";
@@ -125,7 +126,7 @@ export default async function GuestOrderTrackingPage({
   const sandbox = canPay && getZarinpalSandboxConfig();
   const demo = canPay && !sandbox && isDemoPaymentEnabled();
 
-  return (
+  const content = (
     <GuestOrderTrackingUI
       outcome={
         checkoutView === "success" || checkoutView === "failed"
@@ -313,5 +314,10 @@ export default async function GuestOrderTrackingPage({
       carrier={receiptMode ? null : order.carrier}
       trackingCode={receiptMode ? null : order.trackingCode}
     />
+  );
+  return customer && !guestOrder && !checkoutView && !receiptMode ? (
+    <CustomerAccountFrame>{content}</CustomerAccountFrame>
+  ) : (
+    content
   );
 }

@@ -732,6 +732,37 @@ try {
         [0, 1, 12].map((index) => catalog[index]?.id).filter(Boolean),
       ],
     );
+    const otherCustomer = fixtureId("6000", 2);
+    const otherMobile =
+      previewMobile === "09000000001" ? "09000000002" : "09000000001";
+    await db.query(
+      "INSERT INTO customers (id,mobile,display_name) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING",
+      [otherCustomer, otherMobile, "سامان نمونه"],
+    );
+    await db.query(
+      `UPDATE orders SET customer_id = $1
+       WHERE id = $2 AND customer_id IS NULL
+         AND EXISTS (SELECT 1 FROM customers WHERE id = $1 AND mobile = $3)`,
+      [otherCustomer, fixtureId("4000", 2), otherMobile],
+    );
+    await db.query(
+      `INSERT INTO customer_addresses (id,customer_id,label,address,is_default)
+       SELECT $1,id,'خانه',$3,true FROM customers WHERE id = $2 AND mobile = $4
+       ON CONFLICT DO NOTHING`,
+      [
+        fixtureId("c300", 21),
+        otherCustomer,
+        {
+          recipient: "سامان نمونه",
+          mobile: otherMobile,
+          province: "اصفهان",
+          city: "اصفهان",
+          postalCode: "0000000024",
+          addressLine: "خانه اصفهان، کوچه نمونه دو، پلاک ۲۴",
+        },
+        otherMobile,
+      ],
+    );
     const customerAddressExamples = [
       [
         "خانه",

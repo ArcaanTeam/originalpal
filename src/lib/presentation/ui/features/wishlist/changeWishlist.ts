@@ -7,6 +7,7 @@ import { setWishlistItemUseCase } from "@/lib/application/usecase/wishlist/setWi
 import {
   addWishlistItem,
   removeWishlistItem,
+  removeAllWishlistItems,
 } from "@/lib/infrastructure/persistence/customer/drizzleWishlist";
 import { customerFromCookies } from "@/lib/presentation/http/customer/customerFromCookies";
 
@@ -43,4 +44,19 @@ export async function changeWishlist(
 
   revalidatePath("/store/account/wishlist");
   return { saved };
+}
+
+export async function clearWishlist(
+  _previous: { error?: string; saved?: boolean },
+  form: FormData,
+): Promise<{ error?: string; saved?: boolean }> {
+  const customer = await customerFromCookies();
+  if (!customer)
+    return { error: "برای تغییر علاقه‌مندی‌ها وارد حساب کاربری شوید." };
+  if (form.get("confirmed") !== "yes")
+    return { error: "حذف علاقه‌مندی‌ها باید تأیید شود." };
+
+  await removeAllWishlistItems(customer.id);
+  revalidatePath("/store/account/wishlist");
+  return { saved: true };
 }

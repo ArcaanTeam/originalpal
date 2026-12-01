@@ -72,7 +72,11 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "1")(
             ({ isDefault }) => isDefault,
           ),
         ).toHaveLength(1);
+        await setDefaultCustomerAddress(owner.id, second.id);
         await removeCustomerAddress(owner.id, second.id);
+        await expect(listCustomerAddresses(owner.id)).resolves.toEqual([
+          expect.objectContaining({ id: saved.id, isDefault: true }),
+        ]);
         expect(await removeCustomerAddress(owner.id, saved.id)).toBe(true);
         expect(await listCustomerAddresses(owner.id)).toEqual([]);
       } finally {

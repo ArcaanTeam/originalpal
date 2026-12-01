@@ -25,6 +25,11 @@ export default async function CustomerAddressesPage({
           حساب کاربری
         </Link>
         <h1 className="text-2xl font-bold">نشانی‌های من</h1>
+        {addresses.length === 0 && (
+          <p className="rounded-xl border border-[#eeece7] bg-white p-4">
+            هنوز نشانی ذخیره نکرده‌اید.
+          </p>
+        )}
         {addresses.map((entry) => (
           <details
             key={entry.id}

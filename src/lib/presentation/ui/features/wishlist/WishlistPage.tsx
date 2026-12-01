@@ -10,6 +10,7 @@ import { customerFromCookies } from "@/lib/presentation/http/customer/customerFr
 import { customerSignInHref } from "@/lib/presentation/http/customer/customerSignInHref";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import StoreProductImage from "@/lib/presentation/ui/features/commerce/StoreProductImage";
+import ClearWishlist from "./ClearWishlist";
 import WishlistButton from "./WishlistButton";
 
 const number = new Intl.NumberFormat("fa-IR");
@@ -53,7 +54,10 @@ export default async function WishlistPage({
         >
           حساب کاربری
         </Link>
-        <h1 className="text-2xl font-bold">علاقه‌مندی‌ها</h1>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h1 className="text-2xl font-bold">علاقه‌مندی‌ها</h1>
+          {items.length > 0 && <ClearWishlist />}
+        </div>
         {items.length ? (
           <ul className="grid gap-4 sm:grid-cols-2">
             {items.slice(0, 24).map((item) => {
@@ -94,7 +98,15 @@ export default async function WishlistPage({
             })}
           </ul>
         ) : (
-          <p>هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید.</p>
+          <div className="space-y-2 rounded-xl border border-[#eeece7] bg-white p-4">
+            <p>هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید.</p>
+            <Link
+              href="/store/products"
+              className="inline-flex min-h-11 items-center font-semibold text-[#087e68] hover:underline"
+            >
+              مشاهده محصولات
+            </Link>
+          </div>
         )}
         {items.length > 24 && (
           <Link

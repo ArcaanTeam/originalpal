@@ -71,3 +71,9 @@ export async function removeWishlistItem(
       ),
     );
 }
+
+export async function removeAllWishlistItems(customerId: string) {
+  await getDb()
+    .delete(wishlistItems)
+    .where(eq(wishlistItems.customerId, customerId));
+}

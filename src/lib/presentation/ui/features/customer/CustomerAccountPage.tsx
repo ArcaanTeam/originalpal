@@ -1,17 +1,11 @@
-import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import {
-  isCustomerAuthEnabled,
-  readCustomerSession,
-} from "@/lib/infrastructure/customer/customerAuthDependencies";
-import {
-  customerSessionCookie,
-  parseCustomerSessionToken,
-} from "@/lib/presentation/http/customer/customerAuth";
+import { isCustomerAuthEnabled } from "@/lib/infrastructure/customer/customerAuthDependencies";
+import { customerFromCookies } from "@/lib/presentation/http/customer/customerFromCookies";
 import { customerReturnTo } from "@/lib/presentation/http/customer/customerSignInHref";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
+import CustomerAccountMenu from "./CustomerAccountMenu";
 import CustomerAuth from "./CustomerAuth";
 
 export default async function CustomerAccountPage({
@@ -21,17 +15,22 @@ export default async function CustomerAccountPage({
 }) {
   await connection();
   const labels = getDictionary();
-  const [jar, query] = await Promise.all([cookies(), searchParams]);
-  const token = parseCustomerSessionToken(
-    jar.get(customerSessionCookie)?.value,
-  );
-  const customer = token ? await readCustomerSession(token) : null;
+  const [customer, query] = await Promise.all([
+    customerFromCookies(),
+    searchParams,
+  ]);
   const destination = customerReturnTo(query.returnTo);
   if (customer && destination) redirect(destination);
 
   return (
     <main className="min-h-svh bg-[#fbfbf9] px-4 py-8 text-[#263630]">
-      <div className="mx-auto max-w-md space-y-5">
+      <div
+        className={
+          customer
+            ? "mx-auto max-w-3xl space-y-5"
+            : "mx-auto max-w-md space-y-5 md:pt-12"
+        }
+      >
         <Link
           href="/store"
           className="inline-flex min-h-11 items-center font-semibold text-[#087e68] hover:underline"
@@ -54,60 +53,14 @@ export default async function CustomerAccountPage({
             </Link>
           )}
           {customer && (
-            <Link
-              href="/store/account/orders"
-              className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
-            >
-              سفارش‌های من
-            </Link>
+            <div className="lg:hidden">
+              <CustomerAccountMenu variant="grid" />
+            </div>
           )}
-          {customer && (
-            <Link
-              href="/store/account/addresses"
-              className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
-            >
-              نشانی‌های من
-            </Link>
-          )}
-          {customer && (
-            <Link
-              href="/store/account/wishlist"
-              className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
-            >
-              علاقه‌مندی‌ها
-            </Link>
-          )}
-          {customer && (
-            <Link
-              href="/store/account/returns"
-              className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
-            >
-              {labels.returns.title}
-            </Link>
-          )}
-          {customer && (
-            <Link
-              href="/store/account/wallet"
-              className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
-            >
-              {labels.wallet.title}
-            </Link>
-          )}
-          {customer && (
-            <Link
-              href="/store/account/messages"
-              className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
-            >
-              {labels.support.title}
-            </Link>
-          )}
-          {customer && (
-            <Link
-              href="/store/account/reviews"
-              className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
-            >
-              {labels.customerReviews.title}
-            </Link>
+          {!customer && (
+            <p className="text-sm leading-7 text-[#56625d]">
+              برای ورود به حساب یا ساخت حساب، شماره همراه خود را وارد کنید.
+            </p>
           )}
           {isCustomerAuthEnabled() ? (
             <CustomerAuth

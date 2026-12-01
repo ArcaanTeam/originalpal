@@ -112,7 +112,7 @@ jobs:
           fingerprint() {
             docker compose --env-file .env.live -f compose.live.yaml exec -T preview-db \
               psql -U preview -d originalpal_preview -Atc \
-              "SELECT count(*), coalesce(md5(string_agg(id::text, ',' ORDER BY id)), '') FROM originalpal.orders"
+              "SELECT count(*), coalesce(md5(string_agg(id::text, ',' ORDER BY id)), '') FROM originalpal.orders; SELECT count(*), coalesce(md5(string_agg((customer_id::text || product_id::text), ',' ORDER BY customer_id, product_id)), '') FROM originalpal.wishlist_items"
           }
           before=$(fingerprint)
           test -n "$before"

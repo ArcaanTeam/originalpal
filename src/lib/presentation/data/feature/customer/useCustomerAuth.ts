@@ -59,6 +59,7 @@ export default function useCustomerAuth(refresh: () => void) {
   });
   return {
     verifying: Boolean(challenge),
+    challengeId: challenge?.id,
     resendSeconds,
     pending: mutation.isPending,
     failed: mutation.isError,

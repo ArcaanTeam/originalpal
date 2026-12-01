@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 export interface CustomerSignInUIProps {
   labels: Record<
@@ -6,6 +6,7 @@ export interface CustomerSignInUIProps {
     string
   >;
   verifying: boolean;
+  challengeId?: string;
   pending: boolean;
   failed: boolean;
   resendHint?: string;
@@ -17,6 +18,7 @@ export interface CustomerSignInUIProps {
 export default function CustomerSignInUI({
   labels,
   verifying,
+  challengeId,
   pending,
   failed,
   resendHint,
@@ -25,7 +27,12 @@ export default function CustomerSignInUI({
   onEditMobile,
 }: CustomerSignInUIProps) {
   const mobileInput = useRef<HTMLInputElement>(null);
-  const field = "w-full rounded-lg border bg-field px-3 py-2";
+  const codeInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (verifying) codeInput.current?.focus();
+  }, [verifying, challengeId]);
+  const field =
+    "min-h-12 w-full rounded-lg border border-[#dce9e1] bg-white px-3 py-2";
   return (
     <form
       className="space-y-4"
@@ -65,15 +72,25 @@ export default function CustomerSignInUI({
         <label className="block space-y-1">
           <span>{labels.code}</span>
           <input
+            key={challengeId}
+            ref={codeInput}
+            aria-describedby="customer-code-hint"
             name="code"
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={6}
             required
             dir="ltr"
-            className={field}
+            className={
+              field + " text-center text-lg tracking-[0.35em] tabular-nums"
+            }
           />
         </label>
+      )}
+      {verifying && (
+        <p id="customer-code-hint" className="block text-sm text-[#56625d]">
+          کد شش‌رقمی ارسال‌شده به این شماره را وارد کنید.
+        </p>
       )}
       {failed && (
         <p role="alert" className="text-red-800">

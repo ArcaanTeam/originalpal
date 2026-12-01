@@ -57,12 +57,36 @@ export async function saveCustomerAddress(
   });
 }
 
-export async function removeCustomerAddress(customerId: string, id: string) {
-  const [removed] = await getDb()
-    .delete(addresses)
-    .where(and(eq(addresses.id, id), eq(addresses.customerId, customerId)))
-    .returning({ id: addresses.id });
-  return Boolean(removed);
+export function removeCustomerAddress(customerId: string, id: string) {
+  return getDb().transaction(async (tx) => {
+    const [customer] = await tx
+      .select({ id: customers.id })
+      .from(customers)
+      .where(eq(customers.id, customerId))
+      .for("update");
+    if (!customer) return false;
+
+    const [removed] = await tx
+      .delete(addresses)
+      .where(and(eq(addresses.id, id), eq(addresses.customerId, customerId)))
+      .returning({ isDefault: addresses.isDefault });
+    if (!removed) return false;
+    if (removed.isDefault) {
+      const [replacement] = await tx
+        .select({ id: addresses.id })
+        .from(addresses)
+        .where(eq(addresses.customerId, customerId))
+        .orderBy(desc(addresses.createdAt), desc(addresses.id))
+        .limit(1);
+      if (replacement) {
+        await tx
+          .update(addresses)
+          .set({ isDefault: true })
+          .where(eq(addresses.id, replacement.id));
+      }
+    }
+    return true;
+  });
 }
 
 export function setDefaultCustomerAddress(customerId: string, id: string) {
