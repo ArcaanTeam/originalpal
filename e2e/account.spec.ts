@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 
 const accountPath = "/store/account/orders";
 const customerCode = process.env.PLAYWRIGHT_PREVIEW_OTP;
+const runStoreMutations = process.env.PLAYWRIGHT_RUN_STORE_MUTATIONS === "1";
 const shippedOrder = "/store/orders/764e1eb0-ad49-4a87-8f92-400000000003";
 const deliveredOrder = "/store/orders/764e1eb0-ad49-4a87-8f92-400000000004";
 
@@ -38,7 +39,7 @@ test("customer signs in and opens a seeded shipped order", async ({
 }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "The preview OTP is shared");
   test.skip(!customerCode, "Set PLAYWRIGHT_PREVIEW_OTP to the preview code");
-  test.setTimeout(60_000);
+  test.setTimeout(runStoreMutations ? 90_000 : 60_000);
 
   await page.clock.install();
   await page.goto(accountPath);
@@ -75,6 +76,47 @@ test("customer signs in and opens a seeded shipped order", async ({
     await expect(page.getByRole("button", { name: "چاپ رسید" })).toBeVisible();
     await expect(page.getByText("DEMO-IR-1002")).toBeHidden();
   });
+
+  await test.step("opens the seeded wishlist and recognises the saved product", async () => {
+    await page.goto("/store/account/wishlist");
+    const headphone = page.getByRole("listitem").filter({
+      has: page.getByRole("link", { name: /Q20i/ }),
+    });
+    await expect(
+      headphone.getByRole("img", { name: /Soundcore Q20i/ }),
+    ).toBeVisible();
+    await expect(headphone.locator("del")).toBeVisible();
+
+    await expect(
+      headphone.getByRole("button", { name: "حذف از علاقه‌مندی‌ها" }),
+    ).toBeVisible();
+    await headphone.getByRole("link", { name: /Q20i/ }).click();
+    await expect(
+      page.getByRole("button", { name: "حذف از علاقه‌مندی‌ها" }),
+    ).toBeVisible();
+  });
+
+  if (runStoreMutations) {
+    await test.step("removes a saved item and can save it again", async () => {
+      await page.goto("/store/account/wishlist");
+      const headphone = page.getByRole("listitem").filter({
+        has: page.getByRole("link", { name: /Q20i/ }),
+      });
+      await headphone
+        .getByRole("button", { name: "حذف از علاقه‌مندی‌ها" })
+        .click();
+      await expect(headphone).toHaveCount(0);
+      await page.goto("/store/product/soundcore-q20i");
+      await page
+        .getByRole("button", { name: "افزودن به علاقه‌مندی‌ها" })
+        .click();
+      await expect(
+        page.getByRole("button", { name: "حذف از علاقه‌مندی‌ها" }),
+      ).toBeVisible();
+      await page.goto("/store/account/wishlist");
+      await expect(headphone).toBeVisible();
+    });
+  }
 
   await test.step("links a support ticket to the shipped order", async () => {
     await page.goto("/store/account/messages");
@@ -160,7 +202,7 @@ test("customer signs in and opens a seeded shipped order", async ({
     });
   });
 
-  if (process.env.PLAYWRIGHT_CREATE_RETURN === "1") {
+  if (runStoreMutations) {
     await test.step("submits a return and adds evidence on a fresh preview database", async () => {
       await page.goto(deliveredOrder);
       const returns = page.getByRole("region", { name: "درخواست‌های مرجوعی" });

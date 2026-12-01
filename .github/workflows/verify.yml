@@ -102,7 +102,7 @@ jobs:
       - name: Exercise storefront journeys through the reviewer preview
         env:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:3100
-          PLAYWRIGHT_CREATE_RETURN: "1"
+          PLAYWRIGHT_RUN_STORE_MUTATIONS: "1"
         run: |
           otp=$(docker compose --env-file .env.live -f compose.live.yaml exec -T app printenv PREVIEW_CUSTOMER_OTP)
           test "${#otp}" -eq 6

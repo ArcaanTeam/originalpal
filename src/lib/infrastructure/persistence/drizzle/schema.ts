@@ -551,6 +551,11 @@ export const customerAddresses = appSchema.table("customer_addresses", {
   createdAt: createdAt(),
 }, (t) => [index("customer_addresses_customer_idx").on(t.customerId, t.createdAt), uniqueIndex("customer_addresses_one_default_key").on(t.customerId).where(sql`${t.isDefault}`)]);
 
+export const previewFixtureRuns = appSchema.table("preview_fixture_runs", {
+  key: varchar("key", { length: 100 }).primaryKey(),
+  createdAt: createdAt(),
+});
+
 export const wishlistItems = appSchema.table("wishlist_items", {
   customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
   productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),

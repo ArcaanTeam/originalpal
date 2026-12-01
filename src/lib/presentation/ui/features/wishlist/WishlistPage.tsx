@@ -5,8 +5,10 @@ import { z } from "zod";
 import { applyUnitDiscount } from "@/lib/domain/pricing/productDiscount";
 import { listWishlist } from "@/lib/infrastructure/persistence/customer/drizzleWishlist";
 import { readActiveProductDiscounts } from "@/lib/infrastructure/persistence/product/readActiveProductDiscounts";
+import { readProductGalleryCovers } from "@/lib/infrastructure/persistence/product/readProductGallery";
 import { customerFromCookies } from "@/lib/presentation/http/customer/customerFromCookies";
 import { customerSignInHref } from "@/lib/presentation/http/customer/customerSignInHref";
+import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import StoreProductImage from "@/lib/presentation/ui/features/commerce/StoreProductImage";
 import WishlistButton from "./WishlistButton";
 
@@ -27,7 +29,15 @@ export default async function WishlistPage({
     customer.id,
     z.uuid().safeParse(query.before).data,
   );
-  const discounts = await readActiveProductDiscounts(items.map(({ id }) => id));
+  const [discounts, covers] = await Promise.all([
+    readActiveProductDiscounts(items.map(({ id }) => id)),
+    readProductGalleryCovers(
+      items
+        .filter(({ imageUrl, imageAlt }) => !imageUrl || !imageAlt)
+        .map(({ id }) => id),
+    ),
+  ]);
+  const toman = getDictionary().store.toman;
   const price = (item: (typeof items)[number]) => {
     const discount = discounts.get(item.id);
     return discount
@@ -46,34 +56,42 @@ export default async function WishlistPage({
         <h1 className="text-2xl font-bold">علاقه‌مندی‌ها</h1>
         {items.length ? (
           <ul className="grid gap-4 sm:grid-cols-2">
-            {items.slice(0, 24).map((item) => (
-              <li
-                key={item.id}
-                className="rounded-xl border border-[#eeece7] bg-white p-4"
-              >
-                <div className="relative grid aspect-video place-items-center overflow-hidden rounded-lg bg-emerald-50 text-[#087e68]">
-                  <StoreProductImage
-                    image={
-                      item.imageUrl && item.imageAlt
-                        ? { url: item.imageUrl, alt: item.imageAlt }
-                        : undefined
-                    }
-                  />
-                </div>
-                <h2 className="mt-3 font-semibold">
-                  <Link
-                    href={`/store/product/${item.slug}`}
-                    className="hover:underline"
-                  >
-                    {item.name}
-                  </Link>
-                </h2>
-                <p className="mt-1 text-sm">
-                  {number.format(price(item))} تومان
-                </p>
-                <WishlistButton productId={item.id} saved />
-              </li>
-            ))}
+            {items.slice(0, 24).map((item) => {
+              const currentPrice = price(item);
+              return (
+                <li
+                  key={item.id}
+                  className="rounded-xl border border-[#eeece7] bg-white p-4"
+                >
+                  <div className="relative grid aspect-video place-items-center overflow-hidden rounded-lg bg-emerald-50 text-[#087e68]">
+                    <StoreProductImage
+                      image={
+                        item.imageUrl && item.imageAlt
+                          ? { url: item.imageUrl, alt: item.imageAlt }
+                          : covers.get(item.id)
+                      }
+                    />
+                  </div>
+                  <h2 className="mt-3 font-semibold">
+                    <Link
+                      href={`/store/product/${item.slug}`}
+                      className="hover:underline"
+                    >
+                      {item.name}
+                    </Link>
+                  </h2>
+                  <p className="mt-1 text-sm">
+                    {number.format(currentPrice)} {toman}
+                  </p>
+                  {currentPrice !== item.priceToman && (
+                    <del className="text-xs text-[#68756e]">
+                      {number.format(item.priceToman)} {toman}
+                    </del>
+                  )}
+                  <WishlistButton productId={item.id} saved />
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <p>هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید.</p>

@@ -714,6 +714,24 @@ try {
       "INSERT INTO customers (id,mobile,display_name) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING",
       [customerId, previewMobile, "کاوه نمونه"],
     );
+    await db.query(
+      `WITH first_run AS (
+         INSERT INTO preview_fixture_runs (key)
+         SELECT 'customer-wishlist-v1' FROM customers WHERE id = $1 AND mobile = $2
+         ON CONFLICT DO NOTHING
+         RETURNING key
+       )
+       INSERT INTO wishlist_items (customer_id, product_id)
+       SELECT $1, product.id
+       FROM first_run CROSS JOIN products product
+       WHERE product.id = ANY($3::uuid[]) AND product.status = 'Published'
+       ON CONFLICT DO NOTHING`,
+      [
+        customerId,
+        previewMobile,
+        [0, 1, 12].map((index) => catalog[index]?.id).filter(Boolean),
+      ],
+    );
     const customerAddressExamples = [
       [
         "خانه",

@@ -55,6 +55,10 @@ Shoppers can submit a request through seven days after the recorded delivery. Th
 
 The return history offers an entry point for a new request. It lists only the shopper’s orders with remaining eligible items, and each link opens the return controls on that order. The preview’s recent delivery appears in the list and the expired delivery stays out.
 
+## Wishlist boards
+
+The seeded account starts with a Soundcore headset, Redmi earbuds, and a travel flask on its wishlist. The cards use product gallery covers when a direct image is unavailable. Active discounts show both prices. Wishlist fixtures are inserted once so that removing a seeded item persists through restarts and reseeding. The browser flow checked the seeded photo and previous price, removed the headset, and saved it again from its product page. A separate reseed after removing one fixture kept the other two and did not restore the removed item.
+
 ## Storefront error boards
 
 The 404 page provides a search form and direct links to the storefront, deals, and category directory. Playwright verified at 390 px and 1280 px that an unknown URL returns HTTP 404 with noindex, and that searching from the error page reaches the seeded catalog results. These controls can render without a database read on the error page. The exported desktop board additionally shows product recommendations and the responsive boards include storefront chrome. The server-error screen gives shoppers actions to retry, return to the storefront, or open the contact page. It keeps internal error text private. After stopping an isolated seeded database, browser checks confirmed the fallback and support link at 390 px and 1280 px. After the database restarted, Retry returned both browsers to the seeded Soundcore results. The remaining visual details are open.
