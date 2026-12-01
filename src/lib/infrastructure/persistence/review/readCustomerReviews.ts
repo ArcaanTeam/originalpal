@@ -17,6 +17,8 @@ export function readCustomerReviews(
       id: productReviews.id,
       title: productReviews.title,
       body: productReviews.body,
+      pros: productReviews.pros,
+      cons: productReviews.cons,
       status: productReviews.status,
       rating: productReviews.rating,
       date: productReviews.createdAt,

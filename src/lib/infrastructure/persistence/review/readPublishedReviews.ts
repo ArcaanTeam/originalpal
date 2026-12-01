@@ -11,6 +11,8 @@ export async function readPublishedReviews(productId: string) {
       rating: productReviews.rating,
       title: productReviews.title,
       body: productReviews.body,
+      pros: productReviews.pros,
+      cons: productReviews.cons,
       count: sql<number>`count(*) over ()`.mapWith(Number),
       average: sql<number>`avg(${productReviews.rating}) over ()`.mapWith(
         Number,
@@ -28,12 +30,14 @@ export async function readPublishedReviews(productId: string) {
   return {
     count: rows[0]?.count ?? 0,
     average: rows[0]?.average ?? 0,
-    reviews: rows.map(({ id, author, rating, title, body }) => ({
+    reviews: rows.map(({ id, author, rating, title, body, pros, cons }) => ({
       id,
       author,
       rating,
       title,
       body,
+      pros,
+      cons,
     })),
   };
 }

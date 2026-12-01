@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 interface CustomerReviewView {
   id: string;
@@ -6,6 +7,7 @@ interface CustomerReviewView {
   productHref?: string;
   title: string;
   body: string;
+  notes?: ReactNode;
   rating: string;
   status: string;
   date: string;
@@ -54,6 +56,7 @@ export default function CustomerReviewsUI({
                 <p className="leading-7 wrap-break-word whitespace-pre-wrap">
                   {review.body}
                 </p>
+                {review.notes}
                 {review.productHref ? (
                   <Link href={review.productHref} className={link}>
                     {review.product}

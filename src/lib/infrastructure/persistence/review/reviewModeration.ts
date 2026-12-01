@@ -16,6 +16,8 @@ export function listPendingReviews() {
       author: productReviews.author,
       title: productReviews.title,
       body: productReviews.body,
+      pros: productReviews.pros,
+      cons: productReviews.cons,
       createdAt: productReviews.createdAt,
     })
     .from(productReviews)

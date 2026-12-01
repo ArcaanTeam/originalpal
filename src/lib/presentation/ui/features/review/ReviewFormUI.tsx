@@ -1,7 +1,15 @@
 import { Star } from "lucide-react";
+import { reviewNoteMaxLength } from "@/lib/domain/review/reviewNote";
 
 export type ReviewFormTranslations = Record<
-  "rating" | "chooseRating" | "title" | "body" | "submit" | "submitted",
+  | "rating"
+  | "chooseRating"
+  | "title"
+  | "body"
+  | "pros"
+  | "cons"
+  | "submit"
+  | "submitted",
   string
 >;
 
@@ -74,6 +82,19 @@ export default function ReviewFormUI({
           className="min-h-11 rounded-lg border border-[#dce9e1] px-3 py-2"
         />
       </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {(["pros", "cons"] as const).map((field) => (
+          <label key={field} className="grid gap-1">
+            {t[field]}
+            <textarea
+              name={field}
+              maxLength={reviewNoteMaxLength}
+              rows={2}
+              className="min-h-11 rounded-lg border border-[#dce9e1] px-3 py-2"
+            />
+          </label>
+        ))}
+      </div>
       {error && (
         <p role="alert" className="text-red-800">
           {error}

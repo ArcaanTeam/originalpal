@@ -18,6 +18,7 @@ export default function ProductReviewsUI({
     rating: string;
     title: string;
     body: string;
+    notes?: ReactNode;
   }[];
 }) {
   return (
@@ -41,7 +42,7 @@ export default function ProductReviewsUI({
       )}
       {reviews.length > 0 ? (
         <ul className="mt-3 divide-y divide-[#eeece7]">
-          {reviews.map(({ id, author, rating, title, body }) => (
+          {reviews.map(({ id, author, rating, title, body, notes }) => (
             <li key={id} className="space-y-2 py-4">
               <h3 className="font-semibold">{title}</h3>
               <p className="text-sm text-[#58665f]">
@@ -50,6 +51,7 @@ export default function ProductReviewsUI({
               <p className="text-sm leading-7 break-words whitespace-pre-wrap">
                 {body}
               </p>
+              {notes}
             </li>
           ))}
         </ul>

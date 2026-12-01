@@ -9,6 +9,7 @@ import {
   getDictionary,
 } from "@/lib/presentation/i18n/dictionary";
 import { faDateTimeFormatter } from "@/lib/presentation/i18n/faFormatters";
+import ReviewNotesUI from "@/lib/presentation/ui/features/review/ReviewNotesUI";
 import CustomerReviewsUI from "./CustomerReviewsUI";
 
 const pageSize = 25;
@@ -46,6 +47,13 @@ export default async function CustomerReviewsPage({
         id: review.id,
         title: review.title,
         body: review.body,
+        notes: (
+          <ReviewNotesUI
+            pros={review.pros}
+            cons={review.cons}
+            translations={labels.reviewForm}
+          />
+        ),
         status: labels.customerReviews.status[review.status],
         rating: formatMessage(labels.customerReviews.rating, {
           rating: number.format(review.rating),

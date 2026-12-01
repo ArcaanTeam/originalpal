@@ -43,3 +43,23 @@ it("distinguishes duplicate reviews from missing products", async () => {
     reasonCode: "product_not_found",
   });
 });
+
+it("normalizes optional strengths and drawbacks and rejects oversized notes", async () => {
+  const save = vi.fn().mockResolvedValue("created");
+  const submit = submitReviewUseCase(save);
+  const review = {
+    customerId: "customer",
+    productId: "product",
+    rating: 4,
+    title: "عنوان",
+    body: "متن",
+  };
+  await expect(
+    submit({ ...review, cons: "x".repeat(501) }),
+  ).rejects.toMatchObject({
+    reasonCode: "review_invalid",
+  });
+  expect(save).not.toHaveBeenCalled();
+  await submit({ ...review, pros: " وزن سبک ", cons: "   " });
+  expect(save).toHaveBeenCalledExactlyOnceWith({ ...review, pros: "وزن سبک" });
+});

@@ -71,13 +71,19 @@ test("customer signs in and opens a seeded shipped order", async ({
     await page
       .getByLabel("متن دیدگاه", { exact: true })
       .fill("طول دو متر برای میز کار مناسب است.");
+    await page.getByLabel("نکات مثبت").fill("روکش محکم");
+    await page.getByLabel("نکات منفی").fill("حجم بیشتر در کیف کوچک");
     const request = page.waitForRequest(
       (req) =>
         new URL(req.url()).pathname === "/api/store/reviews" &&
         req.method() === "POST",
     );
     await page.getByRole("button", { name: "ارسال دیدگاه" }).click();
-    expect((await request).postDataJSON().rating).toBe(4);
+    expect((await request).postDataJSON()).toMatchObject({
+      rating: 4,
+      pros: "روکش محکم",
+      cons: "حجم بیشتر در کیف کوچک",
+    });
     await expect(
       page
         .getByRole("alert")

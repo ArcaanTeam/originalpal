@@ -11,6 +11,8 @@ export default function useSubmitReview(productId: string) {
           rating: Number(data.get("rating")),
           title: data.get("title"),
           body: data.get("body"),
+          pros: data.get("pros") ?? undefined,
+          cons: data.get("cons") ?? undefined,
         }),
       });
       if (!response.ok)

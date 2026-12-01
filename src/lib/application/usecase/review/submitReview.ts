@@ -1,5 +1,6 @@
 import "server-only";
 import { conflict, invalid, notFound } from "@/lib/application/errors";
+import { reviewNoteMaxLength } from "@/lib/domain/review/reviewNote";
 
 export interface ReviewSubmission {
   customerId: string;
@@ -7,6 +8,8 @@ export interface ReviewSubmission {
   rating: number;
   title: string;
   body: string;
+  pros?: string;
+  cons?: string;
 }
 
 export function submitReviewUseCase(
@@ -15,6 +18,9 @@ export function submitReviewUseCase(
   ) => Promise<"created" | "duplicate" | "missing">,
 ) {
   return async (review: ReviewSubmission): Promise<void> => {
+    const { pros, cons, ...fields } = review;
+    const strengths = pros?.trim();
+    const drawbacks = cons?.trim();
     const title = review.title.trim();
     const body = review.body.trim();
     if (
@@ -24,12 +30,20 @@ export function submitReviewUseCase(
       !title ||
       title.length > 160 ||
       !body ||
-      body.length > 3000
+      body.length > 3000 ||
+      (strengths?.length ?? 0) > reviewNoteMaxLength ||
+      (drawbacks?.length ?? 0) > reviewNoteMaxLength
     ) {
       throw invalid("review_invalid", "invalid review");
     }
 
-    const result = await save({ ...review, title, body });
+    const result = await save({
+      ...fields,
+      title,
+      body,
+      ...(strengths && { pros: strengths }),
+      ...(drawbacks && { cons: drawbacks }),
+    });
     if (result === "missing")
       throw notFound("product_not_found", "product not found");
     if (result === "duplicate")

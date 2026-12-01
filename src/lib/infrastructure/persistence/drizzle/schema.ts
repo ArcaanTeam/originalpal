@@ -1,3 +1,4 @@
+import { reviewNoteMaxLength } from "@/lib/domain/review/reviewNote";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -506,6 +507,8 @@ export const productReviews = appSchema.table("product_reviews", {
   rating: integer("rating").notNull(),
   title: varchar("title", { length: 160 }).notNull(),
   body: text("body").notNull(),
+  pros: varchar("pros", { length: reviewNoteMaxLength }),
+  cons: varchar("cons", { length: reviewNoteMaxLength }),
   status: reviewStatus("status").notNull().default("pending"),
   createdAt: createdAt(),
 }, (t) => [

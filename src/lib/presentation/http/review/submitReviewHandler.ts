@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { invalid, unauthorized } from "@/lib/application/errors";
 import type { ReviewSubmission } from "@/lib/application/usecase/review/submitReview";
+import { reviewNoteMaxLength } from "@/lib/domain/review/reviewNote";
 import {
   customerSessionCookie,
   parseCustomerSessionToken,
@@ -13,6 +14,8 @@ const payload = z.object({
   rating: z.number(),
   title: z.string().max(160),
   body: z.string().max(3000),
+  pros: z.string().max(reviewNoteMaxLength).optional(),
+  cons: z.string().max(reviewNoteMaxLength).optional(),
 });
 const headers = { "Cache-Control": "private, no-store" };
 

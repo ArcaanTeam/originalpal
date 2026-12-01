@@ -9,6 +9,7 @@ import {
 } from "@/lib/presentation/http/customer/customerAuth";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import ProductReviewsUI from "./ProductReviewsUI";
+import ReviewNotesUI from "./ReviewNotesUI";
 
 const numbers = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 });
 const rating = (value: number) => `${numbers.format(value)} از ۵`;
@@ -25,6 +26,7 @@ export default async function ProductReviews({
     readPublishedReviews(productId),
     cookies(),
   ]);
+  const labels = getDictionary().reviewForm;
   const { count, average, reviews } = result;
   const token = parseCustomerSessionToken(
     jar.get(customerSessionCookie)?.value,
@@ -37,9 +39,7 @@ export default async function ProductReviews({
           href={`/store/product/${productSlug}/review`}
           className="mt-4 inline-flex min-h-11 items-center font-semibold text-[#087e68] hover:underline"
         >
-          {customer
-            ? getDictionary().reviewForm.heading
-            : getDictionary().reviewForm.signIn}
+          {customer ? labels.heading : labels.signIn}
         </Link>
       }
       heading="دیدگاه‌های خریداران"
@@ -50,6 +50,13 @@ export default async function ProductReviews({
       reviews={reviews.map((review) => ({
         ...review,
         rating: rating(review.rating),
+        notes: (
+          <ReviewNotesUI
+            pros={review.pros}
+            cons={review.cons}
+            translations={labels}
+          />
+        ),
       }))}
     />
   );

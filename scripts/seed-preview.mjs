@@ -1127,14 +1127,34 @@ try {
       "تا ظهر چای گرم ماند و در کیف نشتی نداشت.",
       "approved",
     ],
+    [
+      0,
+      4,
+      "رها نمونه",
+      "راحت برای مسیر روزانه",
+      "یک هفته در مسیر مترو از هدفون استفاده کردم و با گوشی و لپ‌تاپ به‌راحتی جفت شد.",
+      "approved",
+      "وزن کم و اتصال پایدار به دو دستگاه",
+      "کیف حمل همراه هدفون نیست",
+    ],
+    [
+      1,
+      4,
+      "مینا نمونه",
+      "مناسب تماس‌های کوتاه",
+      "کیس را هر روز در کیفم می‌گذارم. شارژ در استفادهٔ معمولی کافی است.",
+      "pending",
+      "محفظهٔ شارژ کوچک",
+      "صدای میکروفون در خیابان کمی ضعیف است",
+    ],
   ];
   for (const [
     index,
-    [product, rating, author, title, body, status],
+    [product, rating, author, title, body, status, pros, cons],
   ] of sampleReviews.entries()) {
     if (!catalog[product]) continue;
     await db.query(
-      "INSERT INTO product_reviews (id,product_id,author,rating,title,body,status) VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING",
+      "INSERT INTO product_reviews (id,product_id,author,rating,title,body,status,pros,cons) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT DO NOTHING",
       [
         fixtureId("6000", index + 1),
         catalog[product].id,
@@ -1143,6 +1163,8 @@ try {
         title,
         body,
         status,
+        pros ?? null,
+        cons ?? null,
       ],
     );
   }

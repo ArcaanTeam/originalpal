@@ -60,3 +60,23 @@ test("prevents adding the seeded out-of-stock color", async ({ page }) => {
   ).toBeVisible();
   await expect(add).toBeEnabled();
 });
+
+test("shows approved review notes and keeps pending notes private", async ({
+  page,
+}) => {
+  await page.goto("/store/product/soundcore-q20i");
+  await expect(
+    page.getByText("وزن کم و اتصال پایدار به دو دستگاه", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("کیف حمل همراه هدفون نیست", { exact: true }),
+  ).toBeVisible();
+
+  await page.goto("/store/product/redmi-buds-5");
+  await expect(
+    page.getByRole("region", { name: "دیدگاه‌های خریداران" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("صدای میکروفون در خیابان کمی ضعیف است", { exact: true }),
+  ).toHaveCount(0);
+});

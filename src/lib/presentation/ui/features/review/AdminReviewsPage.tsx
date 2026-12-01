@@ -1,13 +1,16 @@
 import { getSessionFromCookies } from "@/lib/infrastructure/auth/session";
 import { listPendingReviews } from "@/lib/infrastructure/persistence/review/reviewModeration";
 import { assertPageRouteAccess } from "@/lib/presentation/auth/require-route-access";
+import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { faDateTimeFormatter } from "@/lib/presentation/i18n/faFormatters";
 import ReviewDecision from "./ReviewDecision";
+import ReviewNotesUI from "./ReviewNotesUI";
 
 const number = new Intl.NumberFormat("fa-IR");
 
 export default async function AdminReviewsPage() {
   assertPageRouteAccess(await getSessionFromCookies(), "/admin/reviews");
+  const labels = getDictionary().reviewForm;
   const reviews = await listPendingReviews();
   return (
     <main className="space-y-4">
@@ -27,6 +30,11 @@ export default async function AdminReviewsPage() {
                 {review.author} · {faDateTimeFormatter.format(review.createdAt)}
               </p>
               <p className="break-words whitespace-pre-wrap">{review.body}</p>
+              <ReviewNotesUI
+                pros={review.pros}
+                cons={review.cons}
+                translations={labels}
+              />
               <ReviewDecision id={review.id} />
             </li>
           ))}
