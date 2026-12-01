@@ -15,6 +15,7 @@ import {
   getDictionary,
 } from "@/lib/presentation/i18n/dictionary";
 import StoreCatalogUI from "./StoreCatalogUI";
+import StoreDealCountdown from "./StoreDealCountdown";
 import StoreHomeCatalogRail from "./StoreHomeCatalogRail";
 import StoreSearchControls from "./StoreSearchControls";
 import StoreSearchEmptyUI from "./StoreSearchEmptyUI";
@@ -54,7 +55,7 @@ export default async function StoreCatalogPage({
     categoryPath: selectedCategory?.path,
     dealsOnly,
   };
-  const [{ items, page, pageCount }, brands, specifications] =
+  const [{ items, page, pageCount, nextDeal }, brands, specifications] =
     await Promise.all([
       listStoreCatalogPage({ ...catalogQuery, pageSize: storeCatalogPageSize }),
       listStoreBrandOptions(catalogQuery),
@@ -93,6 +94,17 @@ export default async function StoreCatalogPage({
       categorySlug={selectedCategory?.slug}
       dealCategory={dealCategory?.slug}
       introduction={dealsOnly ? labels.dealsDescription : undefined}
+      bannerAside={
+        nextDeal && (
+          <StoreDealCountdown
+            key={nextDeal.endsAt.toISOString()}
+            remainingMs={nextDeal.remainingMs}
+            label={labels.dealsRemaining}
+            ended={labels.dealEnded}
+            daysLabel={labels.dealsDays}
+          />
+        )
+      }
       categoryLinks={
         dealCategories && {
           label: categoryLabels.title,
@@ -139,7 +151,7 @@ export default async function StoreCatalogPage({
             }
           : undefined
       }
-      controls={<StoreSearchControls {...controls} />}
+      controls={<StoreSearchControls {...controls} compact={dealsOnly} />}
       mobileControls={<StoreSearchControls mobile {...controls} />}
       emptyContent={
         isSearch && cards.length === 0 ? (

@@ -3,6 +3,7 @@ import { expect, it, vi } from "vitest";
 import StoreDealsPage from "./StoreDealsPage";
 
 const { list } = vi.hoisted(() => ({ list: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("@/lib/infrastructure/container", () => ({
   listStoreCatalogPage: list,
@@ -66,5 +67,22 @@ it("scopes offers to a real category and retains it in pagination", async () => 
   expect(screen.getByRole("link", { name: "صفحه بعد" })).toHaveAttribute(
     "href",
     "/store/deals?stock=1&category=headphones&page=2",
+  );
+});
+
+it("shows a countdown for the next scheduled expiration in the result set", async () => {
+  list.mockResolvedValue({
+    items: [{ product: { id: "offer" }, priceToman: 90, available: true }],
+    page: 1,
+    pageCount: 1,
+    nextDeal: {
+      endsAt: new Date(Date.now() + 3_600_000),
+      remainingMs: 3_600_000,
+    },
+  });
+  render(await StoreDealsPage({ searchParams: Promise.resolve({}) }));
+  expect(screen.getByRole("timer")).toBeVisible();
+  expect(screen.getByRole("timer")).toHaveAccessibleName(
+    "زمان باقی‌مانده تا پایان نزدیک‌ترین تخفیف",
   );
 });

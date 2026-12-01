@@ -13,6 +13,7 @@ interface StoreCatalogUIProps {
   categorySlug?: string;
   dealCategory?: string;
   introduction?: string;
+  bannerAside?: ReactNode;
   categoryLinks?: {
     label: string;
     items: { label: string; href: string; selected: boolean }[];
@@ -42,6 +43,7 @@ export default function StoreCatalogUI({
   categorySlug,
   dealCategory,
   introduction,
+  bannerAside,
   categoryLinks,
   controls,
   mobileControls,
@@ -52,19 +54,26 @@ export default function StoreCatalogUI({
   translations: t,
 }: StoreCatalogUIProps) {
   return (
-    <main className="min-h-screen bg-[#fbfbf9] px-4 py-8 text-[#263630]">
+    <main
+      id="store-content"
+      tabIndex={-1}
+      className="min-h-screen scroll-mt-32 bg-[#fbfbf9] px-4 py-4 text-[#263630] sm:py-8"
+    >
       <div className="mx-auto max-w-6xl space-y-6">
         <Link
           href="/store"
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#087e68]"
+          className={`min-h-11 items-center gap-2 text-sm font-semibold text-[#087e68] ${introduction ? "hidden sm:inline-flex" : "inline-flex"}`}
         >
           <ArrowRight aria-hidden="true" size={16} /> {t.backToStore}
         </Link>
         <header className="flex flex-wrap items-center justify-between gap-4">
           {introduction ? (
-            <div className="w-full rounded-2xl bg-[#191e29] p-5 text-white sm:p-8">
-              <h1 className="text-2xl font-black">{title}</h1>
-              <p className="mt-2 text-sm text-[#e2e8ed]">{introduction}</p>
+            <div className="flex w-full flex-wrap items-center justify-between gap-5 rounded-2xl bg-[#191e29] p-5 text-white sm:p-8">
+              <div>
+                <h1 className="text-2xl font-black">{title}</h1>
+                <p className="mt-2 text-sm text-[#e2e8ed]">{introduction}</p>
+              </div>
+              {bannerAside}
             </div>
           ) : (
             <h1 className="text-2xl font-black">{title}</h1>
@@ -92,6 +101,7 @@ export default function StoreCatalogUI({
           <form
             action={searchAction}
             role="search"
+            aria-label={introduction ? title : undefined}
             className={
               controls
                 ? "flex w-full flex-wrap gap-2"

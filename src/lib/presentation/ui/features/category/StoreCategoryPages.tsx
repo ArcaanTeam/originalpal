@@ -115,7 +115,11 @@ export async function StoreCategoryShortcuts() {
   );
 }
 
-export async function StoreCategoryRail() {
+export async function StoreCategoryRail({
+  placement,
+}: {
+  placement: "desktop" | "mobile";
+}) {
   await connection();
   const [categories, customer] = await Promise.all([
     readCategories(),
@@ -127,12 +131,16 @@ export async function StoreCategoryRail() {
 
   return (
     <section
-      id="categories"
-      aria-labelledby="home-category-title"
-      className="pt-8 sm:pt-10"
+      aria-labelledby={`home-category-title-${placement}`}
+      className={
+        placement === "desktop" ? "hidden pt-10 sm:block" : "pt-8 sm:hidden"
+      }
     >
       <div className="mb-3 flex items-center justify-between">
-        <h2 id="home-category-title" className="text-lg font-black">
+        <h2
+          id={`home-category-title-${placement}`}
+          className="text-lg font-black"
+        >
           {labels.category.title}
         </h2>
         <Link
@@ -142,7 +150,7 @@ export async function StoreCategoryRail() {
           {labels.category.all}
         </Link>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid auto-cols-[minmax(14rem,76%)] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain pb-2 sm:grid-flow-row sm:grid-cols-2 lg:grid-cols-4">
         {roots.map(({ id, slug, name }) => {
           const children = (childrenByRoot.get(id) ?? []).slice(0, 4);
           const Icon = categoryIcons[slug] ?? Grid2X2;

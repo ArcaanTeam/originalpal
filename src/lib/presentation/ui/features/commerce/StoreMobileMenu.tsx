@@ -37,7 +37,7 @@ export default function StoreMobileMenu({
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(!open)}
-        className="grid size-10 place-items-center rounded-xl border border-[#eeece7] text-[#38413d]"
+        className="grid size-10 place-items-center rounded-xl border border-white/30 text-white hover:bg-white/10"
       >
         <Menu size={19} aria-hidden />
       </button>

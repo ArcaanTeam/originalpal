@@ -19,6 +19,7 @@ export default function StoreSearchControls({
   options,
   dealCategory,
   mobile,
+  compact = false,
   action,
   brands,
   specifications,
@@ -27,6 +28,7 @@ export default function StoreSearchControls({
   options: StoreSearchOptions;
   dealCategory?: string;
   mobile?: boolean;
+  compact?: boolean;
   action: string;
   brands: { slug: string; name: string }[];
   specifications: { key: string; label: string; values: string[] }[];
@@ -145,6 +147,31 @@ export default function StoreSearchControls({
       )}
     </>
   );
+
+  if (!mobile && compact) {
+    return (
+      <div className="hidden w-full flex-wrap items-end gap-3 md:flex">
+        {sort}
+        <details
+          className="min-w-36 rounded-xl border border-[#dce9e1] bg-white px-3"
+          open={Boolean(
+            options.maxPrice !== undefined ||
+            options.stockOnly ||
+            options.brands.length ||
+            options.specifications.length,
+          )}
+        >
+          <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold">
+            {t.filters}
+          </summary>
+          <div className="grid grid-cols-2 gap-3 pb-3">{filters}</div>
+        </details>
+        <button type="submit" className={submitClass}>
+          {t.applyFilters}
+        </button>
+      </div>
+    );
+  }
 
   if (!mobile) {
     return (

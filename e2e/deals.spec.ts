@@ -47,3 +47,27 @@ test("keeps the active deal category when changing the sort order", async ({
     page.getByRole("heading", { name: /کوله‌پشتی شهری/ }),
   ).toBeVisible();
 });
+
+test("counts down to a real timed offer and hides the timer outside that category", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto("/store/deals");
+  await expect(page.getByRole("banner").getByRole("searchbox")).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(page.viewportSize()!.width);
+  const countdown = page.getByRole("timer", {
+    name: "زمان باقی‌مانده تا پایان نزدیک‌ترین تخفیف",
+  });
+  await expect(countdown).toBeVisible();
+  const before = await countdown.locator("bdi").innerText();
+  await page.clock.fastForward(2_000);
+  await expect(countdown.locator("bdi")).not.toHaveText(before);
+  await page
+    .getByRole("navigation", { name: "دسته‌بندی‌ها", exact: true })
+    .getByRole("link", { name: "سفر و فضای باز" })
+    .click();
+  await expect(countdown).toHaveCount(0);
+});

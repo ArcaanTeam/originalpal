@@ -97,8 +97,15 @@ export async function readStoreCatalog(
       ? undefined
       : sql`${price} <= ${query.maxPrice}`,
   );
-  const [{ total }] = await db
-    .select({ total: count() })
+  const [{ total, nextDealEnd }] = await db
+    .select({
+      total: count(),
+      nextDealEnd: query.dealsOnly
+        ? sql<Date | null>`min(${productDiscounts.endsAt})`.mapWith(
+            productDiscounts.endsAt,
+          )
+        : sql<null>`null`,
+    })
     .from(products)
     .leftJoin(productBrands, eq(productBrands.productId, products.id))
     .leftJoin(brands, eq(brands.slug, productBrands.brandSlug))
@@ -138,6 +145,12 @@ export async function readStoreCatalog(
     })),
     page,
     pageCount,
+    ...(nextDealEnd && {
+      nextDeal: {
+        endsAt: nextDealEnd,
+        remainingMs: Math.max(0, nextDealEnd.getTime() - Date.now()),
+      },
+    }),
   };
 }
 

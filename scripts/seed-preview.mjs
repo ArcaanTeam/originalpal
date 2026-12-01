@@ -1257,6 +1257,7 @@ try {
   for (const [index, mode, value, startsAt = null, endsAt = null] of [
     [0, "percent", 10],
     [10, "fixed", 90000],
+    [2, "percent", 12, null, new Date(offerTime + 14 * offerDay)],
     [3, "percent", 15],
     [6, "fixed", 120000],
     [13, "percent", 12], // 18-liter daypack

@@ -33,7 +33,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV SKIP_ENV_VALIDATION=true
 ENV DATABASE_URL="postgresql://postgres:postgres@localhost:5432/originalpal"
 
-RUN pnpm build
+RUN node node_modules/next/dist/bin/next build
 
 FROM node:24-alpine AS runner
 

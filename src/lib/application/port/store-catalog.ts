@@ -23,4 +23,5 @@ export interface StoreCatalogPageResult {
   items: { product: Product; priceToman: number; available: boolean }[];
   page: number;
   pageCount: number;
+  nextDeal?: { endsAt: Date; remainingMs: number };
 }

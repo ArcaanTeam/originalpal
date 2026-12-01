@@ -293,8 +293,12 @@ export type Dictionary = {
     outOfStock: string;
     catalogTitle: string;
     dealsDescription: string;
+    dealsRemaining: string;
+    dealEnded: string;
+    dealsDays: string;
     deals: string;
     allDeals: string;
+    recommendedProducts: string;
     bestSellers: string;
     allBestSellers: string;
     emptyDeals: string;

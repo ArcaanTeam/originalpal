@@ -25,6 +25,7 @@ interface StoreProductCardsProps {
   translations: { viewProduct: string };
   heading?: "h2" | "h3";
   showCompareLink?: boolean;
+  rail?: boolean;
 }
 
 export default function StoreProductCards({
@@ -32,11 +33,18 @@ export default function StoreProductCards({
   translations,
   heading: Heading = "h2",
   showCompareLink = true,
+  rail = false,
 }: StoreProductCardsProps) {
   return (
     <>
       {showCompareLink && <CompareLink />}
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+      <ul
+        className={
+          rail
+            ? "relative grid auto-cols-[minmax(10rem,46%)] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain pb-2 sm:auto-cols-[minmax(12rem,30%)] lg:auto-cols-[minmax(0,1fr)]"
+            : "grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4"
+        }
+      >
         {products.map((product) => (
           <li key={product.href} className="min-w-0">
             <article className="flex h-full flex-col rounded-2xl border border-[#eeece7] bg-white p-3 text-[#263630] sm:p-4">
