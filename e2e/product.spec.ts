@@ -87,3 +87,20 @@ test("shows approved review notes and keeps pending notes private", async ({
     page.getByText("صدای میکروفون در خیابان کمی ضعیف است", { exact: true }),
   ).toHaveCount(0);
 });
+
+test("shares the public link and jumps to reviews and specifications", async ({
+  page,
+}) => {
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/store/product/soundcore-q20i?source=preview");
+  await page.getByRole("button", { name: "اشتراک‌گذاری محصول" }).click();
+  await expect(page.getByText("پیوند محصول کپی شد.")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(
+    /\/store\/product\/soundcore-q20i$/,
+  );
+  const sections = page.getByRole("navigation", { name: "بخش‌های محصول" });
+  await sections.getByRole("link", { name: "دیدگاه‌ها" }).click();
+  await expect(page).toHaveURL(/#product-reviews$/);
+  await sections.getByRole("link", { name: "مشخصات فنی" }).click();
+  await expect(page).toHaveURL(/#product-specifications$/);
+});

@@ -5,6 +5,8 @@ import {
   StoreMagazinePage,
   type MagazineSearchParams,
 } from "@/lib/presentation/ui/features/content/StoreMagazinePages";
+import StoreNewsletterForm from "@/lib/presentation/ui/features/content/StoreNewsletterForm";
+import { submitNewsletter } from "../newsletter-actions";
 
 const labels = getDictionary().magazine;
 export const metadata: Metadata = { title: labels.title };
@@ -16,7 +18,15 @@ export default function StoreMagazineRoute({
 }) {
   return (
     <Suspense fallback={<p role="status">{labels.loading}</p>}>
-      <StoreMagazinePage searchParams={searchParams} />
+      <StoreMagazinePage
+        searchParams={searchParams}
+        newsletter={
+          <StoreNewsletterForm
+            submit={submitNewsletter}
+            translations={getDictionary().newsletter}
+          />
+        }
+      />
     </Suspense>
   );
 }

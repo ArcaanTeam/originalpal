@@ -211,6 +211,25 @@ export class DrizzleOrderRepository
     };
   }
 
+  async findAppliedPayment(orderId: string) {
+    const [payment] = await this.db
+      .select({
+        reference: paymentReceipts.reference,
+        provider: paymentReceipts.provider,
+        recordedAt: paymentReceipts.recordedAt,
+        amountToman: paymentReceipts.amountToman,
+      })
+      .from(paymentReceipts)
+      .where(
+        and(
+          eq(paymentReceipts.orderId, orderId),
+          eq(paymentReceipts.outcome, "applied"),
+        ),
+      )
+      .limit(1);
+    return payment ?? null;
+  }
+
   async findAdminOrder(id: string): Promise<AdminOrderDetail | null> {
     const [order] = await this.db
       .select({

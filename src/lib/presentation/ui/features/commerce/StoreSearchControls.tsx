@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowDownUp, SlidersHorizontal, X } from "lucide-react";
 import type { StoreSearchOptions } from "@/lib/presentation/http/product/storeCatalogQuery";
 import {
@@ -20,6 +21,8 @@ export default function StoreSearchControls({
   dealCategory,
   mobile,
   compact = false,
+  sidebar = false,
+  resetHref,
   action,
   brands,
   specifications,
@@ -29,11 +32,14 @@ export default function StoreSearchControls({
   dealCategory?: string;
   mobile?: boolean;
   compact?: boolean;
+  sidebar?: boolean;
+  resetHref?: string;
   action: string;
   brands: { slug: string; name: string }[];
   specifications: { key: string; label: string; values: string[] }[];
   translations: Record<
     | "filters"
+    | "resetFilters"
     | "applySort"
     | "closeFilters"
     | "sort"
@@ -148,6 +154,15 @@ export default function StoreSearchControls({
     </>
   );
 
+  const reset = resetHref && (
+    <Link
+      href={resetHref}
+      className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-[#087e68] hover:underline"
+    >
+      {t.resetFilters}
+    </Link>
+  );
+
   if (!mobile && compact) {
     return (
       <div className="hidden w-full flex-wrap items-end gap-3 md:flex">
@@ -169,18 +184,26 @@ export default function StoreSearchControls({
         <button type="submit" className={submitClass}>
           {t.applyFilters}
         </button>
+        {reset}
       </div>
     );
   }
 
   if (!mobile) {
     return (
-      <div className="hidden w-full grid-cols-2 gap-3 pt-2 md:grid">
+      <div
+        className={
+          sidebar
+            ? "hidden w-full grid-cols-2 gap-3 pt-2 md:grid [&>label:first-child]:col-span-2 [&>label:nth-child(2)]:col-span-2"
+            : "hidden w-full grid-cols-2 gap-3 pt-2 md:grid"
+        }
+      >
         {sort}
         {filters}
         <button type="submit" className={submitClass}>
           {t.applyFilters}
         </button>
+        {reset}
       </div>
     );
   }
@@ -205,7 +228,7 @@ export default function StoreSearchControls({
   return (
     <div className="flex w-full gap-2 md:hidden">
       {sheets.map(({ title, icon: Icon, fields, retained, submit }) => (
-        <Sheet key={title}>
+        <Sheet key={title + (resetHref ?? "")}>
           <SheetTrigger className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#dce9e1] bg-white px-3 text-sm font-semibold">
             <Icon size={16} aria-hidden="true" />
             {title}
@@ -240,9 +263,12 @@ export default function StoreSearchControls({
                   />
                 ))}
               <div className="grid grid-cols-2 gap-3">{fields}</div>
-              <button type="submit" className={submitClass}>
-                {submit}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="submit" className={submitClass}>
+                  {submit}
+                </button>
+                {retained.includes("sort") && reset}
+              </div>
             </form>
           </SheetContent>
         </Sheet>

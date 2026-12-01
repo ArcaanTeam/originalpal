@@ -55,7 +55,7 @@ export default async function StoreCatalogPage({
     categoryPath: selectedCategory?.path,
     dealsOnly,
   };
-  const [{ items, page, pageCount, nextDeal }, brands, specifications] =
+  const [{ items, page, pageCount, total, nextDeal }, brands, specifications] =
     await Promise.all([
       listStoreCatalogPage({ ...catalogQuery, pageSize: storeCatalogPageSize }),
       listStoreBrandOptions(catalogQuery),
@@ -77,6 +77,20 @@ export default async function StoreCatalogPage({
     options,
     brands,
     specifications,
+    resetHref: hasFilters
+      ? storeResultsHref(
+          pathname,
+          {
+            ...options,
+            stockOnly: false,
+            maxPrice: undefined,
+            brands: [],
+            specifications: [],
+          },
+          1,
+          dealCategory?.slug,
+        )
+      : undefined,
     translations: labels,
   };
   return (
@@ -90,6 +104,13 @@ export default async function StoreCatalogPage({
             : labels.catalogTitle)
       }
       query={query}
+      categoryBanner={Boolean(category)}
+      desktopSidebar={isSearch && cards.length > 0}
+      resultCount={
+        total > 0
+          ? formatMessage(labels.catalogCount, { count: numbers.format(total) })
+          : undefined
+      }
       searchAction={pathname}
       categorySlug={selectedCategory?.slug}
       dealCategory={dealCategory?.slug}
@@ -151,7 +172,15 @@ export default async function StoreCatalogPage({
             }
           : undefined
       }
-      controls={<StoreSearchControls {...controls} compact={dealsOnly} />}
+      controls={
+        <StoreSearchControls
+          {...controls}
+          sidebar={isSearch && cards.length > 0}
+          compact={
+            dealsOnly || Boolean(category) || (isSearch && cards.length === 0)
+          }
+        />
+      }
       mobileControls={<StoreSearchControls mobile {...controls} />}
       emptyContent={
         isSearch && cards.length === 0 ? (

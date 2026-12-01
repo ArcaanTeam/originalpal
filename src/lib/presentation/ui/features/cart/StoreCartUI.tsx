@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ShoppingBag } from "lucide-react";
+import CheckoutProgress from "@/lib/presentation/ui/features/order/CheckoutProgress";
 
 export interface CartLineView {
   id: string;
@@ -54,6 +55,7 @@ export default function StoreCartUI({
         >
           {t.back}
         </Link>
+        {!!lines.length && <CheckoutProgress current="cart" />}
         <h1 className="text-2xl font-black">{t.title}</h1>
         {lines.length === 0 ? (
           <>

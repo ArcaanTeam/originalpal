@@ -689,6 +689,9 @@ export const listCustomerOrders = (
     status,
   );
 
+export const readAppliedOrderPayment = (orderId: string) =>
+  new DrizzleOrderRepository(getDb()).findAppliedPayment(orderId);
+
 export const readCustomerOrder = (customerId: string, orderId: string) =>
   new DrizzleOrderRepository(getDb()).findCustomerOrder(customerId, orderId);
 
@@ -736,8 +739,10 @@ export const listCustomerReviews = (
   limit: number,
 ) => readCustomerReviews(getDb(), customerId, offset, limit);
 
-export const readStoreMagazine = (filters: MagazineFilters = {}) =>
-  listPublishedMagazine(getDb(), filters);
+export const readStoreMagazine = (
+  filters: MagazineFilters = {},
+  limit?: number,
+) => listPublishedMagazine(getDb(), filters, limit);
 export const readStoreBuyingGuides = () =>
   listPublishedMagazine(getDb(), { tag: "buying-guide" }, 3);
 export const readStoreMagazineTopics = (articleId?: string) =>

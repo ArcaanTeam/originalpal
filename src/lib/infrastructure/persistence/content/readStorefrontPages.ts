@@ -18,6 +18,7 @@ export async function readPublicStorefrontPage(
       seoTitle: pages.seoTitle,
       seoDescription: pages.seoDescription,
       noindex: pages.noindex,
+      updatedAt: pages.updatedAt,
     })
     .from(pages)
     .where(and(published, eq(pages.slug, slug)));

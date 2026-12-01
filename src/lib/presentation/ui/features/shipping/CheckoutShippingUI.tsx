@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import CheckoutProgress from "@/lib/presentation/ui/features/order/CheckoutProgress";
 
 export interface ShippingMethodView {
   id: string;
@@ -64,6 +65,7 @@ export default function CheckoutShippingUI({
         >
           {t.cart}
         </Link>
+        <CheckoutProgress current="shipping" />
         <h1 className="text-2xl font-black">{t.title}</h1>
         {signInHref && (
           <Link

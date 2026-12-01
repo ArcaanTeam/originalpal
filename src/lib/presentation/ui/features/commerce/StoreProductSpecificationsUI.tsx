@@ -15,7 +15,10 @@ export default function StoreProductSpecificationsUI({
       aria-labelledby="product-specifications"
       className="mt-6 rounded-3xl border border-[#eeece7] bg-white p-5 sm:p-8"
     >
-      <h2 id="product-specifications" className="text-xl font-bold">
+      <h2
+        id="product-specifications"
+        className="scroll-mt-32 text-xl font-bold"
+      >
         {title}
       </h2>
       <dl className="mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] text-sm leading-7">

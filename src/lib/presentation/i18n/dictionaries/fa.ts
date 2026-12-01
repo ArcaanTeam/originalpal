@@ -186,6 +186,9 @@ const fa: Dictionary = {
     next: "صفحهٔ بعد",
   },
   faq: {
+    search: "جست‌وجو در پرسش‌های متداول",
+    clearSearch: "پاک کردن جست‌وجو",
+    noMatches: "پرسشی با این عبارت پیدا نشد.",
     title: "پرسش‌های متداول",
     description:
       "پاسخ پرسش‌های رایج درباره ارسال، پیگیری سفارش، مرجوعی و بازپرداخت در اورجینال‌پل",
@@ -307,6 +310,8 @@ const fa: Dictionary = {
   store: {
     inStock: "موجود در انبار",
     outOfStock: "ناموجود",
+    catalogCount: "{count} کالا",
+    resetFilters: "حذف فیلترها",
     catalogTitle: "همه محصولات",
     dealsRemaining: "زمان باقی‌مانده تا پایان نزدیک‌ترین تخفیف",
     dealEnded: "مهلت این تخفیف به پایان رسید.",

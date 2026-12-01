@@ -20,6 +20,8 @@ export interface ProductDetailUIProps {
   reviews?: ReactNode;
   questions?: ReactNode;
   gallery?: ReactNode;
+  shareAction?: ReactNode;
+  sectionNavigation?: ReactNode;
   brandLink?: ReactNode;
   specifications?: ReactNode;
   relatedProducts?: ReactNode;
@@ -47,6 +49,8 @@ export default function ProductDetailUI({
   reviews,
   questions,
   gallery,
+  shareAction,
+  sectionNavigation,
   brandLink,
   specifications,
   relatedProducts,
@@ -110,8 +114,10 @@ export default function ProductDetailUI({
             )}
             {wishlistAction}
             {comparisonAction}
+            {shareAction}
           </div>
         </article>
+        {sectionNavigation}
         {specifications}
         {reviews}
         {questions}

@@ -1,9 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { CheckCircle2, CircleAlert } from "lucide-react";
 import type { ShippingAddressSnapshot } from "@/lib/domain/order/order";
 
 interface Props {
   heading?: string;
+  outcome?: "success" | "failed";
+  progress?: ReactNode;
+  paymentDetails?: ReactNode;
   backLink?: { href: string; label: string };
   orderAction?: ReactNode;
   returnActions?: ReactNode;
@@ -57,6 +61,9 @@ interface Props {
 
 export default function GuestOrderTrackingUI({
   heading,
+  outcome,
+  progress,
+  paymentDetails,
   backLink,
   orderAction,
   returnActions,
@@ -87,7 +94,25 @@ export default function GuestOrderTrackingUI({
         >
           {backLink?.label ?? t.backToStore}
         </Link>
-        <h1 className="text-2xl font-bold">{heading ?? t.track}</h1>
+        {progress}
+        {outcome ? (
+          <div
+            className={
+              outcome === "success"
+                ? "flex items-center gap-3 rounded-xl bg-[#e7f4ed] p-4 text-[#145b4e]"
+                : "flex items-center gap-3 rounded-xl bg-[#fff1ef] p-4 text-[#8d3931]"
+            }
+          >
+            {outcome === "success" ? (
+              <CheckCircle2 size={26} aria-hidden="true" />
+            ) : (
+              <CircleAlert size={26} aria-hidden="true" />
+            )}
+            <h1 className="text-2xl font-bold">{heading}</h1>
+          </div>
+        ) : (
+          <h1 className="text-2xl font-bold">{heading ?? t.track}</h1>
+        )}
         <section className="space-y-3 rounded-xl border border-[#eeece7] bg-white p-5">
           <h2 className="font-bold">
             {t.order} {number}
@@ -114,6 +139,7 @@ export default function GuestOrderTrackingUI({
           {payment}
           {orderAction}
         </section>
+        {paymentDetails}
         {timeline.length > 0 && (
           <section
             className="space-y-4 rounded-xl border border-[#eeece7] bg-white p-5"

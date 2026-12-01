@@ -5,4 +5,5 @@ export interface PublicStorefrontPage {
   seoTitle: string | null;
   seoDescription: string | null;
   noindex: boolean;
+  updatedAt: Date;
 }

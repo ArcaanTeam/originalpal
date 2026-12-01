@@ -29,3 +29,37 @@ test("submits a contact message and keeps unpublished editorial content private"
     /noindex/,
   );
 });
+
+test("searches published FAQ answers and clears an unmatched query", async ({
+  page,
+}) => {
+  await page.goto("/store/faq");
+  const search = page.getByRole("searchbox", {
+    name: "جست‌وجو در پرسش‌های متداول",
+  });
+  await search.fill("کیف پول");
+  await expect(page.getByText("بازپرداخت کیف پول را کجا ببینم؟")).toBeVisible();
+  await expect(
+    page.getByText("هزینهٔ ارسال سفارش چگونه محاسبه می‌شود؟"),
+  ).toHaveCount(0);
+  await search.fill("نمونه‌ناموجود");
+  await expect(page.getByText("پرسشی با این عبارت پیدا نشد.")).toBeVisible();
+  await page.getByRole("button", { name: "پاک کردن جست‌وجو" }).click();
+  await expect(
+    page.getByText("هزینهٔ ارسال سفارش چگونه محاسبه می‌شود؟"),
+  ).toBeVisible();
+});
+
+test("links published magazine articles and shows the legal revision date", async ({
+  page,
+}) => {
+  await page.goto("/store/magazine/headphone-fit-for-commutes");
+  await expect(page.getByRole("region", { name: "مطالب مرتبط" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "اشتراک‌گذاری مقاله" }),
+  ).toBeVisible();
+  await page.goto("/store/pages/terms");
+  await expect(
+    page.getByText("آخرین به‌روزرسانی", { exact: false }),
+  ).toBeVisible();
+});

@@ -176,6 +176,9 @@ export type Dictionary = {
     string
   >;
   faq: Record<
+    | "search"
+    | "clearSearch"
+    | "noMatches"
     | "title"
     | "description"
     | "loading"
@@ -291,6 +294,8 @@ export type Dictionary = {
   store: {
     inStock: string;
     outOfStock: string;
+    catalogCount: string;
+    resetFilters: string;
     catalogTitle: string;
     dealsDescription: string;
     dealsRemaining: string;

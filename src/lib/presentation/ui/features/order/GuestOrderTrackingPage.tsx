@@ -11,6 +11,7 @@ import { canReadOrderReceipt } from "@/lib/domain/order/receipt";
 import {
   listEligibleReturnLines,
   readCustomerOrder,
+  readAppliedOrderPayment,
   readGuestOrder,
 } from "@/lib/infrastructure/container";
 import { readCustomerSession } from "@/lib/infrastructure/customer/customerAuthDependencies";
@@ -34,6 +35,7 @@ import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { faDateTimeFormatter } from "@/lib/presentation/i18n/faFormatters";
 import RequestReturn from "@/lib/presentation/ui/features/customer/RequestReturn";
 import CancelPendingOrder from "./CancelPendingOrder";
+import CheckoutProgress from "./CheckoutProgress";
 import DemoPayment from "./DemoPayment";
 import GuestOrderTrackingUI from "./GuestOrderTrackingUI";
 import PrintReceiptButton from "./PrintReceiptButton";
@@ -94,6 +96,10 @@ export default async function GuestOrderTrackingPage({
     const stage = checkoutStage(order.status, notice);
     if (checkoutView !== stage) redirect(checkoutHref(id, stage, notice));
   }
+  const paymentReceipt =
+    receiptReady && (receiptMode || checkoutView === "success")
+      ? await readAppliedOrderPayment(id)
+      : null;
   const returnLines =
     !checkoutView &&
     !receiptMode &&
@@ -121,6 +127,47 @@ export default async function GuestOrderTrackingPage({
 
   return (
     <GuestOrderTrackingUI
+      outcome={
+        checkoutView === "success" || checkoutView === "failed"
+          ? checkoutView
+          : undefined
+      }
+      progress={
+        checkoutView && (
+          <CheckoutProgress
+            current={checkoutView === "failed" ? "payment" : checkoutView}
+          />
+        )
+      }
+      paymentDetails={
+        paymentReceipt && (
+          <section
+            aria-labelledby="applied-payment-title"
+            className="space-y-3 rounded-xl border border-[#eeece7] bg-white p-5"
+          >
+            <h2 id="applied-payment-title" className="font-bold">
+              جزئیات پرداخت
+            </h2>
+            <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 text-sm">
+              <dt>شناسه پرداخت</dt>
+              <dd className="min-w-0 wrap-anywhere">
+                <bdi>{paymentReceipt.reference}</bdi>
+              </dd>
+              <dt>روش پرداخت</dt>
+              <dd>
+                {paymentReceipt.provider === "fake" ||
+                paymentReceipt.provider === "preview"
+                  ? "پرداخت آزمایشی"
+                  : "پرداخت آنلاین"}
+              </dd>
+              <dt>زمان تأیید</dt>
+              <dd>{faDateTimeFormatter.format(paymentReceipt.recordedAt)}</dd>
+              <dt>مبلغ پرداخت‌شده</dt>
+              <dd>{money(BigInt(paymentReceipt.amountToman))}</dd>
+            </dl>
+          </section>
+        )
+      }
       heading={
         receiptMode
           ? dictionary.orders.receiptTitle
@@ -149,7 +196,7 @@ export default async function GuestOrderTrackingPage({
             {checkoutView === "failed" && pending && notice !== "review" && (
               <Link
                 href={checkoutHref(id, "payment")}
-                className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline"
+                className="inline-flex min-h-11 items-center rounded-xl bg-[#087e68] px-4 font-semibold text-white hover:bg-[#076957]"
               >
                 {dictionary.checkout.retry}
               </Link>
@@ -229,7 +276,9 @@ export default async function GuestOrderTrackingPage({
       status={dictionary.orders.status[order.status]}
       payable={money(BigInt(order.payableToman))}
       subtotal={money(BigInt(order.itemsTotalToman))}
-      delivery={checkoutView ? undefined : order.address}
+      delivery={
+        checkoutView && checkoutView !== "success" ? undefined : order.address
+      }
       timeline={
         checkoutView || receiptMode
           ? []

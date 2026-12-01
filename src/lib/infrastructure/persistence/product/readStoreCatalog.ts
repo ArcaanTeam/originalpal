@@ -114,7 +114,7 @@ export async function readStoreCatalog(
     .where(predicate);
   const pageCount = Math.ceil(total / query.pageSize);
   const page = Math.min(query.page, Math.max(1, pageCount));
-  if (!total) return { items: [], page, pageCount };
+  if (!total) return { items: [], page, pageCount, total };
 
   const requestedOrder =
     query.sort === "best-selling"
@@ -145,6 +145,7 @@ export async function readStoreCatalog(
     })),
     page,
     pageCount,
+    total,
     ...(nextDealEnd && {
       nextDeal: {
         endsAt: nextDealEnd,

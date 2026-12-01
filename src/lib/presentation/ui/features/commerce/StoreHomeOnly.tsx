@@ -5,13 +5,17 @@ import type { ReactNode } from "react";
 
 export default function StoreHomeOnly({
   children,
-  includeDeals = false,
+  includePublicPages = false,
 }: {
   children: ReactNode;
-  includeDeals?: boolean;
+  includePublicPages?: boolean;
 }) {
   const pathname = usePathname();
-  return pathname === "/store" || (includeDeals && pathname === "/store/deals")
+  const publicPage =
+    /^\/store\/(?:deals|compare|product|magazine|contact|faq|pages)(?:\/|$)/.test(
+      pathname,
+    );
+  return pathname === "/store" || (includePublicPages && publicPage)
     ? children
     : null;
 }

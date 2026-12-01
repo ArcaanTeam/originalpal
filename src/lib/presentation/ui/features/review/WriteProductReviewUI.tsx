@@ -1,16 +1,21 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
+import StoreProductImage, {
+  type StoreProductImageView,
+} from "@/lib/presentation/ui/features/commerce/StoreProductImage";
 
 export default function WriteProductReviewUI({
   title,
   productName,
+  cover,
   backLabel,
   backHref,
   form,
 }: {
   title: string;
   productName: string;
+  cover?: StoreProductImageView;
   backLabel: string;
   backHref: string;
   form: ReactNode;
@@ -32,9 +37,14 @@ export default function WriteProductReviewUI({
           <h1 id="write-review-heading" className="text-2xl font-bold">
             {title}
           </h1>
-          <p className="mt-2 text-sm text-[#58665f]">
+          <div className="mt-3 flex items-center gap-3 rounded-xl bg-[#f7f8f6] p-2 text-sm text-[#58665f]">
+            {cover && (
+              <div className="relative size-14 shrink-0 overflow-hidden rounded-lg">
+                <StoreProductImage image={cover} />
+              </div>
+            )}
             <bdi>{productName}</bdi>
-          </p>
+          </div>
           {form}
         </section>
       </div>

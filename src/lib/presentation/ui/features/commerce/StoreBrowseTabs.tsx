@@ -13,7 +13,12 @@ const tabs = [
 
 export default function StoreBrowseTabs() {
   const pathname = usePathname();
-  if (pathname !== "/store" && pathname !== "/store/deals") return null;
+  if (
+    !/^\/store(?:\/(?:deals|categories|category|search|compare)(?:\/.*)?)?$/.test(
+      pathname,
+    )
+  )
+    return null;
   return (
     <div className="h-[calc(4rem+env(safe-area-inset-bottom))] sm:hidden">
       <nav

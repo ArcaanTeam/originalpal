@@ -25,6 +25,7 @@ import ProductWishlistAction from "@/lib/presentation/ui/features/wishlist/Produ
 import ProductDetailUI from "./ProductDetailUI";
 import ProductVariantPurchase from "./ProductVariantPurchase";
 import RelatedProducts from "./RelatedProducts";
+import ShareStoreLink from "./ShareStoreLink";
 import StoreProductGallery from "./StoreProductGallery";
 import StoreProductSpecificationsUI from "./StoreProductSpecificationsUI";
 import { storeBrandHref } from "./storeSearchOptions";
@@ -154,6 +155,41 @@ export default async function ProductDetailPage({
           ) : undefined
         }
         gallery={<StoreProductGallery images={images} />}
+        shareAction={
+          <ShareStoreLink
+            href={`/store/product/${encodeURIComponent(product.slug)}`}
+            actionLabel="اشتراک‌گذاری محصول"
+            copiedLabel="پیوند محصول کپی شد."
+            copyLabel="پیوند محصول"
+          />
+        }
+        sectionNavigation={
+          <nav
+            aria-label="بخش‌های محصول"
+            className="mt-6 flex flex-wrap gap-2 rounded-xl border border-[#eeece7] bg-white p-2 text-sm font-semibold text-[#087e68]"
+          >
+            {!!specifications.get(product.id)?.length && (
+              <a
+                href="#product-specifications"
+                className="inline-flex min-h-11 items-center px-3 hover:underline"
+              >
+                {labels.specifications}
+              </a>
+            )}
+            <a
+              href="#product-reviews"
+              className="inline-flex min-h-11 items-center px-3 hover:underline"
+            >
+              دیدگاه‌ها
+            </a>
+            <a
+              href="#product-questions"
+              className="inline-flex min-h-11 items-center px-3 hover:underline"
+            >
+              پرسش‌ها
+            </a>
+          </nav>
+        }
         specifications={
           <StoreProductSpecificationsUI
             title={labels.specifications}

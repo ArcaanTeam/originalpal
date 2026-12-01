@@ -13,6 +13,9 @@ it("presents answers in native disclosures and links back to the store", () => {
         },
       ]}
       translations={{
+        search: "جست‌وجو",
+        clearSearch: "پاک کردن جست‌وجو",
+        noMatches: "نتیجه‌ای نیست",
         title: "پرسش‌های متداول",
         empty: "پرسشی ثبت نشده",
         back: "بازگشت به فروشگاه",

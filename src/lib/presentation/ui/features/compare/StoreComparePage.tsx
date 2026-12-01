@@ -69,7 +69,7 @@ export default async function StoreComparePage({
           href="/store/products"
           className="inline-flex min-h-11 items-center font-semibold text-[#087e68]"
         >
-          بازگشت به محصولات
+          افزودن کالا به مقایسه
         </Link>
         <h1 id="comparison-heading" className="text-2xl font-bold">
           مقایسه محصولات
@@ -96,12 +96,15 @@ export default async function StoreComparePage({
             role="region"
             aria-labelledby="comparison-heading"
             tabIndex={0}
-            className="overflow-x-auto rounded-xl border border-[#eeece7] bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087e68]"
+            className="relative overflow-x-auto rounded-xl border border-[#eeece7] bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087e68]"
           >
             <table className="w-full text-start text-sm">
               <thead>
                 <tr>
-                  <th scope="col" className="p-4 text-start">
+                  <th
+                    scope="col"
+                    className="sticky start-0 z-10 bg-white p-4 text-start"
+                  >
                     محصول
                   </th>
                   {cards.map((card, index) => (
@@ -130,7 +133,7 @@ export default async function StoreComparePage({
                   <tr key={key} className="border-t border-[#eeece7]">
                     <th
                       scope="row"
-                      className="p-4 text-start align-top whitespace-nowrap"
+                      className="sticky start-0 z-10 bg-white p-4 text-start align-top whitespace-nowrap"
                     >
                       {label}
                     </th>

@@ -3,7 +3,10 @@ import { connection } from "next/server";
 import { customerFromCookies } from "@/lib/presentation/http/customer/customerFromCookies";
 import { customerSignInHref } from "@/lib/presentation/http/customer/customerSignInHref";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
-import { getPublishedProduct } from "@/lib/presentation/ui/features/commerce/ProductDetailPage";
+import {
+  getProductGallery,
+  getPublishedProduct,
+} from "@/lib/presentation/ui/features/commerce/ProductDetailPage";
 import ReviewForm from "./ReviewForm";
 import WriteProductReviewUI from "./WriteProductReviewUI";
 
@@ -21,11 +24,13 @@ export default async function WriteProductReviewPage({
   const productHref = `/store/product/${product.slug}`;
   if (!customer) redirect(customerSignInHref(productHref + "/review"));
 
+  const cover = product.image ?? (await getProductGallery(product.id))[0];
   const labels = getDictionary().reviewForm;
   return (
     <WriteProductReviewUI
       title={labels.heading}
       productName={product.name}
+      cover={cover}
       backLabel={labels.back}
       backHref={productHref + "#product-reviews"}
       form={

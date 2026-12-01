@@ -41,7 +41,7 @@ export default function StoreHeader() {
             اورجینال<span className="text-white">‌پل</span>
           </span>
         </Link>
-        <StoreHomeOnly includeDeals>
+        <StoreHomeOnly includePublicPages>
           <form
             action="/store/search"
             role="search"
@@ -119,7 +119,7 @@ export default function StoreHeader() {
           </Link>
         </nav>
       </div>
-      <StoreHomeOnly includeDeals>
+      <StoreHomeOnly includePublicPages>
         <form
           action="/store/search"
           role="search"

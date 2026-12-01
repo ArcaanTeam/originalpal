@@ -16,6 +16,8 @@ test("guest can retry payment for a seeded product and open the receipt", async 
   expect((await add).ok()).toBe(true);
 
   await page.goto("/store/checkout/shipping");
+  const progress = page.getByRole("navigation", { name: "مراحل خرید" });
+  await expect(progress.locator('[aria-current="step"]')).toHaveText(/ارسال/);
   await page.getByLabel("استان", { exact: true }).fill("تهران");
   await page.getByLabel("شهر", { exact: true }).fill("تهران");
   await page.getByRole("button", { name: "محاسبه هزینه ارسال" }).click();
@@ -51,6 +53,10 @@ test("guest can retry payment for a seeded product and open the receipt", async 
   ).toBeVisible();
   await pay.click();
   await expect(page).toHaveURL(/\/store\/checkout\/success\?order=/);
+  await expect(progress.locator('[aria-current="step"]')).toHaveText(
+    /تأیید سفارش/,
+  );
+  await expect(page.getByText("شناسه پرداخت", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "سفارش ثبت و تأیید شد" }),
   ).toBeVisible();

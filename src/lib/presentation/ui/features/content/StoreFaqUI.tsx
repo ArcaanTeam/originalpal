@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 
 interface FaqView {
   id: string;
@@ -6,15 +9,37 @@ interface FaqView {
   answer: string;
 }
 
+const searchable = (value: string) =>
+  value
+    .normalize("NFKC")
+    .replace(/[يى]/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/[\s\u200c]+/g, " ")
+    .trim()
+    .toLowerCase();
+
 export default function StoreFaqUI({
   items,
   translations: t,
 }: {
   items: FaqView[];
-  translations: Record<"title" | "empty" | "back", string>;
+  translations: Record<
+    "title" | "empty" | "back" | "search" | "clearSearch" | "noMatches",
+    string
+  >;
 }) {
+  const [query, setQuery] = useState("");
+  const terms = searchable(query).split(" ").filter(Boolean);
+  const matches = items.filter(({ question, answer }) => {
+    const candidate = searchable(question + " " + answer);
+    return terms.every((term) => candidate.includes(term));
+  });
   return (
-    <main className="min-h-svh bg-[#fbfbf9] px-4 py-8 text-[#263630]">
+    <main
+      id="store-content"
+      tabIndex={-1}
+      className="min-h-svh bg-[#fbfbf9] px-4 py-8 text-[#263630]"
+    >
       <div className="mx-auto max-w-3xl space-y-5">
         <Link
           href="/store"
@@ -23,13 +48,34 @@ export default function StoreFaqUI({
           {t.back}
         </Link>
         <h1 className="text-2xl font-bold">{t.title}</h1>
-        {items.length === 0 ? (
+        {items.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            <input
+              type="search"
+              aria-label={t.search}
+              placeholder={t.search}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#dce9e1] bg-white px-3 text-sm"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                className="min-h-11 rounded-xl border bg-white px-3 text-sm font-semibold text-[#087e68]"
+              >
+                {t.clearSearch}
+              </button>
+            )}
+          </div>
+        )}
+        {matches.length === 0 ? (
           <p className="rounded-xl border border-[#eeece7] bg-white p-5">
-            {t.empty}
+            {items.length ? t.noMatches : t.empty}
           </p>
         ) : (
           <div className="space-y-3">
-            {items.map((item) => (
+            {matches.map((item) => (
               <details
                 key={item.id}
                 className="rounded-xl border border-[#eeece7] bg-white px-4 sm:px-5"
