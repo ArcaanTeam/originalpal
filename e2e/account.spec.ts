@@ -121,6 +121,18 @@ test("customer signs in and opens a seeded shipped order", async ({
     await expect(
       page.getByText("وجه بازپرداخت شد", { exact: true }).first(),
     ).toBeVisible();
+    const newRequest = page.getByRole("region", {
+      name: "درخواست مرجوعی جدید",
+    });
+    await expect(
+      newRequest.locator('a[href$="400000000011#return-section"]'),
+    ).toHaveCount(0);
+    await newRequest
+      .locator(`a[href="${deliveredOrder}#return-section"]`)
+      .click();
+    await expect(page).toHaveURL(
+      new RegExp(deliveredOrder + "#return-section$"),
+    );
   });
 
   await test.step("hides return controls and rejects a request for an older delivery", async () => {

@@ -87,6 +87,12 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "1")(
           await expect(
             repository.listEligibleLines(randomUUID(), orderId, now),
           ).resolves.toEqual([]);
+          await expect(
+            repository.listEligibleOrders(customerId, now),
+          ).resolves.toEqual([expect.objectContaining({ id: orderId })]);
+          await expect(
+            repository.listEligibleOrders(randomUUID(), now),
+          ).resolves.toEqual([]);
           const request = requestReturnUseCase(
             (op) => op(repository),
             randomUUID,
@@ -111,6 +117,9 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "1")(
           });
           await expect(
             repository.listEligibleLines(customerId, orderId, now),
+          ).resolves.toEqual([]);
+          await expect(
+            repository.listEligibleOrders(customerId, now),
           ).resolves.toEqual([]);
           await expect(request(input)).rejects.toMatchObject({
             reasonCode: "return_window_closed",

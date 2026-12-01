@@ -174,7 +174,7 @@ export default async function GuestOrderTrackingPage({
       returnActions={
         returnLines && (
           <section className="space-y-3" aria-labelledby="return-section">
-            <h2 id="return-section" className="font-bold">
+            <h2 id="return-section" className="scroll-mt-24 font-bold">
               {dictionary.returns.title}
             </h2>
             <p className="text-sm text-[#58665f]">

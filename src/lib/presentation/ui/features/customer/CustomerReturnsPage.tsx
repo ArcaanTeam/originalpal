@@ -2,7 +2,10 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { returnEvidenceCountLimit } from "@/lib/application/usecase/returns/addReturnEvidence";
-import { listCustomerReturns } from "@/lib/infrastructure/container";
+import {
+  listCustomerReturns,
+  listEligibleReturnOrders,
+} from "@/lib/infrastructure/container";
 import { readCustomerSession } from "@/lib/infrastructure/customer/customerAuthDependencies";
 import {
   customerSessionCookie,
@@ -27,9 +30,16 @@ export default async function CustomerReturnsPage() {
   if (!customer) redirect(customerSignInHref("/store/account/returns"));
 
   const labels = getDictionary();
-  const rows = await listCustomerReturns(customer.id);
+  const [rows, eligibleOrders] = await Promise.all([
+    listCustomerReturns(customer.id),
+    listEligibleReturnOrders(customer.id),
+  ]);
   return (
     <CustomerReturnsUI
+      eligibleOrders={eligibleOrders.map((order) => ({
+        href: `/store/orders/${order.id}#return-section`,
+        label: `${labels.orders.order} ${number.format(order.number)}`,
+      }))}
       items={rows.map((row) => ({
         ...row,
         orderNumber: number.format(row.orderNumber),

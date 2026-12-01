@@ -17,6 +17,7 @@ export interface CustomerReturnView {
 
 export interface CustomerReturnsUIProps {
   items: CustomerReturnView[];
+  eligibleOrders: { href: string; label: string }[];
   translations: Record<
     | "title"
     | "account"
@@ -24,13 +25,17 @@ export interface CustomerReturnsUIProps {
     | "empty"
     | "quantity"
     | "reason"
-    | "walletCredit",
+    | "walletCredit"
+    | "newRequest"
+    | "noEligibleOrders"
+    | "window",
     string
   >;
 }
 
 export default function CustomerReturnsUI({
   items,
+  eligibleOrders,
   translations,
 }: CustomerReturnsUIProps) {
   return (
@@ -43,6 +48,31 @@ export default function CustomerReturnsUI({
           {translations.account}
         </Link>
         <h1 className="text-2xl font-bold">{translations.title}</h1>
+        <section
+          aria-labelledby="new-return-title"
+          className="space-y-3 rounded-xl border border-[#eeece7] bg-white p-4"
+        >
+          <h2 id="new-return-title" className="font-bold">
+            {translations.newRequest}
+          </h2>
+          <p className="text-sm text-[#56625d]">{translations.window}</p>
+          {eligibleOrders.length ? (
+            <ul className="flex flex-wrap gap-2">
+              {eligibleOrders.map(({ href, label }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className="inline-flex min-h-11 items-center rounded-lg border px-3 font-semibold text-[#087e68] hover:underline"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>{translations.noEligibleOrders}</p>
+          )}
+        </section>
         {items.length === 0 ? (
           <p className="rounded-xl border border-[#eeece7] bg-white p-5">
             {translations.empty}

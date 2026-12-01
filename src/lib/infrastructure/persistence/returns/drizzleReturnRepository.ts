@@ -137,11 +137,33 @@ export class DrizzleReturnRepository
   }
 
   listEligibleLines(customerId: string, orderId: string, now: Date) {
+    const lines = this.eligibleLines(customerId, now, orderId);
+    return this.db
+      .select({
+        variantId: lines.variantId,
+        name: lines.name,
+        quantity: lines.quantity,
+      })
+      .from(lines)
+      .orderBy(lines.name, lines.variantId);
+  }
+
+  listEligibleOrders(customerId: string, now: Date) {
+    const lines = this.eligibleLines(customerId, now);
+    return this.db
+      .selectDistinct({ id: lines.orderId, number: lines.orderNumber })
+      .from(lines)
+      .orderBy(desc(lines.orderNumber));
+  }
+
+  private eligibleLines(customerId: string, now: Date, orderId?: string) {
     return this.db
       .select({
         variantId: orderLines.variantId,
         name: orderLines.name,
         quantity: orderLines.quantity,
+        orderId: orders.id,
+        orderNumber: orders.number,
       })
       .from(orderLines)
       .innerJoin(orders, eq(orders.id, orderLines.orderId))
@@ -154,14 +176,14 @@ export class DrizzleReturnRepository
       )
       .where(
         and(
-          eq(orders.id, orderId),
+          orderId ? eq(orders.id, orderId) : undefined,
           eq(orders.customerId, customerId),
           eq(orders.status, "delivered"),
           sql`${deliveryTime} between ${earliestReturnableDelivery(now).toISOString()}::timestamptz and ${now.toISOString()}::timestamptz`,
           isNull(returnRequests.id),
         ),
       )
-      .orderBy(orderLines.name, orderLines.variantId);
+      .as("eligible_return_lines");
   }
 
   async find(customerId: string, orderId: string, variantId: string) {

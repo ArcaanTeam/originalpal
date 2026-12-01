@@ -207,6 +207,8 @@ export type Dictionary = {
     string
   >;
   returns: Record<
+    | "newRequest"
+    | "noEligibleOrders"
     | "window"
     | "noEligibleLines"
     | "windowClosed"

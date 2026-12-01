@@ -9,12 +9,22 @@ const translations = {
   empty: "هنوز درخواست مرجوعی ثبت نکرده‌اید.",
   quantity: "تعداد",
   reason: "دلیل",
+  newRequest: "درخواست مرجوعی جدید",
+  noEligibleOrders: "سفارش قابل مرجوعی ندارید.",
+  window: "مهلت درخواست مرجوعی تا ۷ روز پس از تحویل است.",
   walletCredit: "واریز به کیف پول",
 };
 
 it("shows an empty state and a link back to the account", () => {
-  render(<CustomerReturnsUI items={[]} translations={translations} />);
+  render(
+    <CustomerReturnsUI
+      items={[]}
+      eligibleOrders={[]}
+      translations={translations}
+    />,
+  );
   expect(screen.getByText(translations.empty)).toBeVisible();
+  expect(screen.getByText(translations.noEligibleOrders)).toBeVisible();
   expect(
     screen.getByRole("link", { name: translations.account }),
   ).toHaveAttribute("href", "/store/account/profile");
@@ -23,6 +33,9 @@ it("shows an empty state and a link back to the account", () => {
 it("shows the status, reason and associated order for a return", () => {
   render(
     <CustomerReturnsUI
+      eligibleOrders={[
+        { href: "/store/orders/eligible#return-section", label: "سفارش ۱۲۴" },
+      ]}
       items={[
         {
           id: "request",
@@ -38,6 +51,14 @@ it("shows the status, reason and associated order for a return", () => {
       ]}
       translations={translations}
     />,
+  );
+  const newRequest = screen.getByRole("region", {
+    name: translations.newRequest,
+  });
+  expect(newRequest).toBeVisible();
+  expect(screen.getByRole("link", { name: "سفارش ۱۲۴" })).toHaveAttribute(
+    "href",
+    "/store/orders/eligible#return-section",
   );
   expect(screen.getByRole("link", { name: "سفارش ۱۲۳" })).toHaveAttribute(
     "href",

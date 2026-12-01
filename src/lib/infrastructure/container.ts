@@ -663,6 +663,11 @@ export const creditReturnWallet = refundToWallet((operation) =>
 export const changeReturnStatus = (id: string, status: StaffReturnStatus) =>
   reviewReturn(new DrizzleReturnRepository(getDb()))(id, status);
 
+export const listEligibleReturnOrders = (customerId: string) =>
+  new DrizzleReturnRepository(getDb()).listEligibleOrders(
+    customerId,
+    new Date(),
+  );
 export const listEligibleReturnLines = (customerId: string, orderId: string) =>
   new DrizzleReturnRepository(getDb()).listEligibleLines(
     customerId,
