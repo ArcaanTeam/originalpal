@@ -47,6 +47,7 @@ export default function CustomerAuth({
       failed={auth.failed}
       onSubmit={auth.submit}
       onResend={auth.resend}
+      onEditMobile={auth.editMobile}
       resendHint={
         auth.resendSeconds > 0
           ? formatMessage(labels.resendWait, {

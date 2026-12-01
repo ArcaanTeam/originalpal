@@ -35,7 +35,7 @@ Desktop and mobile browser checks change the seeded daypack quantity after a quo
 
 ## Verification code boards
 
-The verification screen displays a localized resend countdown based on the server's cooldown. A browser check advances the client clock, verifies that resend becomes available, and completes sign-in with the original code. The running app uses six-digit codes. The board's number-edit action and remaining visual details are tracked separately.
+The verification screen displays a localized resend countdown based on the server's cooldown. A browser check advances the client clock, verifies that resend becomes available, and completes sign-in with the original code. The running app uses six-digit codes. The number-edit action returns focus to the phone field and clears the abandoned code entry. A desktop and mobile browser scenario checks that a corrected number is used for the next request. The remaining visual details are tracked separately.
 
 ## Preview environment
 

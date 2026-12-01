@@ -73,6 +73,12 @@ export default function useCustomerAuth(refresh: () => void) {
         : { action: "issue", mobile: String(data.get("mobile") ?? "") };
       mutation.mutate(command);
     },
+    editMobile() {
+      if (mutation.isPending) return;
+      setChallenge(null);
+      setResendSeconds(0);
+      mutation.reset();
+    },
     resend() {
       if (challenge && Date.now() >= challenge.resendAt && !mutation.isPending)
         mutation.mutate({ action: "issue", mobile: challenge.mobile });

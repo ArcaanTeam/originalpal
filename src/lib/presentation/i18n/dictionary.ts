@@ -254,6 +254,7 @@ export type Dictionary = {
     | "verify"
     | "resend"
     | "resendWait"
+    | "editMobile"
     | "error"
     | "logout"
     | "unavailable",

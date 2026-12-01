@@ -12,9 +12,17 @@ it("uses the appropriate autocomplete fields and exposes resend during verificat
     send: "Send",
     verify: "Verify",
     resend: "Resend",
+    editMobile: "Edit number",
     error: "Error",
   };
-  const props = { labels, pending: false, failed: false, onSubmit, onResend };
+  const props = {
+    labels,
+    pending: false,
+    failed: false,
+    onSubmit,
+    onResend,
+    onEditMobile: vi.fn(),
+  };
   const { rerender } = render(
     <CustomerSignInUI {...props} verifying={false} />,
   );
@@ -39,6 +47,7 @@ it("disables resend during the wait while keeping verification available", () =>
         send: "Send",
         verify: "Verify",
         resend: "Resend",
+        editMobile: "Edit number",
         error: "Error",
       }}
       verifying
@@ -47,6 +56,7 @@ it("disables resend during the wait while keeping verification available", () =>
       resendHint="Resend available in 30 seconds"
       onSubmit={vi.fn()}
       onResend={onResend}
+      onEditMobile={vi.fn()}
     />,
   );
   const button = screen.getByRole("button", {
