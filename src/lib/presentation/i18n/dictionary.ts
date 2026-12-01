@@ -469,6 +469,8 @@ export type Dictionary = {
     saveError: string;
   };
   category: {
+    jump: string;
+    browseGroup: string;
     edit: string;
     save: string;
     back: string;

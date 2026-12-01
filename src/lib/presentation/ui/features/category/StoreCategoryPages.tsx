@@ -55,7 +55,7 @@ export async function StoreCategoriesPage() {
 
   return (
     <main className="min-h-screen bg-[#fbfbf9] px-4 py-8 text-[#263630]">
-      <div className="mx-auto max-w-4xl space-y-6">
+      <div className="mx-auto max-w-6xl space-y-6">
         <Link
           href="/store"
           className="inline-flex min-h-11 items-center font-semibold text-[#087e68] hover:underline"
@@ -64,7 +64,10 @@ export async function StoreCategoriesPage() {
         </Link>
         <h1 className="text-2xl font-black">{labels.category.title}</h1>
         {roots.length > 0 ? (
-          <StoreCategoriesUI categories={roots} />
+          <StoreCategoriesUI
+            categories={roots}
+            translations={labels.category}
+          />
         ) : (
           <p>{labels.category.empty}</p>
         )}

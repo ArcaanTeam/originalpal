@@ -17,6 +17,10 @@ The storefront is the first release gate. The design board numbers refer to the 
 
 Compared the exported desktop and mobile Home boards with the seeded preview. Mobile shows a horizontally scrollable row of live categories immediately before the lead campaign. The desktop preview now opens with the active campaign and real product imagery, followed by grouped category panels and a guest sign-in callout. The active campaign links to its catalog destination. The home checks cover campaign switching, seeded category destinations, and sign-in entry. The header treatment and the remaining home rails still need visual sign-off.
 
+## Category and deals checks
+
+The category directory has a desktop group index and mobile disclosures. Playwright verifies both paths to the seeded travel drinkware listing, including its flask product. The deals checks verify that active seeded discounts show the previous price and that the expired Redmi offer stays out of the listing on both viewports. The deals board still needs its visual comparison.
+
 ## Preview environment
 
 The one-command preview built successfully with the browser test packages in their own workspace, outside the Docker build context. PostgreSQL, the storefront, and the order-expiry worker reached healthy status. The complete Playwright suite on that stack passed 21 checks with three viewport-specific skips. After `pnpm live:stop` and `pnpm live`, the order ID count and fingerprint were identical.
