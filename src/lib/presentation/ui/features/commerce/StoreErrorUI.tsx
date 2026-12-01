@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { CircleAlert } from "lucide-react";
+import { Suspense } from "react";
+import { TriangleAlert } from "lucide-react";
+import StoreBrowseTabs from "./StoreBrowseTabs";
+import StoreRecoveryFooter from "./StoreRecoveryFooter";
 
 export default function StoreErrorUI({
   retry,
@@ -15,41 +18,57 @@ export default function StoreErrorUI({
   };
 }) {
   return (
-    <main className="grid min-h-[65svh] place-items-center bg-background px-4 py-10 md:py-16">
-      <section
-        aria-labelledby="store-error-title"
-        className="w-full max-w-xl space-y-5 rounded-2xl border border-[#eeece7] bg-white p-5 text-center md:p-10"
+    <>
+      <main
+        id="store-content"
+        className="mx-auto w-full max-w-[1280px] px-4 py-4 sm:px-7 lg:px-10"
       >
-        <CircleAlert
-          aria-hidden="true"
-          className="mx-auto size-12 rounded-xl bg-[#fff4dd] p-3 text-[#925600]"
-        />
-        <h1 id="store-error-title" className="text-2xl font-black">
-          {translations.errorTitle}
-        </h1>
-        <p className="text-muted-foreground">{translations.errorDescription}</p>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={retry}
-            className="min-h-11 rounded-xl bg-[#087e68] px-4 font-semibold text-white"
-          >
-            {translations.retry}
-          </button>
-          <Link
-            href="/store"
-            className="inline-flex min-h-11 items-center px-3 font-semibold text-brand underline underline-offset-4"
-          >
-            {translations.backToStore}
-          </Link>
+        <section
+          aria-labelledby="store-error-title"
+          className="space-y-4 rounded-xl border border-[#e4e0d9] bg-white p-6 text-center md:p-12"
+        >
+          <TriangleAlert
+            aria-hidden="true"
+            className="mx-auto size-24 rounded-full bg-[#e1efee] p-7 text-[#0f6469] md:size-28 md:p-8"
+          />
+          <h1 id="store-error-title" className="text-2xl font-black">
+            {translations.errorTitle}
+          </h1>
+          <p className="mx-auto max-w-lg text-sm leading-7 text-muted-foreground">
+            {translations.errorDescription}
+          </p>
+          <div className="mx-auto flex max-w-sm flex-col justify-center gap-2 sm:max-w-none sm:flex-row">
+            <button
+              type="button"
+              onClick={retry}
+              className="min-h-12 rounded-lg bg-[#0f6469] px-5 font-semibold text-white hover:bg-[#10575c]"
+            >
+              {translations.retry}
+            </button>
+            <Link
+              href="/store"
+              className="inline-flex min-h-12 items-center justify-center rounded-lg border border-[#a5a9a7] px-5 font-semibold hover:bg-[#edf6f1]"
+            >
+              {translations.backToStore}
+            </Link>
+          </div>
           <Link
             href="/store/contact"
-            className="inline-flex min-h-11 items-center px-3 font-semibold text-brand underline underline-offset-4"
+            className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-brand underline underline-offset-4"
           >
             {translations.errorSupport}
           </Link>
-        </div>
-      </section>
-    </main>
+        </section>
+        <p className="py-6 text-center text-xs text-muted-foreground">
+          کد خطا: ۵۰۰
+        </p>
+      </main>
+      <div className="hidden sm:block">
+        <StoreRecoveryFooter />
+      </div>
+      <Suspense fallback={null}>
+        <StoreBrowseTabs recovery />
+      </Suspense>
+    </>
   );
 }

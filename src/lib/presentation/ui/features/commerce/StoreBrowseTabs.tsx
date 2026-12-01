@@ -11,14 +11,17 @@ const tabs = [
   { href: "/store/account/profile", title: "حساب من", Icon: UserRound },
 ];
 
-export default function StoreBrowseTabs() {
+export default function StoreBrowseTabs({
+  recovery = false,
+}: {
+  recovery?: boolean;
+}) {
   const pathname = usePathname();
-  if (
-    !/^\/store(?:\/(?:deals|categories|category|search|compare)(?:\/.*)?)?$/.test(
+  const browseRoute =
+    /^\/store(?:\/(?:deals|categories|category|search|compare)(?:\/.*)?)?$/.test(
       pathname,
-    )
-  )
-    return null;
+    );
+  if (recovery === browseRoute) return null;
   return (
     <div className="h-[calc(4rem+env(safe-area-inset-bottom))] sm:hidden">
       <nav

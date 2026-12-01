@@ -33,7 +33,28 @@ test("searches the seeded storefront and renders a real 404", async ({
     "content",
     /noindex/,
   );
+  await expect(
+    page.getByRole("link", { name: "اورجینال پل، صفحه اصلی" }),
+  ).toBeVisible();
+  const mobileTabs = page.getByRole("navigation", {
+    name: "دسترسی سریع فروشگاه",
+  });
+  if (page.viewportSize()!.width < 640) {
+    await expect(mobileTabs).toBeVisible();
+  } else {
+    await expect(mobileTabs).toBeHidden();
+  }
   const recovery = page.getByRole("main");
+  const recommendations = recovery.getByRole("region", {
+    name: "پیشنهاد برای شما",
+  });
+  await expect(
+    recommendations.getByRole("link", { name: /مشاهده محصول/ }),
+  ).toHaveCount(4);
+  await expect(recommendations.getByRole("img").first()).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(page.viewportSize()!.width);
   await expect(
     recovery.getByRole("link", { name: "مشاهده تخفیف‌ها" }),
   ).toHaveAttribute("href", "/store/deals");
