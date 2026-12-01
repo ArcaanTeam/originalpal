@@ -1,4 +1,6 @@
+import { useId } from "react";
 import { Star } from "lucide-react";
+import { reviewMediaTypes } from "@/lib/domain/review/reviewMedia";
 import { reviewNoteMaxLength } from "@/lib/domain/review/reviewNote";
 
 export type ReviewFormTranslations = Record<
@@ -8,6 +10,8 @@ export type ReviewFormTranslations = Record<
   | "body"
   | "pros"
   | "cons"
+  | "addMedia"
+  | "mediaHint"
   | "submit"
   | "submitted",
   string
@@ -30,6 +34,7 @@ export default function ReviewFormUI({
   submitted: boolean;
   onSubmit(data: FormData): void;
 }) {
+  const mediaHint = useId();
   if (submitted)
     return (
       <p role="status" className="mt-4">
@@ -96,6 +101,22 @@ export default function ReviewFormUI({
             />
           </label>
         ))}
+      </div>
+      <div className="grid gap-1">
+        <label className="grid gap-1">
+          {t.addMedia}
+          <input
+            name="media"
+            type="file"
+            multiple
+            accept={reviewMediaTypes.join(",")}
+            aria-describedby={mediaHint}
+            className="min-h-11 w-full min-w-0 rounded-lg border border-[#dce9e1] px-3 py-2 text-sm file:me-3 file:font-semibold file:text-[#087e68]"
+          />
+        </label>
+        <p id={mediaHint} className="text-sm text-[#58665f]">
+          {t.mediaHint}
+        </p>
       </div>
       {showNameLabel && (
         <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">

@@ -213,5 +213,9 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // The review submit handler enforces its own authorization and upload limit.
+  // Excluding it avoids Next.js truncating multipart bodies at the proxy limit.
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|api/store/reviews/?$).*)",
+  ],
 };

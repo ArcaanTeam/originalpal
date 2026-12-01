@@ -14,6 +14,8 @@ it("submits the selected accessible star rating with the review", () => {
         body: "دیدگاه",
         pros: "نکات مثبت",
         cons: "نکات منفی",
+        addMedia: "افزودن تصویر یا ویدیو",
+        mediaHint: "حداکثر ۵ فایل",
         submit: "ثبت دیدگاه",
         submitted: "ثبت شد",
       }}
@@ -21,6 +23,9 @@ it("submits the selected accessible star rating with the review", () => {
       submitted={false}
       onSubmit={submitted}
     />,
+  );
+  expect(screen.getByLabelText("افزودن تصویر یا ویدیو")).toHaveAttribute(
+    "multiple",
   );
   const group = screen.getByRole("group", { name: "امتیاز شما" });
   fireEvent.click(within(group).getByRole("radio", { name: "۴ از ۵" }));

@@ -261,6 +261,12 @@ export type Dictionary = {
     string
   >;
   reviewForm: {
+    addMedia: string;
+    mediaHint: string;
+    invalidMedia: string;
+    mediaHeading: string;
+    mediaPhoto: string;
+    mediaVideo: string;
     showName: string;
     pros: string;
     cons: string;

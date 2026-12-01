@@ -1,5 +1,6 @@
 import "server-only";
 import { conflict, invalid, notFound } from "@/lib/application/errors";
+import type { ReviewMedia } from "@/lib/domain/review/reviewMedia";
 import { reviewNoteMaxLength } from "@/lib/domain/review/reviewNote";
 
 export interface ReviewSubmission {
@@ -11,6 +12,7 @@ export interface ReviewSubmission {
   author?: string;
   pros?: string;
   cons?: string;
+  media?: ReviewMedia[];
 }
 
 export function submitReviewUseCase(

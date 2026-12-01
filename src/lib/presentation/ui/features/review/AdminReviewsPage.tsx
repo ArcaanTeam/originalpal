@@ -4,6 +4,7 @@ import { assertPageRouteAccess } from "@/lib/presentation/auth/require-route-acc
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { faDateTimeFormatter } from "@/lib/presentation/i18n/faFormatters";
 import ReviewDecision from "./ReviewDecision";
+import ReviewMedia from "./ReviewMedia";
 import ReviewNotesUI from "./ReviewNotesUI";
 
 const number = new Intl.NumberFormat("fa-IR");
@@ -35,6 +36,7 @@ export default async function AdminReviewsPage() {
                 cons={review.cons}
                 translations={labels}
               />
+              <ReviewMedia files={review.media} />
               <ReviewDecision id={review.id} />
             </li>
           ))}

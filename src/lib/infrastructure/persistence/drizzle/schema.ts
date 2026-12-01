@@ -676,6 +676,19 @@ export const walletEntries = appSchema.table("wallet_entries", {
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
+export const productReviewMedia = appSchema.table("product_review_media", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  reviewId: uuid("review_id").notNull().references(() => productReviews.id, { onDelete: "cascade" }),
+  position: integer("position").notNull(),
+  mediaType: varchar("media_type", { length: 24 }).notNull(),
+  bytes: bytea("bytes").notNull(),
+}, (t) => [
+  uniqueIndex("product_review_media_review_position_key").on(t.reviewId, t.position),
+  check("product_review_media_position_range", sql`${t.position} BETWEEN 0 AND 4`),
+  check("product_review_media_supported_type", sql`${t.mediaType} IN ('image/jpeg', 'image/png', 'image/webp', 'video/mp4')`),
+  check("product_review_media_size", sql`octet_length(${t.bytes}) BETWEEN 1 AND CASE WHEN ${t.mediaType} = 'video/mp4' THEN 50000000 ELSE 5000000 END`),
+]);
+
 export const returnEvidenceFiles = appSchema.table("return_evidence_files", {
   id: uuid("id").primaryKey(),
   returnId: uuid("return_id").notNull().references(() => returnRequests.id, { onDelete: "restrict" }),

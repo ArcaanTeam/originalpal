@@ -20,6 +20,7 @@ test("customer signs in and opens a seeded shipped order", async ({
 }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "The preview OTP is shared");
   test.skip(!customerCode, "Set PLAYWRIGHT_PREVIEW_OTP to the preview code");
+  test.setTimeout(60_000);
 
   await page.clock.install();
   await page.goto(accountPath);
@@ -103,5 +104,41 @@ test("customer signs in and opens a seeded shipped order", async ({
         .getByRole("alert")
         .filter({ hasText: "قبلاً برای این محصول دیدگاه ثبت کرده‌اید." }),
     ).toBeVisible();
+  });
+  await test.step("views the owner's pending image and submits review media", async () => {
+    const publicPhoto =
+      "/api/store/reviews/media/764e1eb0-ad49-4a87-8f92-ea0000000001";
+    const pendingPhoto =
+      "/api/store/reviews/media/764e1eb0-ad49-4a87-8f92-ea0000000003";
+    await page.goto("/store/account/reviews");
+    await expect(
+      page.getByRole("img", { name: "تصویر ۱ دیدگاه" }),
+    ).toHaveAttribute("src", pendingPhoto);
+    expect((await page.request.get(pendingPhoto)).status()).toBe(200);
+
+    await page.goto("/store/product/ugreen-usbc-cable/review");
+    await page.getByRole("radio", { name: "۴ از ۵" }).focus();
+    await page.keyboard.press("Space");
+    await page.getByLabel("عنوان", { exact: true }).fill("کابل برای سفر");
+    await page
+      .getByLabel("متن دیدگاه", { exact: true })
+      .fill("کابل برای استفاده روی میز مناسب است.");
+    const fixture = await page.request.get(publicPhoto);
+    await page.getByLabel("افزودن تصویر یا ویدیو").setInputFiles({
+      name: "review.webp",
+      mimeType: "image/webp",
+      buffer: await fixture.body(),
+    });
+    const submitted = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === "/api/store/reviews" &&
+        response.request().method() === "POST",
+    );
+    await page.getByRole("button", { name: "ارسال دیدگاه" }).click();
+    const response = await submitted;
+    expect(response.request().headers()["content-type"]).toMatch(
+      /^multipart\/form-data/,
+    );
+    expect(response.status()).toBe(409);
   });
 });

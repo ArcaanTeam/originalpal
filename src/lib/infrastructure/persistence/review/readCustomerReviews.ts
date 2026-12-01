@@ -5,6 +5,7 @@ import {
   products,
   productReviews,
 } from "@/lib/infrastructure/persistence/drizzle/schema";
+import { reviewMediaLinks } from "./readReviewMedia";
 
 export function readCustomerReviews(
   db: DbExecutor,
@@ -19,6 +20,7 @@ export function readCustomerReviews(
       body: productReviews.body,
       pros: productReviews.pros,
       cons: productReviews.cons,
+      media: reviewMediaLinks,
       status: productReviews.status,
       rating: productReviews.rating,
       date: productReviews.createdAt,

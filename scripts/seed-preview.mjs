@@ -1177,6 +1177,25 @@ try {
     );
   }
 
+  const reviewMediaExamples = [
+    ["6000", 1, 0, "soundcore-q20i-folded"],
+    ["6000", 1, 1, "soundcore-q20i-controls"],
+    ["e000", 2, 0, "anker-nano-30w"],
+  ];
+  for (const [
+    index,
+    [group, review, position, image],
+  ] of reviewMediaExamples.entries()) {
+    const bytes = await readFile(
+      new URL(`../public/preview-products/${image}.webp`, import.meta.url),
+    );
+    await db.query(
+      `INSERT INTO product_review_media (id,review_id,position,media_type,bytes)
+       SELECT $1,id,$3,'image/webp',$4 FROM product_reviews WHERE id=$2 ON CONFLICT DO NOTHING`,
+      [fixtureId("ea00", index + 1), fixtureId(group, review), position, bytes],
+    );
+  }
+
   const productQuestionExamples = [
     [
       0,

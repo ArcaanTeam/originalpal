@@ -6,6 +6,7 @@ import {
   products,
   productReviews,
 } from "@/lib/infrastructure/persistence/drizzle/schema";
+import { reviewMediaLinks } from "./readReviewMedia";
 
 export function listPendingReviews() {
   return getDb()
@@ -18,6 +19,7 @@ export function listPendingReviews() {
       body: productReviews.body,
       pros: productReviews.pros,
       cons: productReviews.cons,
+      media: reviewMediaLinks,
       createdAt: productReviews.createdAt,
     })
     .from(productReviews)

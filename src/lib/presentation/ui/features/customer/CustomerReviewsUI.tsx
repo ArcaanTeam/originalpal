@@ -8,6 +8,7 @@ interface CustomerReviewView {
   title: string;
   body: string;
   notes?: ReactNode;
+  attachments?: ReactNode;
   rating: string;
   status: string;
   date: string;
@@ -57,6 +58,7 @@ export default function CustomerReviewsUI({
                   {review.body}
                 </p>
                 {review.notes}
+                {review.attachments}
                 {review.productHref ? (
                   <Link href={review.productHref} className={link}>
                     {review.product}

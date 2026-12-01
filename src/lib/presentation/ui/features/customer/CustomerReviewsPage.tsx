@@ -9,6 +9,7 @@ import {
   getDictionary,
 } from "@/lib/presentation/i18n/dictionary";
 import { faDateTimeFormatter } from "@/lib/presentation/i18n/faFormatters";
+import ReviewMedia from "@/lib/presentation/ui/features/review/ReviewMedia";
 import ReviewNotesUI from "@/lib/presentation/ui/features/review/ReviewNotesUI";
 import CustomerReviewsUI from "./CustomerReviewsUI";
 
@@ -47,6 +48,7 @@ export default async function CustomerReviewsPage({
         id: review.id,
         title: review.title,
         body: review.body,
+        attachments: <ReviewMedia files={review.media} />,
         notes: (
           <ReviewNotesUI
             pros={review.pros}

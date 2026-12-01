@@ -9,6 +9,7 @@ import {
 } from "@/lib/presentation/http/customer/customerAuth";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import ProductReviewsUI from "./ProductReviewsUI";
+import ReviewMedia from "./ReviewMedia";
 import ReviewNotesUI from "./ReviewNotesUI";
 
 const numbers = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 });
@@ -50,6 +51,7 @@ export default async function ProductReviews({
       reviews={reviews.map((review) => ({
         ...review,
         rating: rating(review.rating),
+        attachments: <ReviewMedia files={review.media} />,
         notes: (
           <ReviewNotesUI
             pros={review.pros}

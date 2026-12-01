@@ -8,6 +8,7 @@ import {
   parseCustomerSessionToken,
 } from "@/lib/presentation/http/customer/customerAuth";
 import { writeError } from "@/lib/presentation/http/errors";
+import { readReviewFields, readReviewMediaPayload } from "./reviewMediaPayload";
 
 const payload = z.object({
   productId: z.uuid(),
@@ -30,15 +31,19 @@ export async function submitReviewHandler(
   },
 ) {
   try {
+    const contentType = request.headers
+      .get("content-type")
+      ?.split(";", 1)[0]
+      .trim()
+      .toLowerCase();
+    const fetchSite = request.headers.get("sec-fetch-site");
     if (
-      request.headers.get("sec-fetch-site") === "cross-site" ||
-      request.headers
-        .get("content-type")
-        ?.split(";", 1)[0]
-        .trim()
-        .toLowerCase() !== "application/json"
+      fetchSite === "cross-site" ||
+      (contentType === "multipart/form-data" && fetchSite === "same-site") ||
+      (contentType !== "application/json" &&
+        contentType !== "multipart/form-data")
     )
-      throw invalid("review_invalid", "expected a same-site JSON request");
+      throw invalid("review_invalid", "expected a same-site review request");
 
     const token = parseCustomerSessionToken(
       request.cookies.get(customerSessionCookie)?.value,
@@ -50,7 +55,11 @@ export async function submitReviewHandler(
         "customer_sign_in_required",
       );
 
-    const parsed = payload.safeParse(await request.json().catch(() => null));
+    const { fields, media } =
+      contentType === "multipart/form-data"
+        ? await readReviewMediaPayload(request)
+        : { fields: await readReviewFields(request), media: undefined };
+    const parsed = payload.safeParse(fields);
     if (!parsed.success) throw invalid("review_invalid", "invalid review");
 
     const { showName, ...feedback } = parsed.data;
@@ -59,6 +68,7 @@ export async function submitReviewHandler(
       ...feedback,
       customerId: customer.id,
       ...(author && { author }),
+      ...(media && { media }),
     });
     return Response.json({ status: "pending" }, { status: 201, headers });
   } catch (error) {

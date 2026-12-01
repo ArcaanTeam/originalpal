@@ -5,6 +5,7 @@ import { getDb } from "@/lib/infrastructure/persistence/drizzle/client";
 import {
   products,
   productReviews,
+  productReviewMedia,
 } from "@/lib/infrastructure/persistence/drizzle/schema";
 
 export function saveReview(review: ReviewSubmission) {
@@ -21,10 +22,11 @@ export function saveReview(review: ReviewSubmission) {
       .for("share");
     if (!product) return "missing" as const;
 
+    const { media, ...fields } = review;
     const [created] = await tx
       .insert(productReviews)
       .values({
-        ...review,
+        ...fields,
         author: review.author ?? "کاربر فروشگاه",
         status: "pending",
       })
@@ -32,6 +34,17 @@ export function saveReview(review: ReviewSubmission) {
         target: [productReviews.productId, productReviews.customerId],
       })
       .returning({ id: productReviews.id });
-    return created ? ("created" as const) : ("duplicate" as const);
+    if (!created) return "duplicate" as const;
+    if (media?.length) {
+      await tx.insert(productReviewMedia).values(
+        media.map((file, position) => ({
+          reviewId: created.id,
+          position,
+          mediaType: file.mediaType,
+          bytes: Buffer.from(file.bytes),
+        })),
+      );
+    }
+    return "created" as const;
   });
 }

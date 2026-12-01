@@ -16,6 +16,7 @@ export default function ReviewForm({
     showName: string;
     duplicate: string;
     failed: string;
+    invalidMedia: string;
   };
 }) {
   const review = useSubmitReview(productId);
@@ -36,9 +37,11 @@ export default function ReviewForm({
       error={
         review.error?.message === "duplicate"
           ? translations.duplicate
-          : review.isError
-            ? translations.failed
-            : undefined
+          : review.error?.message === "invalid_media"
+            ? translations.invalidMedia
+            : review.isError
+              ? translations.failed
+              : undefined
       }
     />
   );
