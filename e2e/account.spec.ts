@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 
 const accountPath = "/store/account/orders";
@@ -120,6 +122,57 @@ test("customer signs in and opens a seeded shipped order", async ({
       page.getByText("وجه بازپرداخت شد", { exact: true }).first(),
     ).toBeVisible();
   });
+
+  if (process.env.PLAYWRIGHT_CREATE_RETURN === "1") {
+    await test.step("submits a return and adds evidence on a fresh preview database", async () => {
+      await page.goto(deliveredOrder);
+      const returns = page.getByRole("region", { name: "درخواست‌های مرجوعی" });
+      await returns.locator("summary").filter({ hasText: /فلاسک/ }).click();
+      const reason = "درپوش فلاسک در بسته آسیب دیده است";
+      await returns.getByLabel("دلیل", { exact: true }).fill(reason);
+      await returns
+        .getByLabel("توضیحات (اختیاری)")
+        .fill("روی لبهٔ درپوش یک فرورفتگی دیده می‌شود.");
+      const submitted = page.waitForResponse(
+        (response) =>
+          new URL(response.url()).pathname === "/api/store/customer/returns" &&
+          response.request().method() === "POST",
+      );
+      await returns.getByRole("button", { name: "ثبت درخواست مرجوعی" }).click();
+      expect((await submitted).status()).toBe(201);
+      await expect(page).toHaveURL(/\/store\/account\/returns$/);
+      const request = page.getByRole("listitem").filter({ hasText: reason });
+      await expect(
+        request.getByText("در انتظار بررسی", { exact: true }),
+      ).toBeVisible();
+
+      await request.getByLabel(/افزودن مدرک/).setInputFiles({
+        name: "return-evidence.jpg",
+        mimeType: "image/jpeg",
+        buffer: await readFile(
+          resolve(__dirname, "../scripts/fixtures/return-evidence.jpg"),
+        ),
+      });
+      await request
+        .getByRole("button", { name: "افزودن مدرک", exact: true })
+        .click();
+      const attachment = request
+        .getByRole("list", { name: "مدارک مرجوعی" })
+        .getByRole("link");
+      await expect(attachment).toBeVisible();
+      const href = await attachment.getAttribute("href");
+      expect((await page.request.get(href!)).ok()).toBe(true);
+      await page.reload();
+      await expect(attachment).toBeVisible();
+      await page.goto(deliveredOrder);
+      await expect(
+        page
+          .getByRole("region", { name: "درخواست‌های مرجوعی" })
+          .locator("summary")
+          .filter({ hasText: /فلاسک/ }),
+      ).toHaveCount(0);
+    });
+  }
 
   await test.step("submits a keyboard-selected review rating on a narrow screen", async () => {
     await page.setViewportSize({ width: 390, height: 844 });

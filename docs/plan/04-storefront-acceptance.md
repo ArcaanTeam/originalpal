@@ -49,7 +49,7 @@ The verification screen displays a localized resend countdown based on the serve
 
 ## Seeded order and return checks
 
-Guests who open the seeded customer's receipt see the storefront 404 and noindex at both widths. The signed-in browser opens a shipped order, sees its two fulfillment events and tracking code, and follows the link to its printable receipt. At 390 px the delivered order offers a one-unit return for the flask, and the already-refunded grinder is excluded. The return history shows the existing refund. This check leaves the eligible line available to the reviewer.
+Guests who open the seeded customer's receipt see the storefront 404 and noindex at both widths. The signed-in browser opens a shipped order, sees its two fulfillment events and tracking code, and follows the link to its printable receipt. At 390 px the delivered order offers a one-unit return for the flask, and the already-refunded grinder is excluded. The return history shows the existing refund. The regular account check leaves the eligible line available to the reviewer. CI also exercises actual submission and evidence upload in its fresh preview. An isolated local run confirmed the pending status, downloadable attachment after reload, and removal of the requested line from the order’s return controls.
 
 ## Storefront error boards
 
