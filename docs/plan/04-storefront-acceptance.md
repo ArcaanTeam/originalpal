@@ -25,6 +25,10 @@ The category directory has a desktop group index and mobile disclosures. Playwri
 
 The empty search screen provides spelling and query tips, a category directory link, an action to clear filters while keeping the search term, and a rail of in-stock bestsellers. The browser scenarios cover an unmatched term and a matching item excluded by a price filter at both widths.
 
+## Review form boards
+
+The write-a-review form exposes five native star choices with labels and visible keyboard focus. The signed-in browser flow checks that a keyboard-selected score reaches the review API and that the seeded duplicate review is rejected. Separate positive and negative notes, review media, and the optional author display control remain open.
+
 ## Preview environment
 
 The one-command preview built successfully with the browser test packages in their own workspace, outside the Docker build context. PostgreSQL, the storefront, and the order-expiry worker reached healthy status. The complete Playwright suite on that stack passed 21 checks with three viewport-specific skips. After `pnpm live:stop` and `pnpm live`, the order ID count and fingerprint were identical.

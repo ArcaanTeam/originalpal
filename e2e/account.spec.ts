@@ -59,4 +59,29 @@ test("customer signs in and opens a seeded shipped order", async ({
       page.locator("summary").filter({ hasText: subject }),
     ).toBeVisible();
   });
+
+  await test.step("submits a keyboard-selected review rating on a narrow screen", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/store/product/ugreen-usbc-cable/review");
+    const star = page.getByRole("radio", { name: "۴ از ۵" });
+    await star.focus();
+    await page.keyboard.press("Space");
+    await expect(star).toBeChecked();
+    await page.getByLabel("عنوان", { exact: true }).fill("کابل برای سفر");
+    await page
+      .getByLabel("متن دیدگاه", { exact: true })
+      .fill("طول دو متر برای میز کار مناسب است.");
+    const request = page.waitForRequest(
+      (req) =>
+        new URL(req.url()).pathname === "/api/store/reviews" &&
+        req.method() === "POST",
+    );
+    await page.getByRole("button", { name: "ارسال دیدگاه" }).click();
+    expect((await request).postDataJSON().rating).toBe(4);
+    await expect(
+      page
+        .getByRole("alert")
+        .filter({ hasText: "قبلاً برای این محصول دیدگاه ثبت کرده‌اید." }),
+    ).toBeVisible();
+  });
 });

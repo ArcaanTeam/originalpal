@@ -1,3 +1,5 @@
+import { Star } from "lucide-react";
+
 export type ReviewFormTranslations = Record<
   "rating" | "chooseRating" | "title" | "body" | "submit" | "submitted",
   string
@@ -32,24 +34,27 @@ export default function ReviewFormUI({
         onSubmit(new FormData(event.currentTarget));
       }}
     >
-      <label className="grid gap-1">
-        {t.rating}
-        <select
-          name="rating"
-          required
-          defaultValue=""
-          className="min-h-11 w-full rounded-lg border border-[#dce9e1] px-3"
-        >
-          <option value="" disabled>
-            {t.chooseRating}
-          </option>
+      <fieldset className="grid gap-1">
+        <legend>{t.rating}</legend>
+        <p className="text-sm text-[#58665f]">{t.chooseRating}</p>
+        <div className="flex flex-wrap gap-1.5">
           {ratings.map((label, index) => (
-            <option key={label} value={index + 1}>
-              {label}
-            </option>
+            <label key={label} className="relative cursor-pointer">
+              <input
+                type="radio"
+                name="rating"
+                value={index + 1}
+                required
+                className="peer sr-only"
+              />
+              <span className="sr-only">{label}</span>
+              <span className="grid size-11 place-items-center rounded-lg border border-[#dce9e1] text-[#8b6a2a] peer-checked:border-[#ad7223] peer-checked:bg-[#ffedb6] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#087e68] hover:bg-[#fff7df] peer-checked:[&_svg]:fill-[#edac36]">
+                <Star size={21} aria-hidden="true" />
+              </span>
+            </label>
           ))}
-        </select>
-      </label>
+        </div>
+      </fieldset>
       <label className="grid gap-1">
         {t.title}
         <input
