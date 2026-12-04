@@ -9,9 +9,11 @@ export type CollectionQuery = {
   filters: Record<string, string>;
 };
 
+export const DEFAULT_PAGE_SIZE = 12;
+
 export const initialCollectionQuery: CollectionQuery = {
   page: 1,
-  pageSize: 25,
+  pageSize: DEFAULT_PAGE_SIZE,
   q: "",
   filters: {},
 };
@@ -80,7 +82,7 @@ export function parseCollection(
   );
   return {
     page: integer("page", 1, 10_000_000),
-    pageSize: integer("pageSize", 25, 100),
+    pageSize: integer("pageSize", DEFAULT_PAGE_SIZE, 100),
     q,
     sort,
     filters,

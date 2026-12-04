@@ -1,6 +1,6 @@
 # Panel collection contract
 
-Collection requests accept `page` (one-based), `pageSize` (1–100, default 25), `q` (up to 200 characters), and `sort`. A leading minus sign requests descending order. Each endpoint allowlists sort fields and any exact filters it supports. For example, `GET /api/admin/products?page=2&pageSize=10&sort=-price_toman&status=Published` returns the second page of published products ordered by price.
+Collection requests accept `page` (one-based), `pageSize` (1–100, default 12), `q` (up to 200 characters), and `sort`. A leading minus sign requests descending order. Each endpoint allowlists sort fields and any exact filters it supports. For example, `GET /api/admin/products?page=2&pageSize=10&sort=-price_toman&status=Published` returns the second page of published products ordered by price.
 
 Paged responses include `pagination` with `page`, `pageSize`, `total`, and `pageCount`. An empty result has page 1 and page count 0. A page beyond the result set resolves to the last available page. Invalid recognized parameters, repeated recognized parameters, unsupported sort fields and unsupported exact filter values return HTTP 400. Collection HTTP responses carry private, no-store cache headers. Endpoints that previously returned named arrays retain those keys and their existing unpaged response when called without collection parameters.
 

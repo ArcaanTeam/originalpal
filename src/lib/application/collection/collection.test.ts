@@ -40,3 +40,9 @@ it("rejects unknown sort fields, invalid filters, and excessive page sizes", () 
     expect(() => parseCollection(new URLSearchParams(input), config)).toThrow();
   }
 });
+
+it("defaults to twelve rows when page size is omitted", () => {
+  expect(parseCollection(new URLSearchParams(), { sorts: [] }).pageSize).toBe(
+    12,
+  );
+});

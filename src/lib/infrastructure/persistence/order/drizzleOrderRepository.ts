@@ -15,6 +15,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import "server-only";
+import { DEFAULT_PAGE_SIZE } from "@/lib/application/collection/collection";
 import type { CollectionQuery } from "@/lib/application/collection/collection";
 import type {
   AppliedCoupon,
@@ -175,6 +176,7 @@ export class DrizzleOrderRepository
     customerId: string,
     before?: number,
     status?: OrderStatus,
+    limit = DEFAULT_PAGE_SIZE + 1,
   ) {
     return this.db
       .select(adminSummary)
@@ -187,7 +189,7 @@ export class DrizzleOrderRepository
         ),
       )
       .orderBy(desc(orders.number))
-      .limit(26);
+      .limit(limit);
   }
 
   findCustomerOrder(customerId: string, id: string) {

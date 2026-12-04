@@ -22,6 +22,8 @@ test("loads admin collection tables and applies a database-backed page, sort, an
     .getByRole("region", { name: "محصولات", exact: true })
     .filter({ has: page.getByRole("button", { name: "بعدی" }) });
   await assert(table).toBeVisible();
+  await assert(table.getByRole("row")).toHaveCount(13);
+  await assert(collection.getByLabel("تعداد در صفحه")).toHaveValue("12");
   await collection.getByLabel("تعداد در صفحه").selectOption("10");
   await assert(table.getByRole("row")).toHaveCount(11);
   await table

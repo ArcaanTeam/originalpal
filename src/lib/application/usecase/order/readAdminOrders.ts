@@ -1,11 +1,12 @@
 import "server-only";
+import { DEFAULT_PAGE_SIZE } from "@/lib/application/collection/collection";
 import { notFound } from "@/lib/application/errors";
 import type {
   AdminOrderDetail,
   AdminOrderRow,
 } from "@/lib/application/port/order";
 
-const PAGE_SIZE = 25;
+const PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
 export function readAdminOrdersUseCase(
   list: (before: number | undefined, limit: number) => Promise<AdminOrderRow[]>,

@@ -1,3 +1,4 @@
+import { DEFAULT_PAGE_SIZE } from "@/lib/application/collection/collection";
 import { normalizeDigits } from "@/lib/domain/customer/phone";
 
 export type StoreSearchQuery = Record<string, string | string[] | undefined>;
@@ -60,4 +61,4 @@ export function parseStoreSearchOptions(query: StoreSearchQuery = {}) {
 
 export type StoreSearchOptions = ReturnType<typeof parseStoreSearchOptions>;
 
-export const storeCatalogPageSize = 12;
+export const storeCatalogPageSize = DEFAULT_PAGE_SIZE;

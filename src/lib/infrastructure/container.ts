@@ -687,11 +687,13 @@ export const listCustomerOrders = (
   customerId: string,
   before?: number,
   status?: OrderStatus,
+  limit?: number,
 ) =>
   new DrizzleOrderRepository(getDb()).listCustomerOrders(
     customerId,
     before,
     status,
+    limit,
   );
 
 export const readAppliedOrderPayment = (orderId: string) =>

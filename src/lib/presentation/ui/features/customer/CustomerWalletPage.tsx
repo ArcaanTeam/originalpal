@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
+import { DEFAULT_PAGE_SIZE } from "@/lib/application/collection/collection";
 import { readWallet } from "@/lib/infrastructure/container";
 import { readCustomerSession } from "@/lib/infrastructure/customer/customerAuthDependencies";
 import {
@@ -13,7 +14,7 @@ import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { faDateTimeFormatter } from "@/lib/presentation/i18n/faFormatters";
 import CustomerWalletUI from "./CustomerWalletUI";
 
-const pageSize = 25;
+const pageSize = DEFAULT_PAGE_SIZE;
 const maxPage = 50_000;
 const number = new Intl.NumberFormat("fa-IR");
 

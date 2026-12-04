@@ -4,6 +4,8 @@ import { useId, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import {
   collect,
+  DEFAULT_PAGE_SIZE,
+  initialCollectionQuery,
   type CollectionQuery,
   type CollectionValue,
 } from "@/lib/application/collection/collection";
@@ -31,7 +33,6 @@ type Pagination = {
   pageCount: number;
 };
 const format = new Intl.NumberFormat("fa-IR");
-const initial: CollectionQuery = { page: 1, pageSize: 10, q: "", filters: {} };
 const selectClass = "min-h-11 rounded-md border bg-field px-3 text-sm";
 
 export function CollectionTable({
@@ -52,7 +53,7 @@ export function CollectionTable({
     onChange(query: CollectionQuery): void;
   };
 }) {
-  const [local, setLocal] = useState(initial);
+  const [local, setLocal] = useState(initialCollectionQuery);
   const id = useId();
   const query = remote?.query ?? local;
   const setQuery = remote?.onChange ?? setLocal;
@@ -250,7 +251,16 @@ export function CollectionTable({
                 })
               }
             >
-              {[...new Set([10, 25, 50, 100, query.pageSize])]
+              {[
+                ...new Set([
+                  10,
+                  DEFAULT_PAGE_SIZE,
+                  25,
+                  50,
+                  100,
+                  query.pageSize,
+                ]),
+              ]
                 .sort((a, b) => a - b)
                 .map((size) => (
                   <option key={size} value={size}>

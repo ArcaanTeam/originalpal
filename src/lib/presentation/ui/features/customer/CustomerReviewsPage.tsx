@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
+import { DEFAULT_PAGE_SIZE } from "@/lib/application/collection/collection";
 import { listCustomerReviews } from "@/lib/infrastructure/container";
 import { customerFromCookies } from "@/lib/presentation/http/customer/customerFromCookies";
 import { customerSignInHref } from "@/lib/presentation/http/customer/customerSignInHref";
@@ -13,7 +14,7 @@ import ReviewMedia from "@/lib/presentation/ui/features/review/ReviewMedia";
 import ReviewNotesUI from "@/lib/presentation/ui/features/review/ReviewNotesUI";
 import CustomerReviewsUI from "./CustomerReviewsUI";
 
-const pageSize = 25;
+const pageSize = DEFAULT_PAGE_SIZE;
 const maxPage = 50_000;
 const number = new Intl.NumberFormat("fa-IR");
 

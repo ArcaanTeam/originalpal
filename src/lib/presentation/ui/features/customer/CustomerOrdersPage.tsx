@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { DEFAULT_PAGE_SIZE } from "@/lib/application/collection/collection";
 import { ORDER_STATUSES } from "@/lib/domain/order/order";
 import { listCustomerOrders } from "@/lib/infrastructure/container";
 import { readCustomerSession } from "@/lib/infrastructure/customer/customerAuthDependencies";
@@ -37,7 +38,7 @@ export default async function CustomerOrdersPage({
 
   const { before, status } = parseCustomerOrderFilters(query);
   const rows = await listCustomerOrders(customer.id, before, status);
-  const orders = rows.slice(0, 25);
+  const orders = rows.slice(0, DEFAULT_PAGE_SIZE);
   const next = rows.length > orders.length ? orders.at(-1)?.number : undefined;
   const now = new Date();
   return (

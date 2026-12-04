@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
+import { DEFAULT_PAGE_SIZE } from "@/lib/application/collection/collection";
 import {
   listCustomerOrders,
   readCustomerTicketMessages,
@@ -16,7 +17,7 @@ import CustomerTicketForm, { type SubmitTicket } from "./CustomerTicketForm";
 import CustomerTicketReplyForm from "./CustomerTicketReplyForm";
 import CustomerTicketsUI from "./CustomerTicketsUI";
 
-const size = 20;
+const size = DEFAULT_PAGE_SIZE;
 const maxPage = 50_000;
 const number = new Intl.NumberFormat("fa-IR");
 
@@ -43,7 +44,7 @@ export default async function CustomerTicketsPage({
       .data ?? 1;
   const [tickets, orders] = await Promise.all([
     readCustomerTickets(customer.id, (page - 1) * size, size + 1),
-    listCustomerOrders(customer.id),
+    listCustomerOrders(customer.id, undefined, undefined, 25),
   ]);
   const visible = tickets.slice(0, size);
   const ids = visible.map(({ id }) => id);
@@ -106,7 +107,7 @@ export default async function CustomerTicketsPage({
       }))}
       form={
         <CustomerTicketForm
-          orders={orders.slice(0, 25).map((order) => ({
+          orders={orders.map((order) => ({
             id: order.id,
             label: orderLabel(order.number),
           }))}

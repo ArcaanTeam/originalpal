@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useState } from "react";
-import type { CollectionQuery } from "@/lib/application/collection/collection";
+import { initialCollectionQuery } from "@/lib/application/collection/collection";
 import type { CatalogProductDetails } from "@/lib/application/port/productCatalogDetails";
 import useGetAdminProduct from "@/lib/presentation/data/feature/product/useGetAdminProduct";
 import useGetAdminProducts, {
@@ -30,12 +30,7 @@ const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({
 }));
 
 function AdminProductsList() {
-  const [query, setQuery] = useState<CollectionQuery>({
-    page: 1,
-    pageSize: 25,
-    q: "",
-    filters: {},
-  });
+  const [query, setQuery] = useState(initialCollectionQuery);
   const deferred = useDeferredValue(query);
   const { products, succeed, retry, pagination, pending } =
     useGetAdminProducts(deferred);
