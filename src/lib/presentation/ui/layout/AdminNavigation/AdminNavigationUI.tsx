@@ -18,7 +18,7 @@ export default function AdminNavigationUI({
             {label}
           </p>
           <ul className="mt-1 grid gap-1">
-            {links.map(({ href, label }) => (
+            {links.map(({ href, label, icon: Icon }) => (
               <li key={href}>
                 <Link
                   href={href}
@@ -26,8 +26,9 @@ export default function AdminNavigationUI({
                     activeAdminLink(pathname, href) ? "page" : undefined
                   }
                   onNavigate={onNavigate}
-                  className="flex min-h-11 items-center rounded-lg px-3 text-sm hover:bg-hover focus-visible:outline-ring aria-[current=page]:bg-brand/15 aria-[current=page]:font-bold aria-[current=page]:text-brand"
+                  className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm hover:bg-hover focus-visible:outline-ring aria-[current=page]:bg-brand/15 aria-[current=page]:font-bold aria-[current=page]:text-brand"
                 >
+                  <Icon aria-hidden="true" className="size-4 shrink-0" />
                   {label}
                 </Link>
               </li>

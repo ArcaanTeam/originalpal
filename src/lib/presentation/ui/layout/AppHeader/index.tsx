@@ -34,7 +34,6 @@ export interface AppHeaderUIProps {
     navAriaLabel: string;
   };
   username: string;
-  usernameInitial: string;
   filesHref: string;
   profileHref: string;
   adminUsersHref: string;
@@ -98,8 +97,8 @@ function AccountMenu(
         aria-label={props.translations.accountMenu}
       >
         <Avatar className={cn("size-9", props.avatarClassName)}>
-          <AvatarFallback className="bg-transparent text-sm font-semibold text-foreground">
-            {props.usernameInitial}
+          <AvatarFallback className="bg-transparent text-foreground">
+            <UserRound className="size-5" aria-hidden="true" />
           </AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>

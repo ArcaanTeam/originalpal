@@ -37,6 +37,13 @@ export interface AdminProductsUIProps {
     string
   >;
   rows: AdminProductRowView[];
+  filters: {
+    query: string;
+    status: string;
+    statusOptions: { value: string; label: string }[];
+    setQuery(value: string): void;
+    setStatus(value: string): void;
+  };
   succeed: boolean | null;
   onClickRetry: () => void;
 }
@@ -44,6 +51,7 @@ export interface AdminProductsUIProps {
 export default function AdminProductsUI({
   translations: t,
   rows,
+  filters,
   succeed,
   onClickRetry,
 }: AdminProductsUIProps) {
@@ -96,6 +104,35 @@ export default function AdminProductsUI({
           </Link>
         </div>
       </header>
+      {succeed && (
+        <div className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4">
+          <label className="grid min-w-0 flex-1 basis-56 gap-2 text-sm">
+            جست‌وجوی محصولات
+            <Input
+              type="search"
+              value={filters.query}
+              onChange={(event) => filters.setQuery(event.target.value)}
+              placeholder="نام، کد کالا یا نشانی محصول"
+              className="min-h-11"
+            />
+          </label>
+          <label className="grid gap-2 text-sm">
+            {t.status}
+            <select
+              value={filters.status}
+              onChange={(event) => filters.setStatus(event.target.value)}
+              className="min-h-11 rounded-md border bg-field px-3"
+            >
+              <option value="">همه وضعیت‌ها</option>
+              {filters.statusOptions.map(({ value, label }) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
       {succeed === null && <p role="status">{t.loading}</p>}
       {succeed === false && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
@@ -107,11 +144,13 @@ export default function AdminProductsUI({
       )}
       {succeed && rows.length === 0 && (
         <p className="rounded-xl border border-dashed bg-card p-8 text-center text-muted-foreground">
-          {t.empty}
+          {filters.query.trim() || filters.status
+            ? "محصولی با این فیلترها پیدا نشد."
+            : t.empty}
         </p>
       )}
       {succeed && rows.length > 0 && (
-        <div className="overflow-hidden rounded-xl border bg-card">
+        <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm max-md:hidden">
             <thead className="bg-muted/50 text-muted-foreground">
               <tr>

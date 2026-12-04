@@ -56,12 +56,35 @@ test("mobile staff drawer restores focus and follows catalog navigation", async 
   );
   await login(page, "/admin/products", "admin", adminPassword!);
   await expect(page).toHaveURL(/\/admin\/products$/);
+  const account = page.getByRole("button", { name: "منوی حساب کاربری" });
+  await expect(account.locator("svg.lucide-user-round")).toBeVisible();
+  await page
+    .getByRole("searchbox", { name: "جست‌وجوی محصولات" })
+    .fill("PREVIEW-۰۰۱");
+  await expect(page.getByRole("heading", { name: /Soundcore/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Buds/ })).toHaveCount(0);
+  await page
+    .getByRole("combobox", { name: "وضعیت", exact: true })
+    .selectOption("Draft");
+  await expect(page.getByText("محصولی با این فیلترها پیدا نشد.")).toBeVisible();
   const menu = page.getByRole("button", { name: "منوی مدیریت" });
   await menu.click();
   const drawer = page.getByRole("dialog", { name: "مدیریت اورجینال‌پل" });
   await expect(
     drawer.getByRole("link", { name: "محصولات", exact: true }),
   ).toHaveAttribute("aria-current", "page");
+  await expect(
+    drawer.getByRole("link", { name: "محصولات", exact: true }).locator("svg"),
+  ).toBeVisible();
+  const closedOffset = await drawer.evaluate((element) => {
+    element.style.transition = "none";
+    element.setAttribute("data-starting-style", "");
+    const offset = Number.parseFloat(getComputedStyle(element).translate);
+    element.removeAttribute("data-starting-style");
+    element.style.removeProperty("transition");
+    return offset;
+  });
+  expect(closedOffset).toBeGreaterThan(0);
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
   await expect(menu).toBeFocused();

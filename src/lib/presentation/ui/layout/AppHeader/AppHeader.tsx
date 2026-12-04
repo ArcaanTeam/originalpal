@@ -1,17 +1,12 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { FolderUp, House, Users } from "lucide-react";
+import { FolderUp, House, UserRound, Users } from "lucide-react";
 import { Permission } from "@/lib/domain/auth/permission";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { useAuthSession } from "@/lib/presentation/ui/auth/use-auth-session";
 import { useLogout } from "@/lib/presentation/ui/auth/use-logout";
 import { usePermissions } from "@/lib/presentation/ui/auth/use-permissions";
-import { usernameInitial } from "@/lib/presentation/ui/auth/username-initial";
-import {
-  Avatar,
-  AvatarFallback,
-} from "@/lib/presentation/ui/components/ui/avatar";
 import AdminNavigation from "@/lib/presentation/ui/layout/AdminNavigation/AdminNavigation";
 import type { MobileNavTabView } from "@/lib/presentation/ui/layout/MobileNav";
 import {
@@ -53,7 +48,6 @@ export default function AppHeader() {
   }
 
   const admin = pathname === "/admin" || pathname.startsWith("/admin/");
-  const initial = usernameInitial(user.username);
   const labels: Record<MobileNavItemId, string> = {
     home: navCopy.home,
     files: navCopy.files,
@@ -64,13 +58,7 @@ export default function AppHeader() {
     home: <House aria-hidden="true" />,
     files: <FolderUp aria-hidden="true" />,
     users: <Users aria-hidden="true" />,
-    profile: (
-      <Avatar className="size-6">
-        <AvatarFallback className="bg-brand/15 text-[10px] font-semibold text-brand">
-          {initial}
-        </AvatarFallback>
-      </Avatar>
-    ),
+    profile: <UserRound aria-hidden="true" />,
   };
   const tabs: MobileNavTabView[] = mobileNavItems({ canManageUsers }).map(
     (item) => ({ ...item, label: labels[item.id], icon: icons[item.id] }),
@@ -90,7 +78,6 @@ export default function AppHeader() {
         navAriaLabel: navCopy.ariaLabel,
       }}
       username={user.username}
-      usernameInitial={initial}
       filesHref="/files"
       profileHref="/profile"
       adminUsersHref="/admin/users"
