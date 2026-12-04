@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import type { CatalogProductDetails } from "@/lib/application/port/productCatalogDetails";
 import useGetAdminProduct from "@/lib/presentation/data/feature/product/useGetAdminProduct";
 import useGetAdminProducts, {
   type AdminProductDto,
@@ -11,6 +12,7 @@ import useSaveAdminProduct from "@/lib/presentation/data/feature/product/useSave
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { Button } from "@/lib/presentation/ui/components/ui/button";
 import ProductDetailUI from "@/lib/presentation/ui/features/commerce/ProductDetailUI";
+import StoreProductGallery from "@/lib/presentation/ui/features/commerce/StoreProductGallery";
 import AdminProductsUI, { ProductFormUI, type ProductFormView } from "./index";
 
 const dictionary = getDictionary();
@@ -103,6 +105,9 @@ function AdminProductEditor({ product }: { product?: AdminProductDto }) {
       isSaving={isSaving}
       title={original ? labels.edit : labels.create}
       saveLabel={original ? labels.saveChanges : labels.save}
+      catalogHref={
+        original ? `/admin/products/${original.id}/catalog` : undefined
+      }
       seoHref={
         original
           ? `/admin/products/${encodeURIComponent(original.id)}/seo`
@@ -142,20 +147,95 @@ function AdminProductEditor({ product }: { product?: AdminProductDto }) {
   );
 }
 
+type CatalogPreview = Pick<
+  CatalogProductDetails,
+  "gallery" | "specifications" | "variants"
+> & { brand?: string };
+
 function AdminProductDetails({
   productId,
   mode,
+  catalogPreview,
 }: {
+  catalogPreview?: CatalogPreview;
   productId: string;
   mode: "edit" | "preview";
 }) {
   const { product, isLoading, notFound, retry } = useGetAdminProduct(productId);
   if (product && mode === "preview") {
+    const images = [
+      ...new Map(
+        [
+          ...(product.image ? [product.image] : []),
+          ...(catalogPreview?.gallery ?? []),
+        ].map((image) => [image.url, image]),
+      ).values(),
+    ];
     return (
       <ProductDetailUI
         translations={dictionary.store}
         backHref={`/admin/products/${encodeURIComponent(productId)}/edit`}
         backLabel={labels.backToEdit}
+        gallery={
+          images.length ? <StoreProductGallery images={images} /> : undefined
+        }
+        brandLink={
+          catalogPreview?.brand && (
+            <p className="text-sm font-semibold text-[#087e68]">
+              {catalogPreview.brand}
+            </p>
+          )
+        }
+        specifications={
+          catalogPreview && (
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              {catalogPreview.specifications.length > 0 && (
+                <section
+                  className="rounded-xl border bg-white p-4"
+                  aria-label="ویژگی‌های محصول"
+                >
+                  <h2 className="font-bold">ویژگی‌های محصول</h2>
+                  <dl className="mt-3 space-y-3">
+                    {catalogPreview.specifications.map(
+                      ({ key, label, value }) => (
+                        <div key={key} className="grid gap-1">
+                          <dt className="text-sm text-[#68756e]">{label}</dt>
+                          <dd>{value}</dd>
+                        </div>
+                      ),
+                    )}
+                  </dl>
+                </section>
+              )}
+              {catalogPreview.variants.length > 0 && (
+                <section
+                  className="rounded-xl border bg-white p-4"
+                  aria-label="مدل‌ها و قیمت‌ها"
+                >
+                  <h2 className="font-bold">مدل‌ها و قیمت‌ها</h2>
+                  <ul className="mt-3 space-y-3">
+                    {catalogPreview.variants.map(
+                      ({ sku, optionLabel, priceToman }) => (
+                        <li
+                          key={sku}
+                          className="flex flex-wrap justify-between gap-2"
+                        >
+                          <span>
+                            {optionLabel} · <bdi>{sku}</bdi>
+                          </span>
+                          <span>
+                            {priceFormatter.format(priceToman)}{" "}
+                            {dictionary.store.toman}
+                          </span>
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                </section>
+              )}
+            </div>
+          )
+        }
         previewNotice={`${labels.savedPreview} · ${statusLabels[product.status]}`}
         product={{
           name: product.name,
@@ -188,11 +268,22 @@ function AdminProductDetails({
 }
 
 type AdminProductsPageProps =
-  { mode: "list" | "create" } | { mode: "edit" | "preview"; productId: string };
+  | { mode: "list" | "create" }
+  | {
+      mode: "edit" | "preview";
+      productId: string;
+      catalogPreview?: CatalogPreview;
+    };
 
 export default function AdminProductsPage(props: AdminProductsPageProps) {
   if (props.mode === "preview") {
-    return <AdminProductDetails mode="preview" productId={props.productId} />;
+    return (
+      <AdminProductDetails
+        mode="preview"
+        productId={props.productId}
+        catalogPreview={props.catalogPreview}
+      />
+    );
   }
 
   return (

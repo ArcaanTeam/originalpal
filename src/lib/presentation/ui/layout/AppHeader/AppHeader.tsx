@@ -12,6 +12,7 @@ import {
   Avatar,
   AvatarFallback,
 } from "@/lib/presentation/ui/components/ui/avatar";
+import AdminNavigation from "@/lib/presentation/ui/layout/AdminNavigation/AdminNavigation";
 import type { MobileNavTabView } from "@/lib/presentation/ui/layout/MobileNav";
 import {
   activeMobileNavItem,
@@ -51,6 +52,7 @@ export default function AppHeader() {
     return null;
   }
 
+  const admin = pathname === "/admin" || pathname.startsWith("/admin/");
   const initial = usernameInitial(user.username);
   const labels: Record<MobileNavItemId, string> = {
     home: navCopy.home,
@@ -98,7 +100,8 @@ export default function AppHeader() {
         void logout();
       }}
       mobileTitle={activeTab ? labels[activeTab] : dictionary.metadata.title}
-      mobileTabs={tabs}
+      mobileTabs={admin ? null : tabs}
+      mobileMenu={admin ? <AdminNavigation mobile /> : undefined}
       activeMobileTab={activeTab}
     />
   );

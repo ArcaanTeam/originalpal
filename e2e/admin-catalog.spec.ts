@@ -1,0 +1,220 @@
+import { randomUUID } from "node:crypto";
+import { expect, test, type Page } from "@playwright/test";
+
+const adminPassword = process.env.PLAYWRIGHT_PREVIEW_ADMIN_PASSWORD;
+const fixtureProduct = "764e1eb0-ad49-4a87-8f92-200000000001";
+
+async function login(
+  page: Page,
+  target: string,
+  username: string,
+  password: string,
+) {
+  await page.goto(target);
+  await expect(page).toHaveURL(/\/login\?redirectTo=/);
+  await page.getByLabel("نام کاربری").fill(username);
+  await page.getByLabel("رمز عبور").fill(password);
+  await page.getByRole("button", { name: "ورود", exact: true }).click();
+}
+
+test("staff without catalog permissions cannot open catalog pages or change inventory", async ({
+  page,
+}) => {
+  test.skip(!adminPassword, "Requires the seeded reviewer stack");
+  await login(
+    page,
+    "/admin/products",
+    "preview-member",
+    "OriginalPalPreviewMember!",
+  );
+  await expect(page).toHaveURL(/\/403$/);
+  for (const route of [
+    "/admin/brands",
+    "/admin/attributes",
+    `/admin/products/${fixtureProduct}/catalog`,
+  ]) {
+    await page.goto(route);
+    await expect(page).toHaveURL(/\/403$/);
+  }
+  const rejected = await page.request.post("/api/admin/inventory", {
+    data: {
+      id: randomUUID(),
+      variantId: fixtureProduct,
+      delta: 1,
+      reason: "بازشماری",
+    },
+  });
+  expect(rejected.status()).toBe(403);
+});
+
+test("mobile staff drawer restores focus and follows catalog navigation", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "mobile" || !adminPassword,
+    "Requires the seeded mobile reviewer stack",
+  );
+  await login(page, "/admin/products", "admin", adminPassword!);
+  await expect(page).toHaveURL(/\/admin\/products$/);
+  const menu = page.getByRole("button", { name: "منوی مدیریت" });
+  await menu.click();
+  const drawer = page.getByRole("dialog", { name: "مدیریت اورجینال‌پل" });
+  await expect(
+    drawer.getByRole("link", { name: "محصولات", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await drawer.getByRole("link", { name: "برندها", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/brands$/);
+  await expect(drawer).toBeHidden();
+  await expect(
+    page.getByRole("heading", { name: "مدیریت برندها" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+});
+
+test("publishes an edited draft and sells the newly stocked variant", async ({
+  page,
+  browser,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "desktop" ||
+      !adminPassword ||
+      process.env.PLAYWRIGHT_RUN_STORE_MUTATIONS !== "1",
+    "Requires disposable reviewer data",
+  );
+  test.setTimeout(90_000);
+  const suffix = randomUUID().slice(0, 8);
+  const slug = `catalog-review-${suffix}`;
+  const name = `اسپیکر سفری ${suffix}`;
+  const sku = `REVIEW-${suffix}`;
+  const model = "رنگ آبی نفتی";
+  const reason = `رسید انبار اسپیکر سفری ${suffix}`;
+  await login(page, "/admin/products/new", "admin", adminPassword!);
+  await expect(page).toHaveURL(/\/admin\/products\/new$/);
+  await page.getByLabel("نام محصول", { exact: true }).fill(name);
+  await page.getByLabel("کد کالا (SKU)").fill(sku);
+  await page.getByLabel("نشانی محصول").fill(slug);
+  await page.getByLabel("قیمت (تومان)").fill("3600000");
+  await page
+    .getByLabel("توضیحات")
+    .fill("اسپیکر ضدآب مناسب سفر با کابل USB-C در بسته.");
+  const created = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/api/admin/products" &&
+      response.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "ذخیره پیش‌نویس" }).click();
+  const result = await created;
+  expect(result.status()).toBe(201);
+  const { id } = await result.json();
+  const staffNav = page.getByRole("navigation", { name: "ناوبری مدیریت" });
+  await expect(
+    staffNav.getByRole("link", { name: "محصولات", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+
+  await page.goto("/admin/brands");
+  const brand = page.locator("form").filter({
+    has: page.getByRole("heading", { name: "برند جدید", exact: true }),
+  });
+  await brand.getByLabel("شناسه برند").fill(slug);
+  await brand.getByLabel("نام برند").fill(`آوای سفر ${suffix}`);
+  await brand.getByRole("button", { name: "ذخیره برند" }).click();
+  await expect(brand.getByRole("status")).toHaveText("برند ذخیره شد.");
+
+  await page.goto(`/admin/products/${id}/catalog`);
+  await page.getByLabel("برند محصول").selectOption(slug);
+  await page.getByRole("button", { name: "افزودن تصویر" }).click();
+  await page.getByLabel("نشانی تصویر").fill("/preview-products/jbl-go-4.webp");
+  await page.getByLabel("متن جایگزین").fill("نمای روبه‌روی اسپیکر سفری آبی");
+  await page.getByRole("button", { name: "افزودن ویژگی" }).click();
+  await page.getByLabel("شناسه ویژگی").fill("ip-rating");
+  await page.getByLabel("عنوان ویژگی").fill("مقاومت در برابر آب");
+  await page.getByLabel("مقدار ویژگی").fill("IP67");
+  await page.getByLabel("در فیلترهای فروشگاه نمایش داده شود").check();
+  await page.getByRole("button", { name: "افزودن مدل" }).click();
+  await page.getByLabel("کد مدل").fill(`${sku}-BLUE`);
+  await page.getByLabel("نام مدل").fill(model);
+  await page.getByLabel("قیمت مدل (تومان)").fill("3900000");
+  await page.getByRole("button", { name: "ذخیره جزئیات کاتالوگ" }).click();
+  await expect(page.getByRole("status")).toHaveText("جزئیات محصول ذخیره شد.");
+
+  await page.goto(`/admin/products/${id}/preview`);
+  await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: "نمای روبه‌روی اسپیکر سفری آبی" }),
+  ).toBeVisible();
+  await expect(page.getByText("IP67", { exact: true })).toBeVisible();
+  await expect(page.getByText(new RegExp(model))).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
+  const shopper = await browser.newPage();
+  try {
+    await shopper.goto(`/store/product/${slug}`);
+    await expect(
+      shopper.locator('meta[name="robots"]').first(),
+    ).toHaveAttribute("content", /noindex/);
+    const assigned = await page.request.put("/api/admin/categories", {
+      data: {
+        categoryId: "764e1eb0-ad49-4a87-8f92-100000000004",
+        productId: id,
+        assigned: true,
+      },
+    });
+    expect(assigned.ok()).toBe(true);
+    await page.goto(`/admin/products/${id}/edit`);
+    await page.getByLabel("وضعیت", { exact: true }).selectOption("Published");
+    await page.getByRole("button", { name: "ذخیره تغییرات" }).click();
+    await expect(page).toHaveURL(/\/admin\/products$/);
+
+    await shopper.goto(`/store/product/${slug}`);
+    const variant = shopper.getByLabel("انتخاب مدل");
+    const variantId = (await variant.selectOption({ label: model }))[0];
+    const add = shopper.getByRole("button", { name: "افزودن به سبد خرید" });
+    await expect(add).toHaveCount(0);
+
+    await page.goto("/admin/inventory");
+    await page.getByLabel("محصول (کد کالا)").selectOption(variantId);
+    await page.getByLabel("تغییر تعداد").fill("5");
+    await page.getByLabel("دلیل تغییر").fill(reason);
+    await page.getByRole("button", { name: "ثبت تغییر موجودی" }).click();
+    await expect(page.getByText(reason, { exact: true })).toBeVisible();
+
+    await shopper.goto(
+      `/store/search?q=${suffix}&brand=${slug}&spec=ip-rating%3AIP67&stock=1`,
+    );
+    await expect(
+      shopper.getByRole("heading", { name, exact: true }),
+    ).toBeVisible();
+    await shopper.goto(`/store/product/${slug}`);
+    await variant.selectOption({ label: model });
+    const cartResponse = shopper.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === "/api/store/cart" &&
+        response.request().method() === "PUT",
+    );
+    await add.click();
+    expect((await cartResponse).ok()).toBe(true);
+
+    await shopper.goto("/store/checkout/shipping");
+    await shopper.getByLabel("استان", { exact: true }).fill("تهران");
+    await shopper.getByLabel("شهر", { exact: true }).fill("تهران");
+    const quote = shopper.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === "/api/store/checkout/shipping" &&
+        response.request().method() === "POST",
+    );
+    await shopper.getByRole("button", { name: "محاسبه هزینه ارسال" }).click();
+    const shipping = await quote;
+    expect(shipping.ok()).toBe(true);
+    expect(Number((await shipping.json()).itemsTotalToman)).toBe(3900000);
+  } finally {
+    await shopper.close();
+  }
+});

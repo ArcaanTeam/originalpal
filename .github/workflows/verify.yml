@@ -99,14 +99,16 @@ jobs:
             cat "$RUNNER_TEMP/originalpal-live.log"
             exit 1
           fi
-      - name: Exercise storefront journeys through the reviewer preview
+      - name: Exercise storefront and admin journeys through the reviewer preview
         env:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:3100
           PLAYWRIGHT_RUN_STORE_MUTATIONS: "1"
         run: |
           otp=$(docker compose --env-file .env.live -f compose.live.yaml exec -T app printenv PREVIEW_CUSTOMER_OTP)
           test "${#otp}" -eq 6
-          PLAYWRIGHT_PREVIEW_OTP="$otp" pnpm test:e2e --workers=2
+          admin_password=$(docker compose --env-file .env.live -f compose.live.yaml exec -T app printenv ADMIN_PASSWORD)
+          test -n "$admin_password"
+          PLAYWRIGHT_PREVIEW_ADMIN_PASSWORD="$admin_password" PLAYWRIGHT_PREVIEW_OTP="$otp" pnpm test:e2e --workers=2
       - name: Verify that restarting the preview retains data
         run: |
           fingerprint() {

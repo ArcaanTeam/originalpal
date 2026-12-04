@@ -43,6 +43,7 @@ export interface AppHeaderUIProps {
   onClickLogout: () => void;
   /** Page title for the mobile top bar. */
   mobileTitle: string;
+  mobileMenu?: React.ReactNode;
   /** Bottom tab bar; omitted on pages without one. */
   mobileTabs: MobileNavTabView[] | null;
   activeMobileTab: MobileNavItemId | null;
@@ -60,9 +61,10 @@ export default function AppHeaderUI(props: AppHeaderUIProps) {
 
       <FloatingContainerUI variant="header">
         <div className="flex h-12 w-full items-center gap-3 bg-card ps-5 pe-3">
-          <h1 className="min-w-0 flex-1 truncate text-base font-semibold tracking-tight">
+          {props.mobileMenu}
+          <p className="min-w-0 flex-1 truncate text-base font-semibold tracking-tight">
             {props.mobileTitle}
-          </h1>
+          </p>
           <AccountMenu {...props} avatarClassName="size-8" />
         </div>
       </FloatingContainerUI>

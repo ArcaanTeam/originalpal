@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import bcrypt from "bcryptjs";
 import pg from "pg";
 import { formatDatabaseError } from "./db-diagnostics.mjs";
 
@@ -308,155 +309,164 @@ try {
     }
   }
 
-  const galleryExamples = [
-    [
-      0,
-      [
-        ["soundcore-q20i-front", "نمای سه‌ربع هدفون مشکی Soundcore Q20i"],
-        [
-          "soundcore-q20i-controls",
-          "نمای دکمه‌ها و درگاه شارژ هدفون Soundcore Q20i",
-        ],
-        ["soundcore-q20i-folded", "هدفون Soundcore Q20i در حالت تاشده"],
-      ],
-    ],
-    [1, [["redmi-buds-5", "هندزفری مشکی ردمی Buds 5 در محفظه شارژ"]]],
-    [2, [["jbl-go-4", "نمای روبه‌روی اسپیکر آبی جی‌بی‌ال Go 4"]]],
-    [3, [["anker-nano-30w", "شارژر دیواری سفید انکر Nano با درگاه USB-C"]]],
-  ];
-  for (const [product, gallery] of galleryExamples) {
-    if (!catalog[product]) continue;
-    for (const [position, [filename, alt]] of gallery.entries()) {
-      await db.query(
-        "INSERT INTO product_gallery_images (product_id,position,url,alt) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING",
-        [
-          catalog[product].id,
-          position,
-          `/preview-products/${filename}.webp`,
-          alt,
-        ],
-      );
-    }
-  }
-
   const catalogBySlug = new Map(
     catalog.filter(Boolean).map((product) => [product.slug, product]),
   );
-  const brandExamples = [
-    ["soundcore", "ساندکور", ["soundcore-q20i"]],
-    ["redmi", "ردمی", ["redmi-buds-5"]],
-    ["jbl", "جی‌بی‌ال", ["jbl-go-4"]],
-    ["anker", "انکر", ["anker-nano-30w", "anker-nano-65w"]],
-    ["xiaomi", "شیائومی", ["xiaomi-power-bank-10000"]],
-    ["ugreen", "یوگرین", ["ugreen-usbc-cable", "ugreen-aluminum-laptop-stand"]],
-    ["logitech", "لاجیتک", ["logitech-m350s"]],
-    ["baseus", "باسئوس", ["baseus-laptop-stand", "baseus-gan-45w"]],
-    ["hario", "هاریو", ["hario-v60-02"]],
-    ["timemore", "تایم‌مور", ["timemore-c2"]],
-    ["sony", "سونی", ["sony-wh-ch520"]],
-    ["sandisk", "سن‌دیسک", ["sandisk-ultra-dual-64"]],
-    ["razer", "ریزر", ["razer-deathadder-essential"]],
-  ];
-  const featuredBrands = [
-    "sony",
-    "anker",
-    "soundcore",
-    "jbl",
-    "logitech",
-    "ugreen",
-  ];
-  for (const [slug, name, products] of brandExamples) {
-    const position = featuredBrands.indexOf(slug);
-    await db.query(
-      `INSERT INTO brands (slug,name,featured_position) VALUES ($1,$2,$3)
+  const { rowCount: firstCatalogSeed } = await db.query(
+    "INSERT INTO preview_fixture_runs (key) VALUES ('editable-catalog-v1') ON CONFLICT DO NOTHING",
+  );
+  if (firstCatalogSeed) {
+    const galleryExamples = [
+      [
+        0,
+        [
+          ["soundcore-q20i-front", "نمای سه‌ربع هدفون مشکی Soundcore Q20i"],
+          [
+            "soundcore-q20i-controls",
+            "نمای دکمه‌ها و درگاه شارژ هدفون Soundcore Q20i",
+          ],
+          ["soundcore-q20i-folded", "هدفون Soundcore Q20i در حالت تاشده"],
+        ],
+      ],
+      [1, [["redmi-buds-5", "هندزفری مشکی ردمی Buds 5 در محفظه شارژ"]]],
+      [2, [["jbl-go-4", "نمای روبه‌روی اسپیکر آبی جی‌بی‌ال Go 4"]]],
+      [3, [["anker-nano-30w", "شارژر دیواری سفید انکر Nano با درگاه USB-C"]]],
+    ];
+    for (const [product, gallery] of galleryExamples) {
+      if (!catalog[product]) continue;
+      for (const [position, [filename, alt]] of gallery.entries()) {
+        await db.query(
+          "INSERT INTO product_gallery_images (product_id,position,url,alt) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING",
+          [
+            catalog[product].id,
+            position,
+            `/preview-products/${filename}.webp`,
+            alt,
+          ],
+        );
+      }
+    }
+
+    const brandExamples = [
+      ["soundcore", "ساندکور", ["soundcore-q20i"]],
+      ["redmi", "ردمی", ["redmi-buds-5"]],
+      ["jbl", "جی‌بی‌ال", ["jbl-go-4"]],
+      ["anker", "انکر", ["anker-nano-30w", "anker-nano-65w"]],
+      ["xiaomi", "شیائومی", ["xiaomi-power-bank-10000"]],
+      [
+        "ugreen",
+        "یوگرین",
+        ["ugreen-usbc-cable", "ugreen-aluminum-laptop-stand"],
+      ],
+      ["logitech", "لاجیتک", ["logitech-m350s"]],
+      ["baseus", "باسئوس", ["baseus-laptop-stand", "baseus-gan-45w"]],
+      ["hario", "هاریو", ["hario-v60-02"]],
+      ["timemore", "تایم‌مور", ["timemore-c2"]],
+      ["sony", "سونی", ["sony-wh-ch520"]],
+      ["sandisk", "سن‌دیسک", ["sandisk-ultra-dual-64"]],
+      ["razer", "ریزر", ["razer-deathadder-essential"]],
+    ];
+    const featuredBrands = [
+      "sony",
+      "anker",
+      "soundcore",
+      "jbl",
+      "logitech",
+      "ugreen",
+    ];
+    for (const [slug, name, products] of brandExamples) {
+      const position = featuredBrands.indexOf(slug);
+      await db.query(
+        `INSERT INTO brands (slug,name,featured_position) VALUES ($1,$2,$3)
        ON CONFLICT (slug) DO UPDATE SET featured_position=EXCLUDED.featured_position
        WHERE brands.name=EXCLUDED.name AND brands.featured_position IS NULL AND EXCLUDED.featured_position IS NOT NULL`,
-      [slug, name, position < 0 ? null : position],
-    );
-    for (const productSlug of products) {
-      const product = catalogBySlug.get(productSlug);
-      if (!product) continue;
-      await db.query(
-        "INSERT INTO product_brands (product_id,brand_slug) VALUES ($1,$2) ON CONFLICT DO NOTHING",
-        [product.id, slug],
+        [slug, name, position < 0 ? null : position],
       );
+      for (const productSlug of products) {
+        const product = catalogBySlug.get(productSlug);
+        if (!product) continue;
+        await db.query(
+          "INSERT INTO product_brands (product_id,brand_slug) VALUES ($1,$2) ON CONFLICT DO NOTHING",
+          [product.id, slug],
+        );
+      }
     }
-  }
 
-  const specificationExamples = [
-    [
-      "soundcore-q20i",
+    const specificationExamples = [
       [
-        ["wear-style", "نوع قرارگیری", "دورگوشی"],
-        ["wireless", "اتصال بی‌سیم", "بلوتوث با اتصال هم‌زمان به دو دستگاه"],
-        ["battery", "شارژدهی", "تا ۶۰ ساعت با حذف نویز خاموش"],
-        ["noise-cancellation", "حذف نویز فعال", "دارد"],
-        ["charging", "درگاه شارژ", "USB-C"],
+        "soundcore-q20i",
+        [
+          ["wear-style", "نوع قرارگیری", "دورگوشی"],
+          ["wireless", "اتصال بی‌سیم", "بلوتوث با اتصال هم‌زمان به دو دستگاه"],
+          ["battery", "شارژدهی", "تا ۶۰ ساعت با حذف نویز خاموش"],
+          ["noise-cancellation", "حذف نویز فعال", "دارد"],
+          ["charging", "درگاه شارژ", "USB-C"],
+        ],
       ],
-    ],
-    [
-      "sony-wh-ch520",
       [
-        ["wear-style", "نوع قرارگیری", "روگوشی"],
-        ["wireless", "اتصال بی‌سیم", "بلوتوث با اتصال هم‌زمان به دو دستگاه"],
-        ["battery", "شارژدهی", "تا ۵۰ ساعت"],
-        ["noise-cancellation", "حذف نویز فعال", "ندارد"],
-        ["charging", "درگاه شارژ", "USB-C"],
-        ["weight", "وزن", "حدود ۱۴۷ گرم"],
+        "sony-wh-ch520",
+        [
+          ["wear-style", "نوع قرارگیری", "روگوشی"],
+          ["wireless", "اتصال بی‌سیم", "بلوتوث با اتصال هم‌زمان به دو دستگاه"],
+          ["battery", "شارژدهی", "تا ۵۰ ساعت"],
+          ["noise-cancellation", "حذف نویز فعال", "ندارد"],
+          ["charging", "درگاه شارژ", "USB-C"],
+          ["weight", "وزن", "حدود ۱۴۷ گرم"],
+        ],
       ],
-    ],
-    [
-      "redmi-buds-5",
       [
-        ["wear-style", "نوع قرارگیری", "داخل گوش"],
-        ["wireless", "اتصال بی‌سیم", "بلوتوث"],
-        ["battery", "شارژدهی", "تا ۴۰ ساعت همراه محفظه شارژ"],
-        ["noise-cancellation", "حذف نویز فعال", "دارد، همراه حالت شفافیت"],
-        ["charging", "درگاه شارژ", "USB-C"],
+        "redmi-buds-5",
+        [
+          ["wear-style", "نوع قرارگیری", "داخل گوش"],
+          ["wireless", "اتصال بی‌سیم", "بلوتوث"],
+          ["battery", "شارژدهی", "تا ۴۰ ساعت همراه محفظه شارژ"],
+          ["noise-cancellation", "حذف نویز فعال", "دارد، همراه حالت شفافیت"],
+          ["charging", "درگاه شارژ", "USB-C"],
+        ],
       ],
-    ],
-    [
-      "anker-nano-30w",
       [
-        ["output", "حداکثر توان خروجی", "۳۰ وات"],
-        ["ports", "درگاه خروجی", "یک درگاه USB-C"],
-        ["protocol", "فناوری شارژ", "USB Power Delivery"],
+        "anker-nano-30w",
+        [
+          ["output", "حداکثر توان خروجی", "۳۰ وات"],
+          ["ports", "درگاه خروجی", "یک درگاه USB-C"],
+          ["protocol", "فناوری شارژ", "USB Power Delivery"],
+        ],
       ],
-    ],
-    [
-      "baseus-gan-45w",
       [
-        ["output", "حداکثر توان خروجی", "۴۵ وات"],
-        ["ports", "درگاه خروجی", "دو درگاه USB-C"],
-        ["protocol", "فناوری شارژ", "USB Power Delivery"],
+        "baseus-gan-45w",
+        [
+          ["output", "حداکثر توان خروجی", "۴۵ وات"],
+          ["ports", "درگاه خروجی", "دو درگاه USB-C"],
+          ["protocol", "فناوری شارژ", "USB Power Delivery"],
+        ],
       ],
-    ],
-  ];
-  const filterableSpecifications = new Set([
-    "wear-style",
-    "wireless",
-    "noise-cancellation",
-    "charging",
-    "output",
-    "ports",
-  ]);
-  for (const [slug, specifications] of specificationExamples) {
-    const product = catalogBySlug.get(slug);
-    if (!product) continue;
-    for (const [position, [key, label, value]] of specifications.entries()) {
-      await db.query(
-        `INSERT INTO product_specifications (product_id,key,label,value,position,filterable) VALUES ($1,$2,$3,$4,$5,$6)
+    ];
+    const filterableSpecifications = new Set([
+      "wear-style",
+      "wireless",
+      "noise-cancellation",
+      "charging",
+      "output",
+      "ports",
+    ]);
+    for (const [slug, specifications] of specificationExamples) {
+      const product = catalogBySlug.get(slug);
+      if (!product) continue;
+      for (const [position, [key, label, value]] of specifications.entries()) {
+        await db.query(
+          `INSERT INTO product_specifications (product_id,key,label,value,position,filterable) VALUES ($1,$2,$3,$4,$5,$6)
          ON CONFLICT (product_id,key) DO UPDATE SET filterable=true
          WHERE EXCLUDED.filterable AND product_specifications.label=EXCLUDED.label AND product_specifications.value=EXCLUDED.value AND NOT product_specifications.filterable`,
-        [
-          product.id,
-          key,
-          label,
-          value,
-          position,
-          filterableSpecifications.has(key),
-        ],
-      );
+          [
+            product.id,
+            key,
+            label,
+            value,
+            position,
+            filterableSpecifications.has(key),
+          ],
+        );
+      }
     }
   }
 
@@ -536,6 +546,31 @@ try {
   } = await db.query(
     "SELECT id, username FROM users WHERE role='Admin' ORDER BY created_at LIMIT 1",
   );
+  if (dockerPreview) {
+    await db.query(
+      "INSERT INTO users (id,username,password_hash,role) VALUES ($1,$2,$3,'Member') ON CONFLICT DO NOTHING",
+      [
+        fixtureId("5000", 2),
+        "preview-member",
+        await bcrypt.hash("OriginalPalPreviewMember!", 12),
+      ],
+    );
+  }
+  if (staff && catalog[0]) {
+    await db.query(
+      `INSERT INTO stock_adjustments (id,variant_id,actor_id,delta,reason,balance_after,created_at)
+       VALUES ($1,$2,$3,$4,$5,$6,CURRENT_TIMESTAMP - interval '3 days')
+       ON CONFLICT DO NOTHING`,
+      [
+        fixtureId("e100", 1),
+        catalog[0].id,
+        staff.id,
+        8,
+        "رسید انبار ۱۴۰۵/۱۱۸ · شارژ موجودی هدفون مشکی",
+        24,
+      ],
+    );
+  }
   const orderExamples = [
     ["paid", "آوا نمونه", "تهران", [0, 5]],
     ["processing", "سامان نمونه", "اصفهان", [8, 10]],

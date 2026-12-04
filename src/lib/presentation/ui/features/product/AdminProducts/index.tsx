@@ -222,6 +222,7 @@ export interface ProductFormUIProps {
   saveLabel: string;
   previewHref?: string;
   discountHref?: string;
+  catalogHref?: string;
   seoHref?: string;
   initialValues?: ProductFormView;
   statusOptions?: ReadonlyArray<{ value: string; label: string }>;
@@ -237,6 +238,7 @@ export function ProductFormUI({
   previewHref,
   discountHref,
   seoHref,
+  catalogHref,
   initialValues,
   statusOptions,
   isSaving,
@@ -253,6 +255,17 @@ export function ProductFormUI({
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{title}</h1>
+        {catalogHref && (
+          <Link
+            href={catalogHref}
+            className={buttonVariants({
+              variant: "outline",
+              className: "min-h-11",
+            })}
+          >
+            جزئیات کاتالوگ
+          </Link>
+        )}
         {seoHref && (
           <Link
             href={seoHref}

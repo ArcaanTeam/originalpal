@@ -41,7 +41,13 @@ const price = sql<number>`(${products.priceToman} - least(
     else coalesce(${productDiscounts.value}, 0)
   end
 ))`.mapWith(Number);
-const available = sql<boolean>`coalesce(${stockItems.onHand} > ${stockItems.reserved}, false)`;
+const available = sql<boolean>`exists (
+  select 1
+  from ${productVariants}
+  join ${stockItems} on ${stockItems.variantId} = ${productVariants.id}
+  where ${productVariants.productId} = ${products.id}
+    and ${stockItems.onHand} > ${stockItems.reserved}
+)`;
 // Rank products by purchased units across variants, excluding uncompleted payments.
 const soldUnits = sql`coalesce((
   select sum(${orderLines.quantity})
@@ -109,7 +115,6 @@ export async function readStoreCatalog(
     .from(products)
     .leftJoin(productBrands, eq(productBrands.productId, products.id))
     .leftJoin(brands, eq(brands.slug, productBrands.brandSlug))
-    .leftJoin(stockItems, eq(stockItems.variantId, products.id))
     .leftJoin(productDiscounts, activeDiscount)
     .where(predicate);
   const pageCount = Math.ceil(total / query.pageSize);
@@ -130,7 +135,6 @@ export async function readStoreCatalog(
     .from(products)
     .leftJoin(productBrands, eq(productBrands.productId, products.id))
     .leftJoin(brands, eq(brands.slug, productBrands.brandSlug))
-    .leftJoin(stockItems, eq(stockItems.variantId, products.id))
     .leftJoin(productDiscounts, activeDiscount)
     .where(predicate)
     .orderBy(

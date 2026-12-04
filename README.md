@@ -12,13 +12,15 @@ pnpm live
 
 The command builds the app, creates its PostgreSQL database, applies migrations, and loads sample products, reviews, and orders. Wait for it to print the links and generated admin password. Open the [storefront](http://localhost:3100/store) or sign in as `admin` on the [admin login page](http://localhost:3100/login).
 
+For the restricted-staff demo, sign in as `preview-member` with `OriginalPalPreviewMember!`. This account is created only in the Docker reviewer preview. It cannot open catalog routes or adjust stock.
+
 The command also prints the sample customer’s mobile number and sign-in code. On the [customer account page](http://localhost:3100/store/account/profile), request a code for that number and enter the code printed in the terminal. The account has sample orders, returns at different stages, and a wallet credit.
 
 The reviewer preview supports checkout with demo payment. Add an in-stock item to the cart, choose a delivery address, and complete the order using the demo payment button. The preview also runs the order-expiry worker to release unpaid stock reservations automatically.
 
 The first run needs internet access to download images and dependencies. The preview runs on this computer and keeps its database and uploads between runs. Use `pnpm live:stop` to stop it and `pnpm live` to bring it back. If port 3100 is already in use, set `ORIGINALPAL_LIVE_PORT` in `.env.live` to a free port and run `pnpm live` again.
 
-## Storefront browser checks
+## Storefront and admin browser checks
 
 Run the browser suite against a seeded preview with demo checkout enabled. The purchase check creates a demo order and consumes one unit of preview stock per viewport.
 
@@ -28,7 +30,7 @@ pnpm --dir e2e exec playwright install chromium
 pnpm test:e2e
 ```
 
-The suite defaults to the preview at port 3100. Set `PLAYWRIGHT_BASE_URL` for a different preview address or `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use an installed Chromium-compatible browser. Set `PLAYWRIGHT_PREVIEW_OTP` to the code printed by `pnpm live` to include the signed-in order check.
+The suite defaults to the preview at port 3100. Set `PLAYWRIGHT_BASE_URL` for a different preview address or `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use an installed Chromium-compatible browser. Set `PLAYWRIGHT_PREVIEW_OTP` to the code printed by `pnpm live` to include the signed-in order check. On a disposable preview, set `PLAYWRIGHT_PREVIEW_ADMIN_PASSWORD` to the generated admin password and `PLAYWRIGHT_RUN_STORE_MUTATIONS=1` to exercise draft publishing and stock adjustments.
 
 ## Development setup
 

@@ -1,0 +1,17 @@
+# Admin shell and catalog acceptance
+
+The staff sign-in uses the existing username and password flow. Admin pages share an RTL desktop sidebar and a mobile drawer that closes on navigation or Escape. Navigation uses the same permission requirements as the protected routes. The restricted account in the Docker preview can exercise the denial path using the credentials in the README.
+
+## Catalog workflows
+
+- Create a draft from **Products**. Edit its base price, SKU, description, cover, and publication status from the main form. Open **Catalog details** to manage its brand, ordered gallery, filterable attributes, and additional variants. The separate SEO form controls the product’s title, description, and indexing.
+- The private preview shows the saved gallery, brand, attributes, and variant prices. Categories retain their existing hierarchy and product assignment workflow. Brands have their own directory and can be created or renamed. The attribute directory links to the product that owns each value.
+- New variants start with zero inventory. Adjust stock under **Inventory** with a signed quantity and reason. Each adjustment records the authenticated staff actor and resulting balance. Storefront search considers a product in stock when any variant is purchasable. The product and checkout use the selected variant’s SKU and price.
+
+Catalog details and brands use Server Actions and require `products:manage` for both reads and writes. The catalog action updates the gallery, attributes, brand assignment, and variants in one transaction. If another editor saved a newer version, the form asks the staff member to refresh. Existing variant IDs remain attached to their inventory and order records. Galleries accept internal image paths and HTTPS image URLs with alt text. The release uses the current PostgreSQL schema.
+
+The seed includes published, draft, archived, and out-of-stock products, brands, attributes, gallery photos, and an inventory receipt with an actor and reason. The gallery, attribute, and brand fixtures are applied once so startup preserves staff edits and removals. The standalone preview staff login is a `Member` without catalog permissions.
+
+## Verification
+
+The production preview built and started successfully. Four Playwright checks passed with two viewport-specific skips. They covered mobile drawer keyboard behavior, restricted staff denial on both viewports, and a draft that became searchable by brand, attribute, and stock status after publication and an inventory adjustment. Checkout quoted the selected variant at 3,900,000 toman. Repeat seeding preserved the catalog and inventory fingerprints.

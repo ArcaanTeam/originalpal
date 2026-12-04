@@ -62,6 +62,7 @@ import {
   getProductBySlugUseCase,
   listProductsUseCase,
 } from "@/lib/application/usecase/product/createProduct";
+import { manageProductCatalogDetails } from "@/lib/application/usecase/product/manageProductCatalogDetails";
 import { searchPublishedProductsUseCase } from "@/lib/application/usecase/product/searchPublishedProducts";
 import {
   getAdminProductUseCase,
@@ -123,6 +124,7 @@ import { DrizzleFileRepository } from "@/lib/infrastructure/persistence/file/dri
 import { DrizzleInventoryRepository } from "@/lib/infrastructure/persistence/inventory/drizzleInventoryRepository";
 import { DrizzleOrderRepository } from "@/lib/infrastructure/persistence/order/drizzleOrderRepository";
 import { quoteCheckoutCoupon } from "@/lib/infrastructure/persistence/pricing/quoteCheckoutCoupon";
+import { productCatalogDetailsRepository } from "@/lib/infrastructure/persistence/product/drizzleProductCatalogDetails";
 import { DrizzleProductRepository } from "@/lib/infrastructure/persistence/product/drizzleProductRepository";
 import {
   readStoreBrandOptions,
@@ -757,3 +759,7 @@ export const findPublicStorefrontPage = (slug: string) =>
 export const readStorefrontFooter = () => listStorefrontFooterPages(getDb());
 export const readStorefrontSitemapPages = () =>
   listIndexableStorefrontPages(getDb());
+
+export const adminProductCatalogDetails = manageProductCatalogDetails(
+  productCatalogDetailsRepository,
+);
