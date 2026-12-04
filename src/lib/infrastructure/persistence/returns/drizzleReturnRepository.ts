@@ -1,5 +1,7 @@
+import { count } from "drizzle-orm";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import "server-only";
+import type { CollectionQuery } from "@/lib/application/collection/collection";
 import type {
   AddStaffReturnNote,
   CustomerReturn,
@@ -8,6 +10,10 @@ import type {
 import type { ReturnRequestRepository } from "@/lib/application/usecase/returns/requestReturn";
 import { earliestReturnableDelivery } from "@/lib/domain/order/returnWindow";
 import type { DbExecutor } from "@/lib/infrastructure/persistence/drizzle/client";
+import {
+  pageSqlCollection,
+  sqlCollectionClause,
+} from "@/lib/infrastructure/persistence/drizzle/collection";
 import {
   fulfillmentEvents,
   orderLines,
@@ -60,6 +66,31 @@ export class DrizzleReturnRepository
   async findForStaff(id: string): Promise<CustomerReturn | null> {
     const [row] = await this.selectSummaries().where(eq(returnRequests.id, id));
     return row ?? null;
+  }
+
+  async pageForStaff(query: CollectionQuery) {
+    const { where, orderBy } = sqlCollectionClause(query, {
+      id: returnRequests.id,
+      fallbackOrder: desc(returnRequests.createdAt),
+      search: [orderLines.name, orders.number, returnRequests.reason],
+      fields: {
+        productName: orderLines.name,
+        orderNumber: orders.number,
+        status: returnRequests.status,
+        quantity: returnRequests.quantity,
+        date: returnRequests.createdAt,
+      },
+    });
+    const [{ total }] = await this.db
+      .select({ total: count() })
+      .from(this.selectSummaries().where(where).as("matching_returns"));
+    return pageSqlCollection(query, total, (offset, limit) =>
+      this.selectSummaries()
+        .where(where)
+        .orderBy(...orderBy)
+        .offset(offset)
+        .limit(limit),
+    );
   }
 
   listForStaff(offset: number, limit: number): Promise<CustomerReturn[]> {

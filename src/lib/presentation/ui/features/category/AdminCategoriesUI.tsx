@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/lib/presentation/ui/components/ui/button";
+import { CollectionTable } from "@/lib/presentation/ui/components/ui/collection-table";
 import CategoryForm, { type CategoryOption } from "./CategoryForm";
 
 interface Props {
@@ -118,33 +119,38 @@ export default function AdminCategoriesUI({
         </form>
       )}
 
-      {categories.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t.empty}</p>
-      ) : (
-        <ul className="divide-y rounded-xl border bg-card">
-          {categories.map(({ id, label }) => (
-            <li key={id} className="p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-semibold">{label}</h2>
-                <Link
-                  href={`/admin/categories/${encodeURIComponent(id)}/edit`}
-                  className="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline"
-                >
-                  {t.edit}
-                  <span className="sr-only"> {label}</span>
-                </Link>
-              </div>
-              {(assignments[id]?.length ?? 0) > 0 && (
-                <ul className="mt-2 list-inside list-disc text-sm text-muted-foreground">
-                  {assignments[id].map((product) => (
-                    <li key={product}>{product}</li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+      <CollectionTable
+        label={t.title}
+        empty={t.empty}
+        columns={[
+          { key: "category", label: t.title, searchable: true, sortable: true },
+          {
+            key: "products",
+            label: "محصولات",
+            searchable: true,
+            sortable: true,
+          },
+          { key: "edit", label: t.edit },
+        ]}
+        rows={categories.map(({ id, label }) => ({
+          id,
+          values: {
+            category: label,
+            products: (assignments[id] ?? []).join("، "),
+          },
+          cells: {
+            edit: (
+              <Link
+                href={`/admin/categories/${encodeURIComponent(id)}/edit`}
+                className="inline-flex min-h-11 items-center font-semibold whitespace-nowrap text-brand hover:underline"
+              >
+                {t.edit}
+                <span className="sr-only"> {label}</span>
+              </Link>
+            ),
+          },
+        }))}
+      />
     </main>
   );
 }

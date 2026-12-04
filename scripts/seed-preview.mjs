@@ -1,5 +1,6 @@
-import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { createHash, randomUUID } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import bcrypt from "bcryptjs";
 import pg from "pg";
 import { formatDatabaseError } from "./db-diagnostics.mjs";
@@ -555,6 +556,55 @@ try {
         await bcrypt.hash("OriginalPalPreviewMember!", 12),
       ],
     );
+  }
+  if (dockerPreview && staff) {
+    const { rowCount: firstFileSeed } = await db.query(
+      "INSERT INTO preview_fixture_runs (key) VALUES ('staff-files-v1') ON CONFLICT DO NOTHING",
+    );
+    if (firstFileSeed) {
+      const uploads = process.env.UPLOAD_DIR ?? "./uploads";
+      const folder = "preview-catalog";
+      await mkdir(join(uploads, folder), { recursive: true });
+      const examples = [
+        [
+          "انبارگردانی-آذر.txt",
+          "inventory-count.txt",
+          "text/plain",
+          Buffer.from(
+            "گزارش انبارگردانی آذر ۱۴۰۵\nهدفون ساندکور مشکی · ۲۴ دستگاه\nاسپیکر جی‌بی‌ال آبی · ۸ دستگاه\n",
+          ),
+        ],
+        [
+          "عکس-بسته‌بندی-مرجوعی.jpg",
+          "return-packaging.jpg",
+          "image/jpeg",
+          await readFile(
+            new URL("./fixtures/return-evidence.jpg", import.meta.url),
+          ),
+        ],
+      ];
+      for (const [
+        index,
+        [name, filename, mimeType, content],
+      ] of examples.entries()) {
+        const storageKey = folder + "/" + filename;
+        await writeFile(join(uploads, storageKey), content);
+        await db.query(
+          `INSERT INTO files (id,uploader_id,original_name,storage_key,mime_type,size_bytes,sha256,created_at)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,CURRENT_TIMESTAMP - ($8::int * interval '1 day')) ON CONFLICT DO NOTHING`,
+          [
+            fixtureId("f100", index + 1),
+            staff.id,
+            name,
+            storageKey,
+            mimeType,
+            content.length,
+            createHash("sha256").update(content).digest("hex"),
+            index + 1,
+          ],
+        );
+      }
+    }
   }
   if (staff && catalog[0]) {
     await db.query(

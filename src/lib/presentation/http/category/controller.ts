@@ -8,6 +8,10 @@ import {
 import type { VerifiedAccessToken } from "@/lib/application/port/auth";
 import { Permission } from "@/lib/domain/auth/permission";
 import type { Category } from "@/lib/domain/entity/category";
+import {
+  collectionPayload,
+  privateCollectionHeaders,
+} from "@/lib/presentation/http/collection";
 import { writeError } from "@/lib/presentation/http/errors";
 
 const createSchema = z.object({
@@ -78,8 +82,20 @@ export async function adminCategoriesHandler(
       deps.listCategoryAssignments(),
     ]);
     return Response.json(
-      { categories, assignments },
-      { headers: { "Cache-Control": "private, no-store" } },
+      {
+        ...collectionPayload(
+          new URL(request.url).searchParams,
+          "categories",
+          categories,
+          {
+            id: (category) => category.id,
+            search: ["name", "slug"],
+            sorts: ["name", "slug"],
+          },
+        ),
+        assignments,
+      },
+      { headers: privateCollectionHeaders },
     );
   } catch (error) {
     return writeError(error);

@@ -5,6 +5,7 @@ import {
   getFileContent,
   getUploadConfig,
   listFiles,
+  readFileCollection,
   uploadFile,
 } from "@/lib/infrastructure/container";
 import {
@@ -15,6 +16,7 @@ import {
 function getDeps() {
   const config = getUploadConfig();
   return {
+    readCollection: readFileCollection,
     uploadFile,
     listFiles,
     getFile,

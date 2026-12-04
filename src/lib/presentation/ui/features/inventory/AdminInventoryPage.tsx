@@ -48,6 +48,7 @@ export default function AdminInventoryPage() {
           onHand: numbers.format(item.onHand),
           reserved: numbers.format(item.reserved),
           available: numbers.format(available),
+          raw: { onHand: item.onHand, reserved: item.reserved, available },
           low: available <= item.lowThreshold,
         };
       })}
@@ -55,6 +56,11 @@ export default function AdminInventoryPage() {
         id: item.id,
         sku: sku.get(item.variantId) ?? item.variantId,
         actor: item.actorUsername ?? item.actorId,
+        raw: {
+          delta: item.delta,
+          balance: item.balanceAfter,
+          date: Date.parse(item.createdAt),
+        },
         delta: deltaFormat.format(item.delta),
         balance: numbers.format(item.balanceAfter),
         reason: item.reason,

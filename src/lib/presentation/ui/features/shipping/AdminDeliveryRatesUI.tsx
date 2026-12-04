@@ -1,4 +1,5 @@
 import { Button } from "@/lib/presentation/ui/components/ui/button";
+import { CollectionTable } from "@/lib/presentation/ui/components/ui/collection-table";
 import { Input } from "@/lib/presentation/ui/components/ui/input";
 
 export interface DeliveryRateFormView {
@@ -16,6 +17,7 @@ interface RateView {
   title: string;
   destination: string;
   price: string;
+  rawPrice: number;
   active: boolean;
 }
 interface Props {
@@ -172,25 +174,50 @@ export default function AdminDeliveryRatesUI({
           </Button>
         </fieldset>
       </form>
-      <ul className="divide-y rounded-xl border bg-card">
-        {rows.map((rate) => (
-          <li
-            key={rate.id}
-            className="flex flex-wrap items-center justify-between gap-3 p-4"
-          >
-            <div>
-              <h2 className="font-semibold">{rate.title}</h2>
-              <p className="text-sm text-muted-foreground">
-                {rate.destination} · {rate.price} ·{" "}
-                {rate.active ? t.active : t.inactive}
-              </p>
-            </div>
-            <Button variant="outline" onClick={() => onEdit(rate.id)}>
-              {t.edit}
-            </Button>
-          </li>
-        ))}
-      </ul>
+      <CollectionTable
+        label={t.adminTitle}
+        columns={[
+          { key: "title", label: t.label, searchable: true, sortable: true },
+          {
+            key: "destination",
+            label: "مقصد",
+            searchable: true,
+            sortable: true,
+          },
+          { key: "price", label: t.shippingPrice, sortable: true },
+          {
+            key: "status",
+            label: "وضعیت",
+            sortable: true,
+            options: [t.active, t.inactive].map((value) => ({
+              value,
+              label: value,
+            })),
+          },
+          { key: "edit", label: t.edit },
+        ]}
+        rows={rows.map((rate) => ({
+          id: rate.id,
+          values: {
+            title: rate.title,
+            destination: rate.destination,
+            price: rate.rawPrice,
+            status: rate.active ? t.active : t.inactive,
+          },
+          cells: {
+            price: rate.price,
+            edit: (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onEdit(rate.id)}
+              >
+                {t.edit}
+              </Button>
+            ),
+          },
+        }))}
+      />
     </main>
   );
 }

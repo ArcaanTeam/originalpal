@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ComponentProps } from "react";
 import { useRef, useState, type DragEvent } from "react";
 import { cn } from "cn";
 import {
@@ -14,14 +15,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/lib/presentation/ui/components/ui/badge";
 import { Button } from "@/lib/presentation/ui/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/lib/presentation/ui/components/ui/table";
+import { CollectionTable } from "@/lib/presentation/ui/components/ui/collection-table";
 
 export type FileManagerScopeOptionView = {
   value: string;
@@ -33,6 +27,8 @@ export type FileManagerRowView = {
   name: string;
   mimeType: string;
   sizeLabel: string;
+  sizeBytes?: number;
+  createdAt?: string;
   uploaderLabel: string;
   createdAtLabel: string;
   previewUrl: string;
@@ -64,6 +60,8 @@ export interface FileManagerUIProps {
     deleteButton: string;
     empty: string;
   };
+  remote?: ComponentProps<typeof CollectionTable>["remote"];
+  mimeTypes?: string[];
   rows: FileManagerRowView[];
   scope: string;
   scopeOptions: FileManagerScopeOptionView[];
@@ -241,152 +239,104 @@ export default function FileManagerUI(props: FileManagerUIProps) {
         </div>
       ) : null}
 
-      {props.rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {props.translations.empty}
-        </p>
-      ) : (
-        <>
-          <ul className="flex flex-col gap-3 md:hidden">
-            {props.rows.map((row) => (
-              <li
-                key={row.id}
-                className="flex flex-col gap-3 rounded-xl border bg-card p-4"
-              >
-                <div className="flex items-center gap-3">
-                  <FileThumbnail row={row} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium" dir="auto">
-                      {row.name}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {row.sizeLabel} · {row.createdAtLabel}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge variant="secondary">{row.mimeType}</Badge>
-                  <div className="flex items-center gap-1.5">
-                    {row.isPreviewable ? (
-                      <Button asChild variant="outline" size="sm">
-                        <a
-                          href={row.previewUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <ExternalLink
-                            className="size-3.5"
-                            aria-hidden="true"
-                          />
-                          {props.translations.previewButton}
-                        </a>
-                      </Button>
-                    ) : null}
-                    <Button asChild variant="outline" size="sm">
-                      <a href={row.downloadUrl} download={row.name}>
-                        <Download className="size-3.5" aria-hidden="true" />
-                        {props.translations.downloadButton}
-                      </a>
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      disabled={props.isMutating}
-                      onClick={() => props.onClickDeleteFile(row.id)}
+      <CollectionTable
+        label={props.translations.title}
+        remote={props.remote}
+        empty={props.translations.empty}
+        columns={[
+          {
+            key: "original_name",
+            label: props.translations.tableHead.name,
+            searchable: true,
+            sortable: true,
+          },
+          {
+            key: "mime_type",
+            label: props.translations.tableHead.type,
+            searchable: true,
+            sortable: true,
+            options: [
+              ...new Set(
+                props.mimeTypes ?? props.rows.map((row) => row.mimeType),
+              ),
+            ].map((value) => ({ value, label: value })),
+          },
+          {
+            key: "size_bytes",
+            label: props.translations.tableHead.size,
+            sortable: true,
+          },
+          ...(props.showScopeFilter
+            ? [
+                {
+                  key: "uploader_username",
+                  label: props.translations.tableHead.uploader,
+                  searchable: true,
+                  sortable: true,
+                },
+              ]
+            : []),
+          {
+            key: "created_at",
+            label: props.translations.tableHead.createdAt,
+            sortable: true,
+          },
+          { key: "actions", label: props.translations.tableHead.actions },
+        ]}
+        rows={props.rows.map((row) => ({
+          id: row.id,
+          values: {
+            original_name: row.name,
+            mime_type: row.mimeType,
+            size_bytes: row.sizeBytes ?? null,
+            uploader_username: row.uploaderLabel,
+            created_at: row.createdAt ?? row.createdAtLabel,
+          },
+          cells: {
+            original_name: (
+              <div className="flex min-w-36 items-center gap-2">
+                <FileThumbnail row={row} />
+                <bdi className="wrap-anywhere">{row.name}</bdi>
+              </div>
+            ),
+            mime_type: <Badge variant="secondary">{row.mimeType}</Badge>,
+            size_bytes: <bdi>{row.sizeLabel}</bdi>,
+            created_at: row.createdAtLabel,
+            actions: (
+              <div className="flex flex-wrap gap-1">
+                {row.isPreviewable && (
+                  <Button asChild size="sm" variant="outline">
+                    <a
+                      href={row.previewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
                     >
-                      <Trash2 className="size-3.5" aria-hidden="true" />
-                      {props.translations.deleteButton}
-                    </Button>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          <div className="max-md:hidden">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{props.translations.tableHead.name}</TableHead>
-                  <TableHead>{props.translations.tableHead.type}</TableHead>
-                  <TableHead>{props.translations.tableHead.size}</TableHead>
-                  {props.showScopeFilter ? (
-                    <TableHead>
-                      {props.translations.tableHead.uploader}
-                    </TableHead>
-                  ) : null}
-                  <TableHead>
-                    {props.translations.tableHead.createdAt}
-                  </TableHead>
-                  <TableHead>{props.translations.tableHead.actions}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {props.rows.map((row) => (
-                  <TableRow key={row.id}>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <FileThumbnail row={row} />
-                        <span
-                          className="max-w-xs truncate font-medium"
-                          dir="auto"
-                        >
-                          {row.name}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">{row.mimeType}</Badge>
-                    </TableCell>
-                    <TableCell
-                      className="text-muted-foreground tabular-nums"
-                      dir="ltr"
-                    >
-                      {row.sizeLabel}
-                    </TableCell>
-                    {props.showScopeFilter ? (
-                      <TableCell className="text-muted-foreground">
-                        {row.uploaderLabel}
-                      </TableCell>
-                    ) : null}
-                    <TableCell className="text-muted-foreground">
-                      {row.createdAtLabel}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1.5">
-                        {row.isPreviewable ? (
-                          <Button asChild variant="outline" size="sm">
-                            <a
-                              href={row.previewUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              {props.translations.previewButton}
-                            </a>
-                          </Button>
-                        ) : null}
-                        <Button asChild variant="outline" size="sm">
-                          <a href={row.downloadUrl} download={row.name}>
-                            {props.translations.downloadButton}
-                          </a>
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={props.isMutating}
-                          onClick={() => props.onClickDeleteFile(row.id)}
-                        >
-                          {props.translations.deleteButton}
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </>
-      )}
+                      <ExternalLink aria-hidden="true" />
+                      {props.translations.previewButton}
+                    </a>
+                  </Button>
+                )}
+                <Button asChild size="sm" variant="outline">
+                  <a href={row.downloadUrl} download={row.name}>
+                    <Download aria-hidden="true" />
+                    {props.translations.downloadButton}
+                  </a>
+                </Button>
+                <Button
+                  size="sm"
+                  type="button"
+                  variant="destructive"
+                  disabled={props.isMutating}
+                  onClick={() => props.onClickDeleteFile(row.id)}
+                >
+                  <Trash2 aria-hidden="true" />
+                  {props.translations.deleteButton}
+                </Button>
+              </div>
+            ),
+          },
+        }))}
+      />
     </div>
   );
 }

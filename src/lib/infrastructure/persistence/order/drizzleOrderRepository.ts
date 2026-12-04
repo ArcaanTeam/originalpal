@@ -1,3 +1,4 @@
+import { count } from "drizzle-orm";
 import {
   and,
   asc,
@@ -14,6 +15,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import "server-only";
+import type { CollectionQuery } from "@/lib/application/collection/collection";
 import type {
   AppliedCoupon,
   CheckoutCouponInput,
@@ -32,6 +34,10 @@ import type { FulfillmentRepository } from "@/lib/application/usecase/order/adva
 import type { OrderAccess, OrderStatus } from "@/lib/domain/order/order";
 import { DrizzleCartRepository } from "@/lib/infrastructure/persistence/cart/drizzleCartRepository";
 import type { DbExecutor } from "@/lib/infrastructure/persistence/drizzle/client";
+import {
+  pageSqlCollection,
+  sqlCollectionClause,
+} from "@/lib/infrastructure/persistence/drizzle/collection";
 import {
   cartLines,
   carts,
@@ -123,6 +129,37 @@ export class DrizzleOrderRepository
 
   listActiveRates() {
     return listActiveDeliveryRates(this.db);
+  }
+
+  async pageForStaff(query: CollectionQuery, before?: number) {
+    const clause = sqlCollectionClause(query, {
+      id: orders.id,
+      fallbackOrder: desc(orders.number),
+      search: [orders.number],
+      fields: {
+        number: orders.number,
+        status: orders.status,
+        total: orders.payableToman,
+        date: orders.createdAt,
+      },
+    });
+    const where = and(
+      clause.where,
+      before === undefined ? undefined : lt(orders.number, before),
+    );
+    const [{ total }] = await this.db
+      .select({ total: count() })
+      .from(orders)
+      .where(where);
+    return pageSqlCollection(query, total, (offset, limit) =>
+      this.db
+        .select(adminSummary)
+        .from(orders)
+        .where(where)
+        .orderBy(...clause.orderBy)
+        .offset(offset)
+        .limit(limit),
+    );
   }
 
   listAdminOrders(before: number | undefined, limit: number) {

@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import "server-only";
+import type { CollectionQuery } from "@/lib/application/collection/collection";
 import type { ContactMessageInput } from "@/lib/application/port/contact";
 import type { SaveFaqInput } from "@/lib/application/port/faq";
 import type { MagazineFilters } from "@/lib/application/port/magazine";
@@ -99,6 +100,7 @@ import {
   DrizzleCategoryRepository,
   writeCategoryTree,
 } from "@/lib/infrastructure/persistence/category/drizzleCategoryRepository";
+import { pageContactMessages } from "@/lib/infrastructure/persistence/content/contactMessages";
 import {
   listContactMessages,
   storeContactMessage,
@@ -147,6 +149,7 @@ import {
   listCustomerTicketMessages,
   listCustomerTickets,
 } from "@/lib/infrastructure/persistence/support/customerTickets";
+import { pageStaffTickets } from "@/lib/infrastructure/persistence/support/staffTickets";
 import {
   listStaffTickets,
   readStaffTicket,
@@ -763,3 +766,38 @@ export const readStorefrontSitemapPages = () =>
 export const adminProductCatalogDetails = manageProductCatalogDetails(
   productCatalogDetailsRepository,
 );
+
+export { readAdminProductCollection } from "@/lib/infrastructure/persistence/product/readAdminProductCollection";
+
+const pageSnapshot = {
+  isolationLevel: "repeatable read",
+  accessMode: "read only",
+} as const;
+export const readStaffOrderPage = (query: CollectionQuery, before?: number) =>
+  getDb().transaction(
+    (db) => new DrizzleOrderRepository(db).pageForStaff(query, before),
+    pageSnapshot,
+  );
+export const readStaffReturnPage = (query: CollectionQuery) =>
+  getDb().transaction(
+    (db) => new DrizzleReturnRepository(db).pageForStaff(query),
+    pageSnapshot,
+  );
+export const readStaffTicketPage = (query: CollectionQuery) =>
+  getDb().transaction((db) => pageStaffTickets(db, query), pageSnapshot);
+export const readStaffContactPage = (query: CollectionQuery) =>
+  getDb().transaction((db) => pageContactMessages(db, query), pageSnapshot);
+
+export const readUserCollection = (query: CollectionQuery) =>
+  getDb().transaction(
+    (db) => new DrizzleUserRepository(db).page(query),
+    pageSnapshot,
+  );
+export const readFileCollection = (
+  query: CollectionQuery,
+  uploaderId?: string,
+) =>
+  getDb().transaction(
+    (db) => new DrizzleFileRepository(db).page(query, uploaderId),
+    pageSnapshot,
+  );

@@ -6,6 +6,7 @@ import useCreateUser from "@/lib/presentation/data/feature/user/useCreateUser";
 import useDeleteUser from "@/lib/presentation/data/feature/user/useDeleteUser";
 import useGetUsers from "@/lib/presentation/data/feature/user/useGetUsers";
 import useUpdateUserRole from "@/lib/presentation/data/feature/user/useUpdateUserRole";
+import { useCollectionControls } from "@/lib/presentation/data/useCollectionControls";
 import { faDateFormatter } from "@/lib/presentation/i18n/faFormatters";
 import { useAuthSession } from "@/lib/presentation/ui/auth/use-auth-session";
 import UserManagementUI from ".";
@@ -23,7 +24,10 @@ function roleLabel(role: UserRoleDto): string {
 
 export default function UserManagementPage() {
   const { user: currentUser } = useAuthSession();
-  const { users, succeed } = useGetUsers();
+  const controls = useCollectionControls();
+  const { users, succeed, pagination, pending } = useGetUsers(
+    controls.deferred,
+  );
   const { createUser, isPending: isCreating } = useCreateUser();
   const { updateUserRole, isPending: isUpdatingRole } = useUpdateUserRole();
   const { deleteUser, isPending: isDeleting } = useDeleteUser();
@@ -41,6 +45,7 @@ export default function UserManagementPage() {
         username: user.username,
         role: user.role,
         roleLabel: roleLabel(user.role),
+        createdAt: user.created_at,
         createdAtLabel: faDateFormatter.format(new Date(user.created_at)),
         isSelf: user.id === currentUser?.id,
       })),
@@ -78,6 +83,7 @@ export default function UserManagementPage() {
         empty: "کاربری ثبت نشده است.",
         roleOptions: ROLE_OPTIONS,
       }}
+      remote={controls.remote(pagination, pending)}
       rows={rows}
       newUsername={newUsername}
       newPassword={newPassword}

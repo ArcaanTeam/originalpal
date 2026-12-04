@@ -3,6 +3,7 @@ import {
   createUser,
   deleteUser,
   listUsers,
+  readUserCollection,
   updateUserRole,
 } from "@/lib/infrastructure/container";
 import {
@@ -10,11 +11,17 @@ import {
   listUsersHandler,
 } from "@/lib/presentation/http/user/controller";
 
-const deps = { listUsers, createUser, updateUserRole, deleteUser };
+const deps = {
+  readCollection: readUserCollection,
+  listUsers,
+  createUser,
+  updateUserRole,
+  deleteUser,
+};
 
 export async function GET(request: Request) {
   const session = await getSessionFromRequest(request);
-  return listUsersHandler(deps, session);
+  return listUsersHandler(deps, session, request);
 }
 
 export async function POST(request: Request) {

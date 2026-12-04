@@ -6,8 +6,9 @@ import {
   Plus,
   Search,
   ShoppingBag,
-  SlidersHorizontal,
 } from "lucide-react";
+import { normalizeDigits } from "@/lib/domain/customer/phone";
+import { CollectionTable } from "@/lib/presentation/ui/components/ui/collection-table";
 import type { CommerceScreen } from "./routeCatalog";
 
 export interface CommerceScreenUIProps {
@@ -155,55 +156,33 @@ function AdminNavigation({
   );
 }
 
-function DataTable({ title }: { title: string }) {
+function PreviewCollection({ title }: { title: string }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#e9ece8] bg-white">
-      <div className="flex items-center justify-between border-b border-[#edf0ed] px-4 py-3">
-        <h2 className="text-sm font-bold">{title}</h2>
-        <button className="flex h-8 items-center gap-1.5 rounded-lg border border-[#e9ece8] px-2.5 text-[10px] font-semibold text-[#59655f]">
-          <SlidersHorizontal size={13} /> فیلتر
-        </button>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[620px] text-right text-xs">
-          <thead className="bg-[#f8f9f7] text-[10px] text-[#818b85]">
-            <tr>
-              {["شناسه", "عنوان", "تاریخ", "مبلغ", "وضعیت"].map((item) => (
-                <th key={item} className="px-4 py-3 font-semibold">
-                  {item}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {sampleRows.map((row) => (
-              <tr
-                key={row[0]}
-                className="border-t border-[#f0f1ee] text-[#44514a]"
-              >
-                <td className="px-4 py-3 font-bold text-[#087e68]">{row[0]}</td>
-                {row.slice(1).map((cell, index) => (
-                  <td key={index} className="px-4 py-3">
-                    {cell}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="flex items-center justify-between px-4 py-3 text-[10px] text-[#858e88]">
-        <span>نمایش ۴ مورد از ۲۴ مورد</span>
-        <div className="flex gap-1">
-          <button className="rounded-md border px-2 py-1">قبلی</button>
-          <button className="rounded-md bg-[#087e68] px-2.5 py-1 text-white">
-            ۱
-          </button>
-          <button className="rounded-md border px-2.5 py-1">۲</button>
-          <button className="rounded-md border px-2 py-1">بعدی</button>
-        </div>
-      </div>
-    </div>
+    <CollectionTable
+      label={`${title} · داده‌های نمونه`}
+      columns={[
+        { key: "id", label: "شناسه", searchable: true, sortable: true },
+        { key: "title", label: "عنوان", searchable: true, sortable: true },
+        { key: "date", label: "تاریخ", sortable: true },
+        { key: "amount", label: "مبلغ", sortable: true },
+        {
+          key: "status",
+          label: "وضعیت",
+          options: sampleRows.map((row) => ({ value: row[4], label: row[4] })),
+        },
+      ]}
+      rows={sampleRows.map(([id, title, date, amount, status]) => ({
+        id,
+        values: {
+          id,
+          title,
+          date,
+          amount: Number(normalizeDigits(amount).replace(/[^0-9]/g, "")),
+          status,
+        },
+        cells: { amount },
+      }))}
+    />
   );
 }
 
@@ -325,7 +304,7 @@ function ScreenContent({
       </div>
     );
   if (query && !query.trim()) return null;
-  return <DataTable title={screen.title} />;
+  return <PreviewCollection title={screen.title} />;
 }
 
 export default function CommerceScreenUI({
@@ -349,7 +328,8 @@ export default function CommerceScreenUI({
             role="status"
             className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900"
           >
-            نسخه نمایشی: این صفحه هنوز به داده‌ها و عملیات واقعی فروشگاه متصل نیست.
+            نسخه نمایشی: این صفحه هنوز به داده‌ها و عملیات واقعی فروشگاه متصل
+            نیست.
           </p>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>

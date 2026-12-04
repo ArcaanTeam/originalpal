@@ -11,9 +11,14 @@ import { getSessionFromCookies } from "@/lib/infrastructure/auth/session";
 import {
   findStaffReturn,
   listStaffReturnNotes,
-  listStaffReturns,
+  readStaffReturnPage,
 } from "@/lib/infrastructure/container";
 import { assertPageRouteAccess } from "@/lib/presentation/auth/require-route-access";
+import {
+  panelCollectionQuery,
+  type CollectionPageParams,
+} from "@/lib/presentation/http/panelCollectionQueries";
+import { staffReturnCollectionRules } from "@/lib/presentation/http/panelCollectionRules";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { faDateTimeFormatter } from "@/lib/presentation/i18n/faFormatters";
 import ReturnEvidenceLinks from "@/lib/presentation/ui/features/returns/ReturnEvidenceLinks";
@@ -21,42 +26,31 @@ import AdminReturnActions from "./AdminReturnActions";
 import AdminReturnNotes from "./AdminReturnNotes";
 import AdminReturnsUI from "./AdminReturnsUI";
 
-const pageSize = 25;
 const number = new Intl.NumberFormat("fa-IR");
 
 export default async function AdminReturnsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: Promise<CollectionPageParams>;
 }) {
   assertPageRouteAccess(await getSessionFromCookies(), "/admin/returns");
-  const query = await searchParams;
-  const page =
-    z.coerce
-      .number()
-      .int()
-      .min(1)
-      .max(50_000)
-      .safeParse(typeof query.page === "string" ? query.page : undefined)
-      .data ?? 1;
-  const items = await listStaffReturns((page - 1) * pageSize, pageSize + 1);
-  const pageItems = items.slice(0, pageSize);
+  const labels = getDictionary();
+  const query = panelCollectionQuery(
+    await searchParams,
+    staffReturnCollectionRules,
+  );
+  const { rows: pageItems, pagination } = await readStaffReturnPage(query);
   const notesByReturn = Map.groupBy(
     await listStaffReturnNotes(pageItems.map((item) => item.id)),
     (note) => note.returnId,
   );
-  const labels = getDictionary();
   return (
     <AdminReturnsUI
       items={pageItems.map((item) =>
         toAdminReturnView(item, notesByReturn.get(item.id) ?? [], labels),
       )}
-      previousHref={page > 1 ? `?page=${page - 1}` : undefined}
-      nextHref={
-        page < 50_000 && items.length > pageSize
-          ? `?page=${page + 1}`
-          : undefined
-      }
+      statuses={labels.returns.status}
+      collection={{ query: { ...query, page: pagination.page }, pagination }}
       translations={{ ...labels.returns, order: labels.orders.order }}
     />
   );
@@ -91,6 +85,7 @@ function toAdminReturnView(
     reason: item.reason,
     description: item.description,
     status: labels.returns.status[item.status],
+    statusKey: item.status,
     evidence: (
       <>
         <ReturnEvidenceLinks

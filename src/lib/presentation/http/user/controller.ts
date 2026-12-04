@@ -1,12 +1,26 @@
 import { assertSessionPermission } from "@/lib/application/auth/authorization";
+import type {
+  CollectionPagination,
+  CollectionQuery,
+} from "@/lib/application/collection/collection";
 import { validationError } from "@/lib/application/errors";
 import type { VerifiedAccessToken } from "@/lib/application/port/auth";
 import type { UserSummary } from "@/lib/application/port/user";
 import { Permission } from "@/lib/domain/auth/permission";
+import {
+  collectionPayload,
+  privateCollectionHeaders,
+  wantsCollection,
+  readCollectionQuery,
+} from "@/lib/presentation/http/collection";
 import { writeError } from "@/lib/presentation/http/errors";
 import { UpdateUserRoleSchema, CreateUserSchema } from "./schema";
 
 export interface UserControllerDeps {
+  readCollection?(
+    query: CollectionQuery,
+  ): Promise<{ rows: UserSummary[]; pagination: CollectionPagination }>;
+
   listUsers: () => Promise<UserSummary[]>;
   createUser: (input: {
     username: string;
@@ -46,6 +60,7 @@ async function parseJson<T>(request: Request): Promise<T> {
 export async function listUsersHandler(
   deps: UserControllerDeps,
   session: VerifiedAccessToken | null,
+  request?: Request,
 ) {
   try {
     if (!session) {
@@ -55,10 +70,38 @@ export async function listUsersHandler(
 
     assertSessionPermission(session, [Permission.UsersManage]);
 
+    const params = request && new URL(request.url).searchParams;
+    if (params && deps.readCollection && wantsCollection(params, ["role"])) {
+      const query = readCollectionQuery(params, {
+        sorts: ["username", "role", "created_at"],
+        filters: { role: ["Admin", "Member"] },
+      });
+
+      const result = await deps.readCollection(query);
+      return Response.json(
+        {
+          users: result.rows.map(toUserResponse),
+          pagination: result.pagination,
+        },
+        { headers: privateCollectionHeaders },
+      );
+    }
+
     const users = await deps.listUsers();
-    return Response.json({
-      users: users.map(toUserResponse),
-    });
+    return Response.json(
+      collectionPayload(
+        request && new URL(request.url).searchParams,
+        "users",
+        users.map(toUserResponse),
+        {
+          id: (user) => user.id,
+          search: ["username"],
+          sorts: ["username", "role", "created_at"],
+          filters: { role: ["Admin", "Member"] },
+        },
+      ),
+      { headers: privateCollectionHeaders },
+    );
   } catch (err) {
     return writeError(err);
   }

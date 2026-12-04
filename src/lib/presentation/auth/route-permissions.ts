@@ -11,6 +11,8 @@ export type RoutePermissionScope = keyof typeof ROUTE_PERMISSIONS;
 
 const API_ROUTE_PERMISSIONS: Record<string, readonly PermissionKey[]> = {
   "/api/users": ROUTE_PERMISSIONS.usersApi,
+  "/api/admin/contact": ROUTE_PERMISSIONS.content,
+  "/api/admin/support/tickets": ROUTE_PERMISSIONS.support,
   "/api/admin/orders": ROUTE_PERMISSIONS.productsApi,
   "/api/admin/returns": ROUTE_PERMISSIONS.productsApi,
   "/api/admin/reviews": ROUTE_PERMISSIONS.productsApi,

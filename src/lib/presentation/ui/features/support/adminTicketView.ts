@@ -10,6 +10,8 @@ export function adminTicketView(
   return {
     id: ticket.id,
     subject: ticket.subject,
+    statusKey: ticket.status,
+    priorityKey: ticket.priority,
     status: labels.status[ticket.status],
     priority: labels.priority[ticket.priority],
     customer: ticket.customerName ?? labels.customerLabel,

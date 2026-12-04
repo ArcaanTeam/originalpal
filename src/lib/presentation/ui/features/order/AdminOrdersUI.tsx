@@ -1,9 +1,12 @@
 import Link from "next/link";
+import type { CollectionState } from "@/lib/application/collection/collection";
+import { RoutedCollectionTable } from "@/lib/presentation/ui/components/ui/routed-collection-table";
 
 export interface AdminOrderView {
   href: string;
   number: string;
   status: string;
+  statusKey: string;
   total: string;
   date: string;
   expiry: string | null;
@@ -12,14 +15,16 @@ export interface AdminOrderView {
 interface Props {
   returnsLabel: string;
   orders: AdminOrderView[];
-  nextHref?: string;
+  collection: CollectionState;
+  statuses: Record<string, string>;
   translations: Record<"title" | "empty" | "order" | "next" | "expiry", string>;
 }
 
 export default function AdminOrdersUI({
   returnsLabel,
   orders,
-  nextHref,
+  collection,
+  statuses,
   translations: t,
 }: Props) {
   return (
@@ -33,45 +38,48 @@ export default function AdminOrdersUI({
           {returnsLabel}
         </Link>
       </div>
-      {orders.length ? (
-        <ul className="divide-y rounded-xl border bg-card">
-          {orders.map((order) => (
-            <li
-              key={order.href}
-              className="grid gap-2 p-4 sm:grid-cols-[1fr_1fr_1fr]"
-            >
+      <RoutedCollectionTable
+        state={collection}
+        label={t.title}
+        empty={t.empty}
+        columns={[
+          { key: "number", label: t.order, searchable: true, sortable: true },
+          {
+            key: "status",
+            label: "وضعیت",
+            searchable: true,
+            sortable: true,
+            options: Object.entries(statuses).map(([value, label]) => ({
+              value,
+              label,
+            })),
+          },
+          { key: "date", label: "تاریخ", sortable: true },
+          { key: "total", label: "مبلغ کل", sortable: true },
+          { key: "expiry", label: t.expiry },
+        ]}
+        rows={orders.map((order) => ({
+          id: order.href,
+          values: {
+            number: order.number,
+            status: order.statusKey,
+            date: order.date,
+            total: order.total,
+            expiry: order.expiry,
+          },
+          cells: {
+            status: order.status,
+            number: (
               <Link
                 href={order.href}
-                className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline"
+                className="inline-flex min-h-11 items-center font-semibold whitespace-nowrap text-brand hover:underline"
               >
                 {t.order} {order.number}
               </Link>
-              <div className="text-sm">
-                <p>{order.status}</p>
-                <p className="text-muted-foreground">{order.date}</p>
-              </div>
-              <div className="text-sm">
-                <p className="font-semibold">{order.total}</p>
-                {order.expiry && (
-                  <p className="text-muted-foreground">
-                    {t.expiry} · {order.expiry}
-                  </p>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="rounded-xl border bg-card p-5">{t.empty}</p>
-      )}
-      {nextHref && (
-        <Link
-          href={nextHref}
-          className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline"
-        >
-          {t.next}
-        </Link>
-      )}
+            ),
+          },
+        }))}
+      />
     </main>
   );
 }

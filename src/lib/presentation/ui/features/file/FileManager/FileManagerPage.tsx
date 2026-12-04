@@ -6,6 +6,7 @@ import type { FileListScopeDto } from "@/lib/presentation/data/feature/file/keys
 import useDeleteFile from "@/lib/presentation/data/feature/file/useDeleteFile";
 import useGetFiles from "@/lib/presentation/data/feature/file/useGetFiles";
 import useUploadFile from "@/lib/presentation/data/feature/file/useUploadFile";
+import { useCollectionControls } from "@/lib/presentation/data/useCollectionControls";
 import {
   formatMessage,
   getDictionary,
@@ -24,8 +25,15 @@ export default function FileManagerPage() {
   const [scope, setScope] = useState<FileListScopeDto>("own");
   const effectiveScope: FileListScopeDto = isAdmin ? scope : "own";
 
-  const { files, maxFileSizeBytes, allowedMimeTypes, succeed } =
-    useGetFiles(effectiveScope);
+  const controls = useCollectionControls();
+  const {
+    files,
+    maxFileSizeBytes,
+    allowedMimeTypes,
+    succeed,
+    pagination,
+    pending,
+  } = useGetFiles(effectiveScope, controls.deferred);
   const { uploadFile, isPending: isUploading, progress } = useUploadFile();
   const { deleteFile, isPending: isDeleting } = useDeleteFile();
 
@@ -39,6 +47,8 @@ export default function FileManagerPage() {
         mimeType: file.mime_type,
         sizeLabel: formatFileSize(file.size_bytes),
         uploaderLabel: file.uploader_username ?? "—",
+        createdAt: file.created_at,
+        sizeBytes: file.size_bytes,
         createdAtLabel: faDateTimeFormatter.format(new Date(file.created_at)),
         previewUrl: file.url,
         downloadUrl: file.download_url,
@@ -74,6 +84,8 @@ export default function FileManagerPage() {
         deleteButton: filesCopy.deleteButton,
         empty: filesCopy.empty,
       }}
+      mimeTypes={allowedMimeTypes}
+      remote={controls.remote(pagination, pending)}
       rows={rows}
       scope={effectiveScope}
       scopeOptions={[
@@ -85,7 +97,10 @@ export default function FileManagerPage() {
       uploadProgress={progress}
       isMutating={isUploading || isDeleting}
       acceptAttribute={allowedMimeTypes.join(",")}
-      onSelectScope={(nextScope) => setScope(nextScope as FileListScopeDto)}
+      onSelectScope={(nextScope) => {
+        controls.reset();
+        setScope(nextScope as FileListScopeDto);
+      }}
       onSelectFiles={async (selectedFiles) => {
         for (const file of Array.from(selectedFiles)) {
           if (file.size === 0) {

@@ -4,6 +4,10 @@ import { unauthorized, validationError } from "@/lib/application/errors";
 import type { VerifiedAccessToken } from "@/lib/application/port/auth";
 import type { DeliveryRateSettings } from "@/lib/application/usecase/shipping/manageDeliveryRates";
 import { Permission } from "@/lib/domain/auth/permission";
+import {
+  collectionPayload,
+  privateCollectionHeaders,
+} from "@/lib/presentation/http/collection";
 import { writeError } from "@/lib/presentation/http/errors";
 
 const rate = z.object({
@@ -35,8 +39,27 @@ export async function adminShippingHandler(
     assertSessionPermission(session, [Permission.ProductsManage]);
     if (request.method === "GET") {
       return Response.json(
-        { rates: await deps.list() },
-        { headers: { "Cache-Control": "private, no-store" } },
+        collectionPayload(
+          new URL(request.url).searchParams,
+          "rates",
+          await deps.list(),
+          {
+            id: (rate) =>
+              JSON.stringify([rate.method, rate.province, rate.city]),
+            search: ["method", "label", "province", "city"],
+            sorts: [
+              "method",
+              "label",
+              "province",
+              "city",
+              "priceToman",
+              "etaDays",
+              "active",
+            ],
+            filters: { active: ["true", "false"] },
+          },
+        ),
+        { headers: privateCollectionHeaders },
       );
     }
 

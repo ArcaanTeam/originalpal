@@ -4,6 +4,7 @@ import { getSessionFromCookies } from "@/lib/infrastructure/auth/session";
 import { readEditableFaq } from "@/lib/infrastructure/container";
 import { assertPageRouteAccess } from "@/lib/presentation/auth/require-route-access";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
+import { CollectionTable } from "@/lib/presentation/ui/components/ui/collection-table";
 import AdminFaqForm, { type FaqAction } from "./AdminFaqForm";
 
 export default async function AdminFaqPage({ save }: { save: FaqAction }) {
@@ -31,22 +32,41 @@ export default async function AdminFaqPage({ save }: { save: FaqAction }) {
         </h2>
         <AdminFaqForm save={save} translations={labels} />
       </section>
-      {items.map((item) => (
-        <details
-          key={item.id}
-          className="space-y-3 rounded-xl border bg-card p-4"
-        >
-          <summary className="min-h-11 cursor-pointer py-2 font-semibold">
-            {item.question} · {item.published ? labels.published : labels.draft}
-          </summary>
-          <AdminFaqForm
-            key={JSON.stringify(item)}
-            initial={item}
-            save={save}
-            translations={labels}
-          />
-        </details>
-      ))}
+      <CollectionTable
+        label={labels.adminTitle}
+        columns={[
+          { key: "question", label: "پرسش", searchable: true, sortable: true },
+          {
+            key: "status",
+            label: "وضعیت",
+            options: [labels.published, labels.draft].map((value) => ({
+              value,
+              label: value,
+            })),
+          },
+          { key: "edit", label: "عملیات" },
+        ]}
+        rows={items.map((item) => ({
+          id: item.id,
+          values: {
+            question: item.question,
+            status: item.published ? labels.published : labels.draft,
+          },
+          cells: {
+            edit: (
+              <details>
+                <summary className="min-h-11 cursor-pointer">ویرایش</summary>
+                <AdminFaqForm
+                  key={JSON.stringify(item)}
+                  initial={item}
+                  save={save}
+                  translations={labels}
+                />
+              </details>
+            ),
+          },
+        }))}
+      />
     </main>
   );
 }

@@ -1,9 +1,11 @@
 import Link from "next/link";
+import type { ComponentProps } from "react";
 import { Plus } from "lucide-react";
 import {
   Button,
   buttonVariants,
 } from "@/lib/presentation/ui/components/ui/button";
+import { CollectionTable } from "@/lib/presentation/ui/components/ui/collection-table";
 import { Input } from "@/lib/presentation/ui/components/ui/input";
 import { Textarea } from "@/lib/presentation/ui/components/ui/textarea";
 
@@ -13,6 +15,8 @@ export interface AdminProductRowView {
   sku: string;
   slug: string;
   price: string;
+  rawPrice: number;
+  statusKey: string;
   status: string;
   editHref: string;
 }
@@ -37,13 +41,8 @@ export interface AdminProductsUIProps {
     string
   >;
   rows: AdminProductRowView[];
-  filters: {
-    query: string;
-    status: string;
-    statusOptions: { value: string; label: string }[];
-    setQuery(value: string): void;
-    setStatus(value: string): void;
-  };
+  statusOptions: { value: string; label: string }[];
+  remote?: ComponentProps<typeof CollectionTable>["remote"];
   succeed: boolean | null;
   onClickRetry: () => void;
 }
@@ -51,7 +50,8 @@ export interface AdminProductsUIProps {
 export default function AdminProductsUI({
   translations: t,
   rows,
-  filters,
+  remote,
+  statusOptions,
   succeed,
   onClickRetry,
 }: AdminProductsUIProps) {
@@ -104,35 +104,6 @@ export default function AdminProductsUI({
           </Link>
         </div>
       </header>
-      {succeed && (
-        <div className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4">
-          <label className="grid min-w-0 flex-1 basis-56 gap-2 text-sm">
-            جست‌وجوی محصولات
-            <Input
-              type="search"
-              value={filters.query}
-              onChange={(event) => filters.setQuery(event.target.value)}
-              placeholder="نام، کد کالا یا نشانی محصول"
-              className="min-h-11"
-            />
-          </label>
-          <label className="grid gap-2 text-sm">
-            {t.status}
-            <select
-              value={filters.status}
-              onChange={(event) => filters.setStatus(event.target.value)}
-              className="min-h-11 rounded-md border bg-field px-3"
-            >
-              <option value="">همه وضعیت‌ها</option>
-              {filters.statusOptions.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      )}
       {succeed === null && <p role="status">{t.loading}</p>}
       {succeed === false && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
@@ -142,75 +113,40 @@ export default function AdminProductsUI({
           </Button>
         </div>
       )}
-      {succeed && rows.length === 0 && (
-        <p className="rounded-xl border border-dashed bg-card p-8 text-center text-muted-foreground">
-          {filters.query.trim() || filters.status
-            ? "محصولی با این فیلترها پیدا نشد."
-            : t.empty}
-        </p>
-      )}
-      {succeed && rows.length > 0 && (
-        <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full text-sm max-md:hidden">
-            <thead className="bg-muted/50 text-muted-foreground">
-              <tr>
-                {[t.name, t.sku, t.price, t.status, t.edit].map((label) => (
-                  <th
-                    key={label}
-                    scope="col"
-                    className="px-4 py-3 text-start font-medium"
-                  >
-                    {label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id} className="border-t">
-                  <th
-                    scope="row"
-                    className="px-4 py-3 text-start font-semibold"
-                  >
-                    {row.name}
-                    <div className="text-xs font-normal text-muted-foreground">
-                      <bdi dir="ltr">{row.slug}</bdi>
-                    </div>
-                  </th>
-                  <td className="px-4 py-3">
-                    <bdi dir="ltr">{row.sku}</bdi>
-                  </td>
-                  <td className="px-4 py-3 tabular-nums">{row.price}</td>
-                  <td className="px-4 py-3">{row.status}</td>
-                  <td className="px-4 py-3">
-                    <Link
-                      href={row.editHref}
-                      className={buttonVariants({ variant: "outline" })}
-                    >
-                      {t.edit}
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <ul className="divide-y md:hidden">
-            {rows.map((row) => (
-              <li key={row.id} className="space-y-2 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <h2 className="font-semibold">{row.name}</h2>
-                  <span className="rounded-full bg-muted px-2 py-1 text-xs">
-                    {row.status}
-                  </span>
-                </div>
-                <dl className="grid grid-cols-2 gap-2 text-sm">
-                  <dt className="text-muted-foreground">{t.sku}</dt>
-                  <dd>
-                    <bdi dir="ltr">{row.sku}</bdi>
-                  </dd>
-                  <dt className="text-muted-foreground">{t.price}</dt>
-                  <dd>{row.price}</dd>
-                </dl>
+      {succeed && (
+        <CollectionTable
+          label={t.title}
+          empty={t.empty}
+          remote={remote}
+          columns={[
+            { key: "name", label: t.name, sortable: true, searchable: true },
+            { key: "sku", label: t.sku, sortable: true, searchable: true },
+            { key: "slug", label: t.slug, sortable: true, searchable: true },
+            { key: "price_toman", label: t.price, sortable: true },
+            {
+              key: "status",
+              label: t.status,
+              sortable: true,
+              options: statusOptions,
+            },
+            { key: "edit", label: t.edit },
+          ]}
+          rows={rows.map((row) => ({
+            id: row.id,
+            values: {
+              name: row.name,
+              sku: row.sku,
+              slug: row.slug,
+              price_toman: row.rawPrice,
+              status: row.statusKey,
+            },
+            cells: {
+              name: <h2>{row.name}</h2>,
+              sku: <bdi>{row.sku}</bdi>,
+              slug: <bdi>{row.slug}</bdi>,
+              price_toman: row.price,
+              status: row.status,
+              edit: (
                 <Link
                   href={row.editHref}
                   className={buttonVariants({
@@ -220,10 +156,10 @@ export default function AdminProductsUI({
                 >
                   {t.edit}
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+              ),
+            },
+          }))}
+        />
       )}
     </>
   );

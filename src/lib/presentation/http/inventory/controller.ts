@@ -9,6 +9,10 @@ import type {
 import type { AdjustStockCommand } from "@/lib/application/usecase/inventory/adjustStock";
 import { Permission } from "@/lib/domain/auth/permission";
 import { MAX_STOCK } from "@/lib/domain/inventory/stock";
+import {
+  collectionPayload,
+  privateCollectionHeaders,
+} from "@/lib/presentation/http/collection";
 import { writeError } from "@/lib/presentation/http/errors";
 
 const adjustment = z.object({
@@ -64,8 +68,20 @@ export async function adminInventoryHandler(
       deps.listStockAdjustments(),
     ]);
     return Response.json(
-      { items, adjustments },
-      { headers: { "Cache-Control": "private, no-store" } },
+      {
+        ...collectionPayload(
+          new URL(request.url).searchParams,
+          "items",
+          items,
+          {
+            id: (item) => item.variantId,
+            search: ["name", "sku"],
+            sorts: ["name", "sku", "onHand", "reserved", "lowThreshold"],
+          },
+        ),
+        adjustments,
+      },
+      { headers: privateCollectionHeaders },
     );
   } catch (error) {
     return writeError(error);

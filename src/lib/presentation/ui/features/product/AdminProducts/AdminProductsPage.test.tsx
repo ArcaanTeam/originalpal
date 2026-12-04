@@ -52,8 +52,10 @@ describe("admin products", () => {
       ),
     );
     renderPage("list");
-    expect(await screen.findAllByText("Galaxy A55")).toHaveLength(2);
-    expect(screen.getAllByText("۱۲٬۵۰۰")).toHaveLength(2);
+    expect(
+      await screen.findByRole("rowheader", { name: /Galaxy A55/ }),
+    ).toBeVisible();
+    expect(screen.getByText("۱۲٬۵۰۰")).toBeVisible();
     expect(screen.getByRole("link", { name: labels.create })).toHaveAttribute(
       "href",
       "/admin/products/new",

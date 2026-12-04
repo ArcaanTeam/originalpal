@@ -57,6 +57,7 @@ export default function AdminDeliveryRatesPage() {
         destination:
           [rate.province, rate.city].filter(Boolean).join(" / ") ||
           labels.allDestinations,
+        rawPrice: rate.priceToman,
         price: `${numbers.format(rate.priceToman)} ${dictionary.store.toman}`,
         active: rate.active,
       }))}

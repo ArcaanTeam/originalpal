@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
+import type { CollectionQuery } from "@/lib/application/collection/collection";
 import type { CatalogProductDetails } from "@/lib/application/port/productCatalogDetails";
-import { productSearchTerms } from "@/lib/domain/product/searchText";
 import useGetAdminProduct from "@/lib/presentation/data/feature/product/useGetAdminProduct";
 import useGetAdminProducts, {
   type AdminProductDto,
@@ -30,28 +30,38 @@ const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({
 }));
 
 function AdminProductsList() {
-  const { products, succeed, retry } = useGetAdminProducts();
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("");
-  const terms = productSearchTerms(query);
-  const filtered = products.filter((product) => {
-    if (status && product.status !== status) return false;
-    const searchable = productSearchTerms(
-      [product.name, product.sku, product.slug].join(" "),
-    ).join(" ");
-    return terms.every((term) => searchable.includes(term));
+  const [query, setQuery] = useState<CollectionQuery>({
+    page: 1,
+    pageSize: 25,
+    q: "",
+    filters: {},
   });
+  const deferred = useDeferredValue(query);
+  const { products, succeed, retry, pagination, pending } =
+    useGetAdminProducts(deferred);
   return (
     <AdminProductsUI
       translations={labels}
-      filters={{ query, status, statusOptions, setQuery, setStatus }}
-      rows={filtered.map((product) => ({
+      remote={
+        pagination
+          ? {
+              query,
+              pagination,
+              pending: pending || deferred !== query,
+              onChange: setQuery,
+            }
+          : undefined
+      }
+      statusOptions={statusOptions}
+      rows={products.map((product) => ({
         id: product.id,
         name: product.name,
         sku: product.sku,
         slug: product.slug,
         price: priceFormatter.format(product.price_toman),
+        rawPrice: product.price_toman,
         status: statusLabels[product.status],
+        statusKey: product.status,
         editHref: `/admin/products/${encodeURIComponent(product.id)}/edit`,
       }))}
       succeed={succeed}

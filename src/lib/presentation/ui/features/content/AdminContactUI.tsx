@@ -1,4 +1,5 @@
-import Link from "next/link";
+import type { CollectionState } from "@/lib/application/collection/collection";
+import { RoutedCollectionTable } from "@/lib/presentation/ui/components/ui/routed-collection-table";
 
 interface ContactView {
   id: string;
@@ -9,56 +10,45 @@ interface ContactView {
   date: string;
 }
 
-const pageLink =
-  "inline-flex min-h-11 items-center font-semibold text-brand hover:underline";
-
 export default function AdminContactUI({
   messages,
-  previousHref,
-  nextHref,
+  collection,
   translations: t,
 }: {
   messages: ContactView[];
-  previousHref?: string;
-  nextHref?: string;
+  collection: CollectionState;
   translations: Record<"adminTitle" | "empty" | "previous" | "next", string>;
 }) {
   return (
     <main className="mx-auto w-full max-w-4xl space-y-5 p-4 md:p-8">
       <h1 className="text-2xl font-bold">{t.adminTitle}</h1>
-      {messages.length === 0 ? (
-        <p className="rounded-xl border bg-card p-4">{t.empty}</p>
-      ) : (
-        <ul className="space-y-3">
-          {messages.map((message) => (
-            <li key={message.id} className="rounded-xl border bg-card p-4">
-              <details>
-                <summary className="min-h-11 cursor-pointer py-2 font-semibold">
-                  {message.subject}
-                </summary>
-                <p className="text-sm text-muted-foreground">
-                  {message.name} · <bdi>{message.email}</bdi> · {message.date}
-                </p>
-                <p className="mt-3 text-sm leading-7 wrap-break-word whitespace-pre-wrap">
+      <RoutedCollectionTable
+        state={collection}
+        label={t.adminTitle}
+        empty={t.empty}
+        columns={[
+          { key: "subject", label: "موضوع", searchable: true, sortable: true },
+          { key: "name", label: "فرستنده", searchable: true, sortable: true },
+          { key: "email", label: "ایمیل", searchable: true },
+          { key: "date", label: "تاریخ", sortable: true },
+          { key: "message", label: "پیام", searchable: true },
+        ]}
+        rows={messages.map((message) => ({
+          id: message.id,
+          values: { ...message },
+          cells: {
+            email: <bdi>{message.email}</bdi>,
+            message: (
+              <details className="min-w-32">
+                <summary className="cursor-pointer">خواندن پیام</summary>
+                <p className="wrap-anywhere whitespace-pre-wrap">
                   {message.message}
                 </p>
               </details>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="flex gap-4">
-        {previousHref && (
-          <Link href={previousHref} className={pageLink}>
-            {t.previous}
-          </Link>
-        )}
-        {nextHref && (
-          <Link href={nextHref} className={pageLink}>
-            {t.next}
-          </Link>
-        )}
-      </div>
+            ),
+          },
+        }))}
+      />
     </main>
   );
 }

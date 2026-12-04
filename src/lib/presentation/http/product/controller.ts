@@ -1,5 +1,9 @@
 import type { ZodType } from "zod";
 import { assertSessionPermission } from "@/lib/application/auth/authorization";
+import type {
+  CollectionPagination,
+  CollectionQuery,
+} from "@/lib/application/collection/collection";
 import {
   notFound,
   unauthorized,
@@ -14,7 +18,14 @@ import type { CreateProductCommand } from "@/lib/application/usecase/product/cre
 import type { UpdateProductCommand } from "@/lib/application/usecase/product/updateProduct";
 import { Permission } from "@/lib/domain/auth/permission";
 import type { Product } from "@/lib/domain/entity/product";
+import {
+  collectionPayload,
+  privateCollectionHeaders,
+  wantsCollection,
+  readCollectionQuery,
+} from "@/lib/presentation/http/collection";
 import { writeError } from "@/lib/presentation/http/errors";
+import { adminProductCollectionRules } from "./adminProductCollection";
 import {
   AdminProductIdSchema,
   CreateProductSchema,
@@ -113,13 +124,44 @@ export async function listStoreProductsHandler(
 }
 
 export async function listAdminProductsHandler(
-  deps: ProductListControllerDeps,
+  deps: ProductListControllerDeps & {
+    readCollection?(
+      query: CollectionQuery,
+    ): Promise<{ rows: Product[]; pagination: CollectionPagination }>;
+  },
   session: VerifiedAccessToken | null,
+  request?: Request,
 ) {
   try {
     if (!session) throw unauthorized("login required");
     assertSessionPermission(session, [Permission.ProductsManage]);
-    return await listProducts(deps, true);
+    const params = request && new URL(request.url).searchParams;
+    if (params && deps.readCollection && wantsCollection(params, ["status"])) {
+      const query = readCollectionQuery(params, adminProductCollectionRules);
+      const result = await deps.readCollection(query);
+      return Response.json(
+        {
+          products: result.rows.map(toProductResponse),
+          pagination: result.pagination,
+        },
+        { headers: privateCollectionHeaders },
+      );
+    }
+    const products = await deps.listProducts({ includeDrafts: true });
+    return Response.json(
+      collectionPayload(
+        request && new URL(request.url).searchParams,
+        "products",
+        products.map(toProductResponse),
+        {
+          id: (product) => product.id,
+          search: ["name", "sku", "slug"],
+          sorts: ["name", "sku", "slug", "price_toman", "status", "created_at"],
+          filters: { status: ["Draft", "Published", "Archived"] },
+        },
+      ),
+      { headers: privateCollectionHeaders },
+    );
   } catch (error) {
     return writeError(error);
   }

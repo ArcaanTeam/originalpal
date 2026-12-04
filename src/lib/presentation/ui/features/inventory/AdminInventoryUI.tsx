@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/lib/presentation/ui/components/ui/button";
+import { CollectionTable } from "@/lib/presentation/ui/components/ui/collection-table";
 import { Input } from "@/lib/presentation/ui/components/ui/input";
 
 export interface InventoryRowView {
@@ -9,6 +10,7 @@ export interface InventoryRowView {
   onHand: string;
   reserved: string;
   available: string;
+  raw: { onHand: number; reserved: number; available: number };
   low: boolean;
 }
 
@@ -18,6 +20,7 @@ export interface InventoryAdjustmentView {
   actor: string;
   delta: string;
   balance: string;
+  raw: { delta: number; balance: number; date: number };
   reason: string;
   date: string;
 }
@@ -146,61 +149,65 @@ export default function AdminInventoryUI({
           </fieldset>
         </form>
       )}
-      {items.length > 0 && (
-        <ul className="grid gap-3 md:grid-cols-2">
-          {items.map((item) => (
-            <li
-              key={item.id}
-              className="space-y-3 rounded-xl border bg-card p-4"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <h2 className="font-semibold">{item.name}</h2>
-                {item.low && (
-                  <span className="rounded-full bg-amber-100 px-2 py-1 text-xs text-amber-950">
-                    {t.low}
-                  </span>
-                )}
-              </div>
-              <p className="text-sm text-muted-foreground">
-                <bdi dir="ltr">{item.sku}</bdi>
-              </p>
-              <dl className="grid grid-cols-3 gap-2 text-sm">
-                {[
-                  [t.onHand, item.onHand],
-                  [t.reserved, item.reserved],
-                  [t.available, item.available],
-                ].map(([label, value]) => (
-                  <div key={label}>
-                    <dt className="text-muted-foreground">{label}</dt>
-                    <dd className="font-semibold tabular-nums">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </li>
-          ))}
-        </ul>
-      )}
-      {adjustments.length > 0 && (
-        <section className="space-y-2">
-          <h2 className="text-lg font-bold">{t.history}</h2>
-          <ul className="divide-y rounded-xl border bg-card">
-            {adjustments.map((item) => (
-              <li key={item.id} className="space-y-2 p-4 text-sm">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold">
-                    <bdi dir="ltr">{item.sku}</bdi> · <bdi>{item.delta}</bdi>
-                  </span>
-                  <span className="text-muted-foreground">{item.date}</span>
-                </div>
-                <p>{item.reason}</p>
-                <p className="break-all text-muted-foreground">
-                  <bdi>{item.actor}</bdi> · {t.balance} {item.balance}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <CollectionTable
+        label={t.title}
+        empty={t.empty}
+        columns={[
+          { key: "name", label: "محصول", searchable: true, sortable: true },
+          { key: "sku", label: "کد کالا", searchable: true, sortable: true },
+          { key: "onHand", label: t.onHand, sortable: true },
+          { key: "reserved", label: t.reserved, sortable: true },
+          { key: "available", label: t.available, sortable: true },
+          {
+            key: "status",
+            label: "وضعیت",
+            sortable: true,
+            options: [t.low, "عادی"].map((value) => ({ value, label: value })),
+          },
+        ]}
+        rows={items.map((item) => ({
+          id: item.id,
+          values: {
+            name: item.name,
+            sku: item.sku,
+            ...item.raw,
+            status: item.low ? t.low : "عادی",
+          },
+          cells: {
+            sku: <bdi>{item.sku}</bdi>,
+            onHand: item.onHand,
+            reserved: item.reserved,
+            available: item.available,
+          },
+        }))}
+      />
+      <h2 className="text-lg font-bold">{t.history}</h2>
+      <CollectionTable
+        label={t.history}
+        columns={[
+          { key: "sku", label: "کد کالا", searchable: true, sortable: true },
+          { key: "reason", label: t.reason, searchable: true },
+          { key: "actor", label: "کاربر", searchable: true, sortable: true },
+          { key: "delta", label: t.delta, sortable: true },
+          { key: "balance", label: t.balance, sortable: true },
+          { key: "date", label: "تاریخ", sortable: true },
+        ]}
+        rows={adjustments.map((item) => ({
+          id: item.id,
+          values: {
+            sku: item.sku,
+            reason: item.reason,
+            actor: item.actor,
+            ...item.raw,
+          },
+          cells: {
+            sku: <bdi>{item.sku}</bdi>,
+            delta: item.delta,
+            balance: item.balance,
+            date: item.date,
+          },
+        }))}
+      />
     </main>
   );
 }

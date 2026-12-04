@@ -1,4 +1,9 @@
+import type {
+  CollectionPagination,
+  CollectionQuery,
+} from "@/lib/application/collection/collection";
 import {
+  forbidden,
   invalid,
   payloadTooLarge,
   unauthorized,
@@ -9,10 +14,21 @@ import type { FileContentResult } from "@/lib/application/usecase/file/getFileCo
 import type { FileListScope } from "@/lib/application/usecase/file/listFiles";
 import type { AppRole } from "@/lib/domain/auth/role";
 import { canPreviewInline } from "@/lib/domain/entity/uploadedFile";
+import {
+  collectionPayload,
+  privateCollectionHeaders,
+  wantsCollection,
+  readCollectionQuery,
+} from "@/lib/presentation/http/collection";
 import { writeError } from "@/lib/presentation/http/errors";
 import { FileIdParamSchema, ListFilesQuerySchema } from "./schema";
 
 export interface FileControllerDeps {
+  readCollection?(
+    query: CollectionQuery,
+    uploaderId?: string,
+  ): Promise<{ rows: UploadedFileSummary[]; pagination: CollectionPagination }>;
+
   uploadFile: (input: {
     uploaderId: string;
     uploaderUsername?: string;
@@ -122,17 +138,71 @@ export async function listFilesHandler(
       );
     }
 
+    const params = url.searchParams;
+    if (
+      params &&
+      deps.readCollection &&
+      wantsCollection(params, ["mime_type"])
+    ) {
+      const query = readCollectionQuery(params, {
+        sorts: [
+          "original_name",
+          "mime_type",
+          "size_bytes",
+          "created_at",
+          "uploader_username",
+        ],
+        filters: { mime_type: deps.allowedMimeTypes },
+      });
+
+      const all = parsedQuery.data.scope === "all";
+      if (all && session.role !== "Admin")
+        throw forbidden("insufficient permissions", "insufficient_permissions");
+
+      const result = await deps.readCollection(
+        query,
+        all ? undefined : session.sub,
+      );
+      return Response.json(
+        {
+          files: result.rows.map(toFileResponse),
+          pagination: result.pagination,
+          max_file_size_bytes: deps.maxFileSizeBytes,
+          allowed_mime_types: [...deps.allowedMimeTypes],
+        },
+        { headers: privateCollectionHeaders },
+      );
+    }
+
     const files = await deps.listFiles({
       actorUserId: session.sub,
       actorRole: session.role,
       scope: parsedQuery.data.scope,
     });
 
-    return Response.json({
-      files: files.map(toFileResponse),
-      max_file_size_bytes: deps.maxFileSizeBytes,
-      allowed_mime_types: [...deps.allowedMimeTypes],
-    });
+    return Response.json(
+      {
+        ...collectionPayload(
+          url.searchParams,
+          "files",
+          files.map(toFileResponse),
+          {
+            id: (file) => file.id,
+            search: ["original_name", "mime_type", "uploader_username"],
+            sorts: [
+              "original_name",
+              "mime_type",
+              "size_bytes",
+              "created_at",
+              "uploader_username",
+            ],
+          },
+        ),
+        max_file_size_bytes: deps.maxFileSizeBytes,
+        allowed_mime_types: [...deps.allowedMimeTypes],
+      },
+      { headers: privateCollectionHeaders },
+    );
   } catch (err) {
     return writeError(err);
   }

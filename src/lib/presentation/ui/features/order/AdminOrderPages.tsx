@@ -8,9 +8,14 @@ import type { AdminOrderRow } from "@/lib/application/port/order";
 import { getSessionFromCookies } from "@/lib/infrastructure/auth/session";
 import {
   readAdminOrder,
-  readAdminOrders,
+  readStaffOrderPage,
 } from "@/lib/infrastructure/container";
 import { assertPageRouteAccess } from "@/lib/presentation/auth/require-route-access";
+import {
+  panelCollectionQuery,
+  type CollectionPageParams,
+} from "@/lib/presentation/http/panelCollectionQueries";
+import { staffOrderCollectionRules } from "@/lib/presentation/http/panelCollectionRules";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { faDateTimeFormatter } from "@/lib/presentation/i18n/faFormatters";
 import AdminFulfillmentForm from "./AdminFulfillmentForm";
@@ -26,6 +31,7 @@ const view = (row: AdminOrderRow) => ({
   href: `/admin/orders/${row.id}`,
   number: numbers.format(row.number),
   status: labels.status[row.status],
+  statusKey: row.status,
   total: money(row.payableToman),
   date: faDateTimeFormatter.format(row.createdAt),
   expiry:
@@ -37,23 +43,29 @@ const view = (row: AdminOrderRow) => ({
 export async function AdminOrdersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ before?: string | string[] }>;
+  searchParams: Promise<CollectionPageParams>;
 }) {
   assertPageRouteAccess(await getSessionFromCookies(), "/admin/orders");
-  const { before } = await searchParams;
+  const params = await searchParams;
+  const { before } = params;
   const cursor = z.coerce
     .number()
     .int()
     .min(1)
     .max(2147483647)
     .safeParse(typeof before === "string" ? before : undefined).data;
-  const { orders, nextBefore } = await readAdminOrders(cursor);
+  const query = panelCollectionQuery(params, staffOrderCollectionRules);
+  const result = await readStaffOrderPage(query, cursor);
   return (
     <AdminOrdersUI
       returnsLabel={dictionary.returns.staffTitle}
       translations={labels}
-      orders={orders.map(view)}
-      nextHref={nextBefore ? `/admin/orders?before=${nextBefore}` : undefined}
+      orders={result.rows.map(view)}
+      statuses={labels.status}
+      collection={{
+        query: { ...query, page: result.pagination.page },
+        pagination: result.pagination,
+      }}
     />
   );
 }

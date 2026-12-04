@@ -1,5 +1,6 @@
-import { desc, eq } from "drizzle-orm";
+import { count, and, desc, eq } from "drizzle-orm";
 import "server-only";
+import type { CollectionQuery } from "@/lib/application/collection/collection";
 import type {
   FileRepository,
   UploadedFileSummary,
@@ -9,6 +10,10 @@ import {
   getDb,
   type DbExecutor,
 } from "@/lib/infrastructure/persistence/drizzle/client";
+import {
+  pageSqlCollection,
+  sqlCollectionClause,
+} from "@/lib/infrastructure/persistence/drizzle/collection";
 import { files, users } from "@/lib/infrastructure/persistence/drizzle/schema";
 import { fileRecordToDomain, fileToRecord } from "./mapper";
 
@@ -75,6 +80,41 @@ export class DrizzleFileRepository implements FileRepository {
       .where(eq(files.uploaderId, uploaderId))
       .orderBy(desc(files.createdAt));
     return rows.map(toSummary);
+  }
+
+  async page(query: CollectionQuery, uploaderId?: string) {
+    const clause = sqlCollectionClause(query, {
+      id: files.id,
+      fallbackOrder: desc(files.createdAt),
+      search: [files.originalName, files.mimeType, users.username],
+      fields: {
+        original_name: files.originalName,
+        mime_type: files.mimeType,
+        size_bytes: files.sizeBytes,
+        created_at: files.createdAt,
+        uploader_username: users.username,
+      },
+    });
+    const where = and(
+      clause.where,
+      uploaderId === undefined ? undefined : eq(files.uploaderId, uploaderId),
+    );
+    const [{ total }] = await this.db
+      .select({ total: count() })
+      .from(files)
+      .leftJoin(users, eq(files.uploaderId, users.id))
+      .where(where);
+    const result = await pageSqlCollection(query, total, (offset, limit) =>
+      this.db
+        .select(summaryColumns)
+        .from(files)
+        .leftJoin(users, eq(files.uploaderId, users.id))
+        .where(where)
+        .orderBy(...clause.orderBy)
+        .offset(offset)
+        .limit(limit),
+    );
+    return { ...result, rows: result.rows.map(toSummary) };
   }
 
   async listAll(): Promise<UploadedFileSummary[]> {

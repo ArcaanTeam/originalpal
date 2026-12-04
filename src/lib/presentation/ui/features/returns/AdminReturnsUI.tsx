@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import type { CollectionState } from "@/lib/application/collection/collection";
+import { RoutedCollectionTable } from "@/lib/presentation/ui/components/ui/routed-collection-table";
 
 interface AdminReturnView {
   id: string;
@@ -10,6 +12,7 @@ interface AdminReturnView {
   reason: string;
   description: string;
   status: string;
+  statusKey?: string;
   walletRefund?: string;
   evidence?: ReactNode;
   staffNotes?: ReactNode;
@@ -20,8 +23,8 @@ interface AdminReturnView {
 interface Props {
   items: AdminReturnView[];
   detail?: boolean;
-  previousHref?: string;
-  nextHref?: string;
+  collection?: CollectionState;
+  statuses?: Record<string, string>;
   translations: Record<
     | "staffTitle"
     | "staffEmpty"
@@ -41,9 +44,9 @@ const link =
 
 export default function AdminReturnsUI({
   items,
+  collection,
+  statuses,
   detail = false,
-  previousHref,
-  nextHref,
   translations: t,
 }: Props) {
   return (
@@ -56,68 +59,100 @@ export default function AdminReturnsUI({
       <h1 className="text-2xl font-bold">
         {detail ? t.staffDetail : t.staffTitle}
       </h1>
-      {items.length ? (
-        <ul className="space-y-3">
-          {items.map((item) => (
-            <li
-              key={item.id}
-              className="space-y-2 rounded-xl border bg-card p-4"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-semibold">{item.productName}</h2>
-                <span className="rounded-full border px-3 py-1 text-sm">
-                  {item.status}
-                </span>
-              </div>
-              <p className="text-sm text-muted-foreground">{item.date}</p>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                <dt className="font-medium">{t.quantity}</dt>
-                <dd>{item.quantity}</dd>
-                <dt className="font-medium">{t.reason}</dt>
-                <dd className="wrap-break-word">{item.reason}</dd>
-                {item.walletRefund && (
-                  <>
-                    <dt className="font-medium">{t.walletCredit}</dt>
-                    <dd>{item.walletRefund}</dd>
-                  </>
-                )}
-              </dl>
-              {item.evidence}
-              {item.description && (
-                <p className="text-sm wrap-break-word whitespace-pre-wrap">
-                  {item.description}
-                </p>
-              )}
-              <div className="flex flex-wrap items-center justify-between gap-2">
+      {!detail ? (
+        <RoutedCollectionTable
+          state={collection}
+          label={t.staffTitle}
+          empty={t.staffEmpty}
+          columns={[
+            {
+              key: "productName",
+              label: "محصول",
+              searchable: true,
+              sortable: true,
+            },
+            {
+              key: "orderNumber",
+              label: t.order,
+              searchable: true,
+              sortable: true,
+            },
+            {
+              key: "status",
+              label: "وضعیت",
+              options: Object.entries(statuses ?? {}).map(([value, label]) => ({
+                value,
+                label,
+              })),
+            },
+            { key: "quantity", label: t.quantity, sortable: true },
+            { key: "reason", label: t.reason, searchable: true },
+            { key: "date", label: "تاریخ", sortable: true },
+            { key: "actions", label: "عملیات" },
+          ]}
+          rows={items.map((item) => ({
+            id: item.id,
+            values: {
+              productName: item.productName,
+              orderNumber: item.orderNumber,
+              status: item.statusKey ?? item.status,
+              quantity: item.quantity,
+              reason: item.reason,
+              date: item.date,
+            },
+            cells: {
+              status: item.status,
+              orderNumber: (
                 <Link href={`/admin/orders/${item.orderId}`} className={link}>
                   {t.order} {item.orderNumber}
                 </Link>
-                {!detail && (
+              ),
+              actions: (
+                <div className="min-w-32">
                   <Link href={`/admin/returns/${item.id}`} className={link}>
                     {t.staffDetail}
                   </Link>
-                )}
-                {item.actions}
-              </div>
-              {item.staffNotes}
-            </li>
-          ))}
-        </ul>
+                  {item.actions}
+                </div>
+              ),
+            },
+          }))}
+        />
       ) : (
-        <p className="rounded-xl border bg-card p-5">{t.staffEmpty}</p>
+        <ReturnDetails items={items} translations={t} />
       )}
-      <div className="flex gap-4">
-        {previousHref && (
-          <Link href={previousHref} className={link}>
-            {t.previous}
-          </Link>
-        )}
-        {nextHref && (
-          <Link href={nextHref} className={link}>
-            {t.next}
-          </Link>
-        )}
-      </div>
     </main>
   );
+}
+
+function ReturnDetails({
+  items,
+  translations: t,
+}: Pick<Props, "items" | "translations">) {
+  return items.map((item) => (
+    <article key={item.id} className="space-y-3 rounded-xl border bg-card p-4">
+      <h2>{item.productName}</h2>
+      <p>
+        {item.status} · {item.date}
+      </p>
+      <p>
+        {t.quantity} · {item.quantity}
+      </p>
+      <p>
+        {t.reason} · {item.reason}
+      </p>
+      {item.walletRefund && (
+        <p>
+          {t.walletCredit} · {item.walletRefund}
+        </p>
+      )}
+      <p className="wrap-anywhere whitespace-pre-wrap">{item.description}</p>
+      {item.evidence}
+      <Link href={`/admin/orders/${item.orderId}`} className={link}>
+        {t.order} {item.orderNumber}
+      </Link>
+      {item.actions}
+      {item.staffNotes}
+    </article>
+  ));
 }

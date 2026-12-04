@@ -1,12 +1,18 @@
 import { randomUUID } from "node:crypto";
+import { count } from "drizzle-orm";
 import { asc, desc, eq } from "drizzle-orm";
 import "server-only";
+import type { CollectionQuery } from "@/lib/application/collection/collection";
 import type {
   StaffTicketSummary,
   StaffTicketUpdate,
   SupportTicketMessage,
 } from "@/lib/application/port/support";
 import type { DbExecutor } from "@/lib/infrastructure/persistence/drizzle/client";
+import {
+  pageSqlCollection,
+  sqlCollectionClause,
+} from "@/lib/infrastructure/persistence/drizzle/collection";
 import {
   customers,
   orders,
@@ -33,6 +39,36 @@ function selectStaffTickets(db: DbExecutor) {
     .innerJoin(customers, eq(customers.id, supportTickets.customerId))
     .leftJoin(orders, eq(orders.id, supportTickets.orderId))
     .leftJoin(users, eq(users.id, supportTickets.assigneeId));
+}
+
+export async function pageStaffTickets(db: DbExecutor, query: CollectionQuery) {
+  const { where, orderBy } = sqlCollectionClause(query, {
+    id: supportTickets.id,
+    fallbackOrder: desc(supportTickets.createdAt),
+    search: [
+      supportTickets.subject,
+      customers.displayName,
+      customers.mobile,
+      users.username,
+    ],
+    fields: {
+      subject: supportTickets.subject,
+      status: supportTickets.status,
+      priority: supportTickets.priority,
+      customer: customers.displayName,
+      date: supportTickets.createdAt,
+    },
+  });
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(selectStaffTickets(db).where(where).as("matching_tickets"));
+  return pageSqlCollection(query, total, (offset, limit) =>
+    selectStaffTickets(db)
+      .where(where)
+      .orderBy(...orderBy)
+      .offset(offset)
+      .limit(limit),
+  );
 }
 
 export function listStaffTickets(
