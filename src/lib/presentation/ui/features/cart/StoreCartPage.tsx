@@ -6,6 +6,7 @@ import {
   useGuestCart,
 } from "@/lib/presentation/data/feature/cart/useGuestCart";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
+import { LoadingIndicator } from "@/lib/presentation/ui/components/ui/loading-indicator";
 import StoreCartUI from "./StoreCartUI";
 
 const dictionary = getDictionary();
@@ -39,7 +40,7 @@ export default function StoreCartPage({
             </button>
           </>
         ) : (
-          <p role="status">{labels.loading}</p>
+          <LoadingIndicator label={labels.loading} />
         )}
       </main>
     );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
+import { LoadingIndicator } from "@/lib/presentation/ui/components/ui/loading-indicator";
 import {
   StoreMagazinePage,
   type MagazineSearchParams,
@@ -17,7 +18,7 @@ export default function StoreMagazineRoute({
   searchParams: MagazineSearchParams;
 }) {
   return (
-    <Suspense fallback={<p role="status">{labels.loading}</p>}>
+    <Suspense fallback={<LoadingIndicator label={labels.loading} />}>
       <StoreMagazinePage
         searchParams={searchParams}
         newsletter={

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { LoadingIndicator } from "@/lib/presentation/ui/components/ui/loading-indicator";
 import AdminProductSeoPage from "@/lib/presentation/ui/features/product/AdminProducts/AdminProductSeoPage";
 import { changeProductSeo } from "./actions";
 
@@ -8,7 +9,9 @@ export default function ProductSeoRoute({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<p role="status">در حال بارگذاری تنظیمات جست‌وجو</p>}>
+    <Suspense
+      fallback={<LoadingIndicator label="در حال بارگذاری تنظیمات جست‌وجو" />}
+    >
       <AdminProductSeoPage params={params} change={changeProductSeo} />
     </Suspense>
   );

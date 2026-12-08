@@ -5,6 +5,7 @@ import useAdminInventory from "@/lib/presentation/data/feature/inventory/useAdmi
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { faDateTimeFormatter } from "@/lib/presentation/i18n/faFormatters";
 import { Button } from "@/lib/presentation/ui/components/ui/button";
+import { LoadingIndicator } from "@/lib/presentation/ui/components/ui/loading-indicator";
 import AdminInventoryUI from "./AdminInventoryUI";
 
 const labels = getDictionary().inventory;
@@ -25,12 +26,7 @@ export default function AdminInventoryPage() {
         </Button>
       </div>
     );
-  if (!data)
-    return (
-      <p role="status" className="p-4">
-        {labels.loading}
-      </p>
-    );
+  if (!data) return <LoadingIndicator label={labels.loading} />;
 
   const sku = new Map(data.items.map((item) => [item.variantId, item.sku]));
 

@@ -8,6 +8,7 @@ import {
 } from "@/lib/presentation/ui/components/ui/button";
 import { CollectionTable } from "@/lib/presentation/ui/components/ui/collection-table";
 import { Input } from "@/lib/presentation/ui/components/ui/input";
+import { LoadingIndicator } from "@/lib/presentation/ui/components/ui/loading-indicator";
 import { Textarea } from "@/lib/presentation/ui/components/ui/textarea";
 
 export interface AdminProductRowView {
@@ -102,7 +103,7 @@ export default function AdminProductsUI({
           ))}
         </nav>
       </details>
-      {succeed === null && <p role="status">{t.loading}</p>}
+      {succeed === null && <LoadingIndicator label={t.loading} />}
       {succeed === false && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
           <p role="alert">{t.loadError}</p>

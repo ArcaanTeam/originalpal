@@ -12,6 +12,7 @@ import useGetAdminProducts, {
 import useSaveAdminProduct from "@/lib/presentation/data/feature/product/useSaveAdminProduct";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { Button } from "@/lib/presentation/ui/components/ui/button";
+import { LoadingIndicator } from "@/lib/presentation/ui/components/ui/loading-indicator";
 import ProductDetailUI from "@/lib/presentation/ui/features/commerce/ProductDetailUI";
 import StoreProductGallery from "@/lib/presentation/ui/features/commerce/StoreProductGallery";
 import AdminProductsUI, { ProductFormUI, type ProductFormView } from "./index";
@@ -251,7 +252,7 @@ function AdminProductDetails({
     );
   }
   if (product) return <AdminProductEditor key={productId} product={product} />;
-  if (isLoading) return <p role="status">{labels.loading}</p>;
+  if (isLoading) return <LoadingIndicator label={labels.loading} />;
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">

@@ -7,6 +7,7 @@ import { listCustomerAddresses } from "@/lib/infrastructure/persistence/customer
 import { customerFromCookies } from "@/lib/presentation/http/customer/customerFromCookies";
 import { customerSignInHref } from "@/lib/presentation/http/customer/customerSignInHref";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
+import { LoadingIndicator } from "@/lib/presentation/ui/components/ui/loading-indicator";
 import PendingCheckoutOrders from "@/lib/presentation/ui/features/order/PendingCheckoutOrders";
 import CheckoutShippingPage from "@/lib/presentation/ui/features/shipping/CheckoutShippingPage";
 import { saveCheckoutAddress } from "./actions";
@@ -42,7 +43,7 @@ async function Content() {
 export default function CheckoutShippingRoute() {
   return (
     <Suspense
-      fallback={<p role="status">{getDictionary().shipping.loading}</p>}
+      fallback={<LoadingIndicator label={getDictionary().shipping.loading} />}
     >
       <Suspense>
         <PendingCheckoutOrders />

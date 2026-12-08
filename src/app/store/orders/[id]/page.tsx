@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense, type ComponentProps } from "react";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
+import { LoadingIndicator } from "@/lib/presentation/ui/components/ui/loading-indicator";
 import GuestOrderTrackingPage from "@/lib/presentation/ui/features/order/GuestOrderTrackingPage";
 
 const labels = getDictionary().orders;
@@ -16,7 +17,7 @@ export default function GuestOrderRoute(
   >,
 ) {
   return (
-    <Suspense fallback={<p role="status">{labels.loading}</p>}>
+    <Suspense fallback={<LoadingIndicator label={labels.loading} />}>
       <GuestOrderTrackingPage {...props} />
     </Suspense>
   );

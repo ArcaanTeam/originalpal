@@ -7,6 +7,7 @@ import {
 } from "@/lib/presentation/data/feature/shipping/useAdminDeliveryRates";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { Button } from "@/lib/presentation/ui/components/ui/button";
+import { LoadingIndicator } from "@/lib/presentation/ui/components/ui/loading-indicator";
 import AdminDeliveryRatesUI, {
   type DeliveryRateFormView,
 } from "./AdminDeliveryRatesUI";
@@ -30,17 +31,15 @@ export default function AdminDeliveryRatesPage() {
   const [selected, setSelected] = useState<DeliveryRateFormView>();
   const [error, setError] = useState<string | null>(null);
 
+  if (!data && !failed) return <LoadingIndicator label={labels.loading} />;
+
   if (!data) {
     return (
       <div className="flex items-center gap-4 p-4">
-        <p role={failed ? "alert" : "status"}>
-          {failed ? labels.error : labels.loading}
-        </p>
-        {failed && (
-          <Button variant="outline" onClick={retry}>
-            {dictionary.products.retry}
-          </Button>
-        )}
+        <p role="alert">{labels.error}</p>
+        <Button variant="outline" onClick={retry}>
+          {dictionary.products.retry}
+        </Button>
       </div>
     );
   }

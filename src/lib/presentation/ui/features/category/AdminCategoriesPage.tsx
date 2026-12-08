@@ -6,6 +6,7 @@ import useAdminCategories, {
 import useGetAdminProducts from "@/lib/presentation/data/feature/product/useGetAdminProducts";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { Button } from "@/lib/presentation/ui/components/ui/button";
+import { LoadingIndicator } from "@/lib/presentation/ui/components/ui/loading-indicator";
 import AdminCategoriesUI from "./AdminCategoriesUI";
 import toCategoryOptions from "./toCategoryOptions";
 
@@ -30,11 +31,7 @@ export default function AdminCategoriesPage() {
       </div>
     );
   if (!data || products.succeed === null)
-    return (
-      <p role="status" className="p-4">
-        {labels.loading}
-      </p>
-    );
+    return <LoadingIndicator label={labels.loading} />;
 
   const productOptions = products.products.map(({ id, name, sku }) => ({
     id,

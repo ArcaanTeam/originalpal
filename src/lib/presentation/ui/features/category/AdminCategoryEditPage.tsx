@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import useAdminCategories from "@/lib/presentation/data/feature/category/useAdminCategories";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { Button } from "@/lib/presentation/ui/components/ui/button";
+import { LoadingIndicator } from "@/lib/presentation/ui/components/ui/loading-indicator";
 import CategoryForm from "./CategoryForm";
 import toCategoryOptions from "./toCategoryOptions";
 
@@ -32,7 +33,7 @@ export default function AdminCategoryEditPage({ id }: { id: string }) {
           </Button>
         </div>
       ) : !data ? (
-        <p role="status">{labels.loading}</p>
+        <LoadingIndicator label={labels.loading} />
       ) : !category ? (
         <p role="alert">{labels.notFound}</p>
       ) : (

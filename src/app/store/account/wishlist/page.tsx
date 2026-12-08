@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense, type ComponentProps } from "react";
+import { LoadingIndicator } from "@/lib/presentation/ui/components/ui/loading-indicator";
 import WishlistPage from "@/lib/presentation/ui/features/wishlist/WishlistPage";
 
 export const metadata: Metadata = {
@@ -11,7 +12,9 @@ export default function WishlistRoute(
   props: ComponentProps<typeof WishlistPage>,
 ) {
   return (
-    <Suspense fallback={<p role="status">در حال بارگذاری علاقه‌مندی‌ها</p>}>
+    <Suspense
+      fallback={<LoadingIndicator label="در حال بارگذاری علاقه‌مندی‌ها" />}
+    >
       <WishlistPage {...props} />
     </Suspense>
   );
