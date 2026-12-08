@@ -14,6 +14,7 @@ describe("resolvePostLoginPath", () => {
     expect(resolvePostLoginPath("")).toBe("/");
     expect(resolvePostLoginPath("https://evil.example")).toBe("/");
     expect(resolvePostLoginPath("//evil.example")).toBe("/");
+    expect(resolvePostLoginPath("/folder/..//evil.example")).toBe("/");
     expect(resolvePostLoginPath("/\\evil.example")).toBe("/");
   });
 
@@ -22,4 +23,13 @@ describe("resolvePostLoginPath", () => {
     expect(resolvePostLoginPath("/login?redirectTo=/")).toBe("/");
     expect(resolvePostLoginPath("/login/extra")).toBe("/");
   });
+});
+
+it("opens the dashboard for admins entering through login or the scaffold root", () => {
+  expect(resolvePostLoginPath(null, "Admin")).toBe("/admin/dashboard");
+  expect(resolvePostLoginPath("/", "Admin")).toBe("/admin/dashboard");
+  expect(resolvePostLoginPath("/admin/products", "Admin")).toBe(
+    "/admin/products",
+  );
+  expect(resolvePostLoginPath(null, "Member")).toBe("/");
 });

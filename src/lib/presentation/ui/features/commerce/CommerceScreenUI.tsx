@@ -13,7 +13,6 @@ import type { CommerceScreen } from "./routeCatalog";
 
 export interface CommerceScreenUIProps {
   screen: CommerceScreen;
-  pathname: string;
   navGroups: { section: string; items: CommerceScreen[] }[];
   query?: string;
 }
@@ -54,12 +53,6 @@ function storeHref(path: string) {
     ? `/store/${path.replaceAll("[slug]", "sample").replaceAll("[id]", "1048")}`
     : "/store";
 }
-function adminHref(path: string) {
-  return path
-    ? `/admin/${path.replaceAll("[slug]", "sample").replaceAll("[id]", "1048")}`
-    : "/admin/dashboard";
-}
-
 function StoreNavigation({
   screen,
   navGroups,
@@ -113,46 +106,6 @@ function StoreNavigation({
         </Link>
       </div>
     </header>
-  );
-}
-
-function AdminNavigation({
-  pathname,
-  navGroups,
-}: Pick<CommerceScreenUIProps, "pathname" | "navGroups">) {
-  return (
-    <aside className="hidden w-60 shrink-0 border-l border-[#e9ece8] bg-white p-4 lg:block">
-      <Link
-        href="/admin/dashboard"
-        className="mb-7 flex items-center gap-2 px-2 py-2 font-black text-[#173a30]"
-      >
-        <span className="grid size-9 place-items-center rounded-xl bg-[#087e68] text-white">
-          <ShoppingBag size={18} />
-        </span>
-        اورجینال‌پل{" "}
-        <span className="text-[10px] font-medium text-[#929a96]">مدیریت</span>
-      </Link>
-      <div className="space-y-5">
-        {navGroups.map((group) => (
-          <section key={group.section}>
-            <h2 className="mb-1 px-2 text-[10px] font-bold text-[#97a09a]">
-              {group.section}
-            </h2>
-            <div className="space-y-0.5">
-              {group.items.slice(0, 8).map((item) => (
-                <Link
-                  key={item.path}
-                  href={adminHref(item.path)}
-                  className={`block rounded-lg px-2.5 py-2 text-xs font-medium transition ${pathname === adminHref(item.path) ? "bg-[#eaf4ef] font-bold text-[#087e68]" : "text-[#58655f] hover:bg-[#f5f7f5]"}`}
-                >
-                  {item.title}
-                </Link>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
-    </aside>
   );
 }
 
@@ -309,7 +262,6 @@ function ScreenContent({
 
 export default function CommerceScreenUI({
   screen,
-  pathname,
   navGroups,
   query,
 }: CommerceScreenUIProps) {
@@ -320,9 +272,6 @@ export default function CommerceScreenUI({
       <div
         className={`mx-auto flex ${isAdmin ? "max-w-[1500px]" : "max-w-7xl"}`}
       >
-        {isAdmin && (
-          <AdminNavigation pathname={pathname} navGroups={navGroups} />
-        )}
         <main className="min-w-0 flex-1 px-4 py-6 sm:px-7 sm:py-8">
           <p
             role="status"

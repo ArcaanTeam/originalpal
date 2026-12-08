@@ -18,11 +18,9 @@ export default function CommerceScreenPage({
 }: CommerceScreenPageProps) {
   const screen = findCommerceScreen(area, segments);
   if (!screen) return null;
-  const pathname = `/${area === "store" ? "store" : "admin"}${segments.length ? `/${segments.join("/")}` : ""}`;
   return (
     <CommerceScreenUI
       screen={screen}
-      pathname={pathname}
       navGroups={getNavigationGroups(area)}
       query={query}
     />

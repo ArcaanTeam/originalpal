@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu } from "lucide-react";
+import { Menu, ShoppingBag } from "lucide-react";
 import { useAuthSession } from "@/lib/presentation/ui/auth/use-auth-session";
 import { Button } from "@/lib/presentation/ui/components/ui/button";
 import {
@@ -61,8 +62,21 @@ export default function AdminNavigation({
   }
 
   return (
-    <aside className="sticky top-4 m-2 hidden max-h-[calc(100svh-2rem)] overflow-y-auto rounded-xl border bg-card p-3 md:block">
-      <p className="mb-4 px-3 text-sm font-bold">مدیریت اورجینال‌پل</p>
+    <aside className="sticky top-4 hidden max-h-[calc(100svh-2rem)] overflow-y-auto border-e bg-card p-4 md:block">
+      <Link
+        href="/admin/dashboard"
+        className="mb-6 flex items-center gap-2 rounded-lg px-2 py-2 font-black"
+      >
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#087e68] text-white">
+          <ShoppingBag size={18} aria-hidden="true" />
+        </span>
+        <span>
+          اورجینال‌پل{" "}
+          <span className="text-xs font-medium text-muted-foreground">
+            مدیریت
+          </span>
+        </span>
+      </Link>
       <AdminNavigationUI groups={groups} pathname={pathname} />
     </aside>
   );

@@ -16,6 +16,7 @@ import {
   getPageRoutePermissions,
 } from "@/lib/presentation/auth/route-permissions";
 import { storeLegacyDestination } from "@/lib/presentation/http/store/storeLegacyDestination";
+import { resolvePostLoginPath } from "@/lib/presentation/ui/auth/resolve-post-login-path";
 
 const PUBLIC_PATHS = [
   "/robots.txt",
@@ -160,9 +161,23 @@ export async function proxy(request: NextRequest) {
 
   if (pathname === "/login") {
     if (session) {
-      return NextResponse.redirect(new URL("/", request.url));
+      return NextResponse.redirect(
+        new URL(
+          resolvePostLoginPath(
+            request.nextUrl.searchParams.get("redirectTo"),
+            session.role,
+          ),
+          request.url,
+        ),
+      );
     }
     return NextResponse.next();
+  }
+
+  if (pathname === "/" && session?.role === "Admin") {
+    return NextResponse.redirect(
+      new URL(resolvePostLoginPath(null, session.role), request.url),
+    );
   }
 
   if (pathname === "/403") {

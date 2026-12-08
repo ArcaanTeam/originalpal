@@ -241,3 +241,30 @@ test("publishes an edited draft and sells the newly stocked variant", async ({
     await shopper.close();
   }
 });
+
+test("admin login opens the dashboard with one shared navigation", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "desktop" || !adminPassword,
+    "Requires the seeded desktop reviewer stack",
+  );
+  await page.goto("/login");
+  await page.getByLabel("نام کاربری").fill("admin");
+  await page.getByLabel("رمز عبور").fill(adminPassword!);
+  await page.getByRole("button", { name: "ورود", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/dashboard$/, { timeout: 20_000 });
+  await expect(
+    page.getByRole("heading", { name: "داشبورد", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("complementary")).toHaveCount(1);
+  const navigation = page.getByRole("navigation", { name: "ناوبری مدیریت" });
+  await expect(
+    navigation.getByRole("link", { name: "پیشخوان", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await navigation.getByRole("link", { name: "محصولات", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/products$/);
+  await expect(page.getByRole("complementary")).toHaveCount(1);
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/admin\/dashboard$/);
+});

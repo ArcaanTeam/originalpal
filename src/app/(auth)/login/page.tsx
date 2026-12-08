@@ -34,7 +34,7 @@ const authCopy = getDictionary().auth;
 
 function LoginForm() {
   const searchParams = useSearchParams();
-  const redirectTo = resolvePostLoginPath(searchParams.get("redirectTo"));
+  const redirectTo = searchParams.get("redirectTo");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -84,7 +84,7 @@ function LoginForm() {
         });
       }
 
-      window.location.assign(redirectTo);
+      window.location.assign(resolvePostLoginPath(redirectTo, user?.role));
     } catch {
       setErrorMessage(authCopy.signInFailed);
       showErrorToast({ message: authCopy.signInFailed });

@@ -1,15 +1,24 @@
-export function resolvePostLoginPath(redirectTo: string | null): string {
+import type { AppRole } from "@/lib/domain/auth/role";
+
+const origin = "https://local.invalid";
+
+export function resolvePostLoginPath(
+  redirectTo: string | null,
+  role?: AppRole,
+): string {
+  const fallback = role === "Admin" ? "/admin/dashboard" : "/";
+  if (!redirectTo?.startsWith("/")) return fallback;
+
+  const url = URL.parse(redirectTo, origin);
   if (
-    !redirectTo ||
-    !redirectTo.startsWith("/") ||
-    redirectTo.startsWith("//") ||
-    redirectTo.startsWith("/\\") ||
-    redirectTo === "/login" ||
-    redirectTo.startsWith("/login?") ||
-    redirectTo.startsWith("/login/")
+    !url ||
+    url.origin !== origin ||
+    url.pathname.startsWith("//") ||
+    /^\/login(?:\/|$)/.test(url.pathname)
   ) {
-    return "/";
+    return fallback;
   }
 
-  return redirectTo;
+  if (role === "Admin" && url.pathname === "/") return fallback;
+  return url.pathname + url.search + url.hash;
 }
