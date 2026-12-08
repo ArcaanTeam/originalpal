@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { getSessionFromCookies } from "@/lib/infrastructure/auth/session";
@@ -25,12 +24,6 @@ export default async function AdminProductCatalogPage({
   if (!product) notFound();
   return (
     <main className="space-y-4 p-4">
-      <Link
-        href={`/admin/products/${id}/edit`}
-        className="text-sm font-semibold text-brand hover:underline"
-      >
-        بازگشت به ویرایش محصول
-      </Link>
       <h1 className="text-2xl font-bold">جزئیات کاتالوگ · {product.name}</h1>
       <ProductCatalogForm
         initial={product.details}

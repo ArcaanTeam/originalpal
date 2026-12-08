@@ -126,24 +126,6 @@ function AdminProductEditor({ product }: { product?: AdminProductDto }) {
       isSaving={isSaving}
       title={original ? labels.edit : labels.create}
       saveLabel={original ? labels.saveChanges : labels.save}
-      catalogHref={
-        original ? `/admin/products/${original.id}/catalog` : undefined
-      }
-      seoHref={
-        original
-          ? `/admin/products/${encodeURIComponent(original.id)}/seo`
-          : undefined
-      }
-      discountHref={
-        original
-          ? `/admin/products/${encodeURIComponent(original.id)}/discount`
-          : undefined
-      }
-      previewHref={
-        original
-          ? `/admin/products/${encodeURIComponent(original.id)}/preview`
-          : undefined
-      }
       initialValues={
         original && {
           name: original.name,

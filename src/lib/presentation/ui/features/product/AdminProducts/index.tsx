@@ -222,10 +222,6 @@ export interface ProductFormUIProps {
   >;
   title: string;
   saveLabel: string;
-  previewHref?: string;
-  discountHref?: string;
-  catalogHref?: string;
-  seoHref?: string;
   initialValues?: ProductFormView;
   statusOptions?: ReadonlyArray<{ value: string; label: string }>;
   isSaving: boolean;
@@ -237,10 +233,6 @@ export function ProductFormUI({
   translations: t,
   title,
   saveLabel,
-  previewHref,
-  discountHref,
-  seoHref,
-  catalogHref,
   initialValues,
   statusOptions,
   isSaving,
@@ -249,64 +241,20 @@ export function ProductFormUI({
 }: ProductFormUIProps) {
   return (
     <>
-      <Link
-        href="/admin/products"
-        className="w-fit text-sm font-semibold text-brand underline-offset-4 hover:underline"
-      >
-        {t.back}
-      </Link>
+      {!initialValues && (
+        <Link
+          href="/admin/products"
+          className="w-fit text-sm font-semibold text-brand underline-offset-4 hover:underline"
+        >
+          {t.back}
+        </Link>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{title}</h1>
         {initialValues && (
           <p className="basis-full text-sm text-muted-foreground">
             {initialValues.name} · <bdi>{initialValues.sku}</bdi>
           </p>
-        )}
-        {catalogHref && (
-          <Link
-            href={catalogHref}
-            className={buttonVariants({
-              variant: "outline",
-              className: "min-h-11",
-            })}
-          >
-            جزئیات کاتالوگ
-          </Link>
-        )}
-        {seoHref && (
-          <Link
-            href={seoHref}
-            className={buttonVariants({
-              variant: "outline",
-              className: "min-h-11",
-            })}
-          >
-            تنظیمات جست‌وجو
-          </Link>
-        )}
-        {discountHref && (
-          <Link
-            href={discountHref}
-            className={buttonVariants({
-              variant: "outline",
-              className: "min-h-11",
-            })}
-          >
-            مدیریت تخفیف
-          </Link>
-        )}
-        {previewHref && (
-          <Link
-            href={previewHref}
-            target="_blank"
-            rel="noopener"
-            className={buttonVariants({
-              variant: "outline",
-              className: "min-h-11",
-            })}
-          >
-            {t.previewLink}
-          </Link>
         )}
       </div>
       {!initialValues && (

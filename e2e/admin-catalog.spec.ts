@@ -289,3 +289,32 @@ test("admin login opens the dashboard with one shared navigation", async ({
   await page.goto("/");
   await expect(page).toHaveURL(/\/admin\/dashboard$/);
 });
+
+test("keeps product sections in one route tab bar", async ({ page }) => {
+  test.skip(!adminPassword, "Requires the seeded reviewer stack");
+  const session = await page.request.post("/api/auth/login", {
+    data: { username: "admin", password: adminPassword },
+  });
+  expect(session.ok()).toBe(true);
+  await page.goto(`/admin/products/${fixtureProduct}/seo`);
+  const tabs = page.getByRole("navigation", { name: "بخش‌های محصول" });
+  await expect(
+    tabs.getByRole("link", { name: "تنظیمات جست‌وجو" }),
+  ).toHaveAttribute("aria-current", "page");
+  for (const [label, segment] of [
+    ["تخفیف", "discount"],
+    ["جزئیات کاتالوگ", "catalog"],
+    ["پیش‌نمایش", "preview"],
+    ["اطلاعات پایه", "edit"],
+  ]) {
+    const tab = tabs.getByRole("link", { name: label, exact: true });
+    await tab.click();
+    await expect(page).toHaveURL(
+      new RegExp(`/admin/products/${fixtureProduct}/${segment}$`),
+    );
+    await expect(tab).toHaveAttribute("aria-current", "page");
+  }
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(page.viewportSize()!.width);
+});

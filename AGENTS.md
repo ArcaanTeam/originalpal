@@ -21,6 +21,8 @@ Dependency rule: `presentation → application → domain`; `infrastructure → 
 
 ## UI
 
+- Use tabs for parallel sections within the same workspace. For sections with their own URLs, use the shared `RouteTabs` component in the parent layout so links, reloads, and the active tab work across every section.
+
 - **Liquid glass design (ported from panel-web):** tokens in `src/app/styles/theme.css`, glass recipes in `src/app/styles/liquid-glass.css`, class names in `src/lib/presentation/ui/layout/liquid-glass.ts`. Routes in `src/app/(shell)/` render inside `AppPageShell` (ambient page light + glass content shell); `(auth)/` gets the page light only. Add a new route group when a page needs its own full-bleed canvas. Use `bg-card`, `bg-field`, `bg-hover`, `bg-icon-surface`, `text-brand` tokens; cards on the shell turn into glass panels automatically.
 - **Mobile (< md):** `AppHeader` renders panel-web's mobile chrome — a frosted top bar (page title + account menu) and a bottom tab bar (`layout/MobileNav`, tabs from `mobileNavItems.ts`); `AppPageShell` pads for both. `useCoarsePointer` / `useIsMobile` hooks detect touch and narrow screens.
 - shadcn primitives live under `src/lib/presentation/ui/components/ui/` ([components.json](components.json)).

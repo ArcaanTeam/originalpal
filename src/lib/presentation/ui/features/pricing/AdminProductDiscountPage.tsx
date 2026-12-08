@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
@@ -44,12 +43,6 @@ export default async function AdminProductDiscountPage({
 
   return (
     <main className="space-y-4">
-      <Link
-        href={`/admin/products/${id}/edit`}
-        className="text-sm font-semibold text-brand hover:underline"
-      >
-        بازگشت به ویرایش محصول
-      </Link>
       <h1 className="text-2xl font-bold">تخفیف {product.name}</h1>
       <ProductDiscountForm
         key={JSON.stringify(initial)}
