@@ -13,7 +13,7 @@ export default async function AdminFaqPage({ save }: { save: FaqAction }) {
   const items = await readEditableFaq();
   const labels = getDictionary().faq;
   return (
-    <main className="mx-auto w-full max-w-4xl space-y-5 p-4 md:p-8">
+    <main className="mx-auto w-full max-w-4xl space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{labels.adminTitle}</h1>
         <Link

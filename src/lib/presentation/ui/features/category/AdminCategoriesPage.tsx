@@ -16,7 +16,7 @@ export default function AdminCategoriesPage() {
   const products = useGetAdminProducts();
   if (failed || products.succeed === false)
     return (
-      <div className="mx-auto flex w-full max-w-6xl items-center gap-4 p-4">
+      <div className="mx-auto flex w-full max-w-6xl items-center gap-4">
         <p role="alert">{labels.loadError}</p>
         <Button
           variant="outline"

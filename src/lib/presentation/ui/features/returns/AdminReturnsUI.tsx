@@ -50,7 +50,7 @@ export default function AdminReturnsUI({
   translations: t,
 }: Props) {
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-8">
+    <main className="mx-auto w-full max-w-5xl space-y-5">
       {detail && (
         <Link href="/admin/returns" className={link}>
           {t.staffTitle}

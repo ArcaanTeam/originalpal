@@ -23,7 +23,7 @@ export default async function AdminProductCatalogPage({
   ]);
   if (!product) notFound();
   return (
-    <main className="space-y-4 p-4">
+    <main className="space-y-4">
       <h1 className="text-2xl font-bold">جزئیات کاتالوگ · {product.name}</h1>
       <ProductCatalogForm
         initial={product.details}

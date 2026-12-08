@@ -19,7 +19,7 @@ export default function AdminTicketDetailUI({
   translations: Record<"adminTitle" | "assignee" | "conversation", string>;
 }) {
   return (
-    <main className="mx-auto w-full max-w-4xl space-y-5 p-4 md:p-8">
+    <main className="mx-auto w-full max-w-4xl space-y-5">
       <Link href="/admin/support/tickets" className={link}>
         {t.adminTitle}
       </Link>

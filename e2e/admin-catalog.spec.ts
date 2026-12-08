@@ -297,6 +297,22 @@ test("keeps product sections in one route tab bar", async ({ page }) => {
   });
   expect(session.ok()).toBe(true);
   await page.goto(`/admin/products/${fixtureProduct}/seo`);
+  const inset = await page
+    .locator("[data-admin-content]")
+    .evaluate((element) => {
+      const styles = getComputedStyle(element);
+      return [
+        styles.paddingInlineStart,
+        styles.paddingInlineEnd,
+        styles.paddingTop,
+      ];
+    });
+  const horizontal = page.viewportSize()!.width >= 768 ? "32px" : "16px";
+  expect(inset).toEqual([
+    horizontal,
+    horizontal,
+    page.viewportSize()!.width >= 768 ? "24px" : "16px",
+  ]);
   const tabs = page.getByRole("navigation", { name: "بخش‌های محصول" });
   await expect(
     tabs.getByRole("link", { name: "تنظیمات جست‌وجو" }),
@@ -313,6 +329,10 @@ test("keeps product sections in one route tab bar", async ({ page }) => {
       new RegExp(`/admin/products/${fixtureProduct}/${segment}$`),
     );
     await expect(tab).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("main")).toHaveCSS(
+      "padding-inline-start",
+      "0px",
+    );
   }
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),

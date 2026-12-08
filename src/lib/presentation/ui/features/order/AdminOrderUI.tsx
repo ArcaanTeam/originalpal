@@ -59,7 +59,7 @@ export default function AdminOrderUI({
   translations: t,
 }: Props) {
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-8">
+    <main className="mx-auto w-full max-w-5xl space-y-5">
       <Link
         href="/admin/orders"
         className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline"

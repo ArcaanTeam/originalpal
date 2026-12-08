@@ -272,7 +272,13 @@ export default function CommerceScreenUI({
       <div
         className={`mx-auto flex ${isAdmin ? "max-w-[1500px]" : "max-w-7xl"}`}
       >
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-7 sm:py-8">
+        <main
+          className={
+            isAdmin
+              ? "min-w-0 flex-1"
+              : "min-w-0 flex-1 px-4 py-6 sm:px-7 sm:py-8"
+          }
+        >
           <p
             role="status"
             className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900"

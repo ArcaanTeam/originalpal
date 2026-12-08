@@ -28,7 +28,7 @@ export default function AdminOrdersUI({
   translations: t,
 }: Props) {
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-8">
+    <main className="mx-auto w-full max-w-5xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{t.title}</h1>
         <Link

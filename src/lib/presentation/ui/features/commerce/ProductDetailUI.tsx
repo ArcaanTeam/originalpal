@@ -59,7 +59,11 @@ export default function ProductDetailUI({
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#fbfbf9] px-4 py-8 text-[#263630]"
+      className={
+        previewNotice
+          ? "min-h-0 text-foreground"
+          : "min-h-screen bg-[#fbfbf9] px-4 py-8 text-[#263630]"
+      }
     >
       <div className="mx-auto max-w-5xl">
         <Link
@@ -73,7 +77,7 @@ export default function ProductDetailUI({
             {previewNotice}
           </p>
         )}
-        <article className="grid gap-8 rounded-3xl border border-[#eeece7] bg-white p-5 sm:p-8 md:grid-cols-2">
+        <article className="grid gap-8 rounded-3xl border border-[#eeece7] bg-white p-5 text-[#263630] sm:p-8 md:grid-cols-2">
           {gallery ?? (
             <div className="relative grid min-h-64 place-items-center overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-100 to-teal-50 text-[#087e68]">
               <StoreProductImage image={product.image} />

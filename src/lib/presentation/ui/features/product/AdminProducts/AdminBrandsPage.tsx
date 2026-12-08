@@ -13,7 +13,7 @@ export default async function AdminBrandsPage({
   assertPageRouteAccess(session, "/admin/brands");
   const brands = await adminProductCatalogDetails.listBrands(session);
   return (
-    <main className="space-y-4 p-4">
+    <main className="space-y-4">
       <h1 className="text-2xl font-bold">مدیریت برندها</h1>
       <CatalogBrandForm change={change} />
       <CollectionTable

@@ -56,7 +56,7 @@ export default function AdminDeliveryRatesUI({
   onSave,
 }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-8">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t.adminTitle}</h1>
         {initial && (

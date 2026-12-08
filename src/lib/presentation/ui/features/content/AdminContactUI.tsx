@@ -20,7 +20,7 @@ export default function AdminContactUI({
   translations: Record<"adminTitle" | "empty" | "previous" | "next", string>;
 }) {
   return (
-    <main className="mx-auto w-full max-w-4xl space-y-5 p-4 md:p-8">
+    <main className="mx-auto w-full max-w-4xl space-y-5">
       <h1 className="text-2xl font-bold">{t.adminTitle}</h1>
       <RoutedCollectionTable
         state={collection}

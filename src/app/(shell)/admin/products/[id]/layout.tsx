@@ -9,7 +9,7 @@ async function ProductWorkspaceHeader({
 }) {
   const { id } = await params;
   return (
-    <header className="mx-auto w-full max-w-6xl px-4 pt-3 md:px-8">
+    <header className="mb-6">
       <Link
         href="/admin/products"
         className="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline"
@@ -29,11 +29,11 @@ export default function ProductWorkspaceLayout({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <>
+    <div className="mx-auto w-full max-w-6xl">
       <Suspense fallback={null}>
         <ProductWorkspaceHeader params={params} />
       </Suspense>
       {children}
-    </>
+    </div>
   );
 }

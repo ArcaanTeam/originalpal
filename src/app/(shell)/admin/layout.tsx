@@ -11,7 +11,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={null}>
         <AdminNavigation account={<AppHeader placement="sidebar" />} />
       </Suspense>
-      <div className="min-w-0">{children}</div>
+      <div data-admin-content className="min-w-0 p-4 md:px-8 md:py-6">
+        {children}
+      </div>
     </div>
   );
 }

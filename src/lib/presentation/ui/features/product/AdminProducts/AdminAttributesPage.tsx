@@ -9,7 +9,7 @@ export default async function AdminAttributesPage() {
   assertPageRouteAccess(session, "/admin/attributes");
   const rows = await adminProductCatalogDetails.listAttributes(session);
   return (
-    <main className="space-y-4 p-4">
+    <main className="space-y-4">
       <h1 className="text-2xl font-bold">ویژگی‌های کاتالوگ</h1>
       <Link
         href="/admin/products"

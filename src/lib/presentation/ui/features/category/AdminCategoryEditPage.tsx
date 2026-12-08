@@ -16,7 +16,7 @@ export default function AdminCategoryEditPage({ id }: { id: string }) {
   const category = data?.categories.find((item) => item.id === id);
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-8">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5">
       <Link
         href="/admin/categories"
         className="inline-flex min-h-11 w-fit items-center font-semibold text-brand hover:underline"

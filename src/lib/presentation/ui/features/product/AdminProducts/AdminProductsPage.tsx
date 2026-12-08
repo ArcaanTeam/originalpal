@@ -254,7 +254,7 @@ function AdminProductDetails({
   if (isLoading) return <p role="status">{labels.loading}</p>;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-8">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
       <Link href="/admin/products" className="w-fit text-brand hover:underline">
         {labels.back}
       </Link>
@@ -290,7 +290,7 @@ export default function AdminProductsPage(props: AdminProductsPageProps) {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-8">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5">
       {props.mode === "list" && <AdminProductsList />}
       {props.mode === "create" && <AdminProductEditor />}
       {props.mode === "edit" && (

@@ -3,7 +3,7 @@ import { Skeleton } from "@/lib/presentation/ui/components/ui/skeleton";
 export default function UserManagementLoadingUI() {
   return (
     <div
-      className="mx-auto flex w-full max-w-4xl flex-col gap-8 p-6"
+      className="mx-auto flex w-full max-w-4xl flex-col gap-8"
       role="status"
       aria-live="polite"
       aria-busy="true"
