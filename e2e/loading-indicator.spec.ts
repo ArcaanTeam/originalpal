@@ -28,19 +28,16 @@ test("centers the named loading indicator while Products is loading", async ({
     });
     await expect(status).toBeVisible();
     await expect(status).toHaveText("");
-    const [region, spinner] = await Promise.all([
-      status.boundingBox(),
-      status.locator("svg").boundingBox(),
+    const [region, dots] = await Promise.all([
+      page.locator("[data-admin-content]").boundingBox(),
+      status.locator("[data-loading-dots]").boundingBox(),
     ]);
+    await expect(status.locator("[data-loading-dots] > span")).toHaveCount(3);
     expect(
-      Math.abs(
-        spinner!.x + spinner!.width / 2 - (region!.x + region!.width / 2),
-      ),
+      Math.abs(dots!.x + dots!.width / 2 - (region!.x + region!.width / 2)),
     ).toBeLessThan(1);
     expect(
-      Math.abs(
-        spinner!.y + spinner!.height / 2 - (region!.y + region!.height / 2),
-      ),
+      Math.abs(dots!.y + dots!.height / 2 - (region!.y + region!.height / 2)),
     ).toBeLessThan(1);
   } finally {
     finish();
