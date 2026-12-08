@@ -15,9 +15,9 @@ export function LoadingIndicator({
         aria-hidden="true"
         className="flex items-center gap-1.5 text-brand"
       >
-        <span className="size-2 rounded-full bg-current motion-safe:animate-pulse" />
-        <span className="size-2 rounded-full bg-current [animation-delay:150ms] motion-safe:animate-pulse" />
-        <span className="size-2 rounded-full bg-current [animation-delay:300ms] motion-safe:animate-pulse" />
+        <span className="size-2 rounded-full bg-current" />
+        <span className="size-2 rounded-full bg-current" />
+        <span className="size-2 rounded-full bg-current" />
       </span>
     </div>
   );
