@@ -29,7 +29,9 @@ function roleLabel(
   return role === "Admin" ? copy.roleAdmin : copy.roleMember;
 }
 
-export default function AppHeader() {
+export default function AppHeader({
+  placement = "global",
+}: { placement?: "global" | "sidebar" } = {}) {
   const pathname = usePathname();
   const { sessionActive, sessionReady, user } = useAuthSession();
   const { logout, isPending } = useLogout();
@@ -86,7 +88,15 @@ export default function AppHeader() {
       onClickLogout={() => {
         void logout();
       }}
-      mobileTitle={activeTab ? labels[activeTab] : dictionary.metadata.title}
+      placement={placement}
+      hideDesktop={admin}
+      mobileTitle={
+        admin
+          ? "پنل مدیریت"
+          : activeTab
+            ? labels[activeTab]
+            : dictionary.metadata.title
+      }
       mobileTabs={admin ? null : tabs}
       mobileMenu={admin ? <AdminNavigation mobile /> : undefined}
       activeMobileTab={activeTab}

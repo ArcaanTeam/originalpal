@@ -34,6 +34,8 @@ export interface AppHeaderUIProps {
     navAriaLabel: string;
   };
   username: string;
+  placement?: "global" | "sidebar";
+  hideDesktop?: boolean;
   filesHref: string;
   profileHref: string;
   adminUsersHref: string;
@@ -52,11 +54,15 @@ export interface AppHeaderUIProps {
  * Account controls and responsive navigation.
  */
 export default function AppHeaderUI(props: AppHeaderUIProps) {
+  if (props.placement === "sidebar") return <AccountMenu {...props} />;
+
   return (
     <>
-      <header className="pointer-events-none fixed inset-e-7 top-7 z-60 max-md:hidden">
-        <AccountMenu {...props} triggerClassName="pointer-events-auto" />
-      </header>
+      {!props.hideDesktop && (
+        <header className="pointer-events-none fixed inset-e-7 top-7 z-60 max-md:hidden">
+          <AccountMenu {...props} triggerClassName="pointer-events-auto" />
+        </header>
+      )}
 
       <FloatingContainerUI variant="header">
         <div className="flex h-12 w-full items-center gap-3 bg-card ps-5 pe-3">

@@ -649,6 +649,7 @@ try {
     ]);
     orderExamples.push(["processing", "کاوه نمونه", "تبریز", [3, 5]]);
     orderExamples.push(["delivered", "کاوه نمونه", "تبریز", [4], 18]);
+    orderExamples.push(["paid", "رها نمونه", "تهران", [0, 3], 0.25]);
   }
   for (const [
     index,

@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, ShoppingBag } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useAuthSession } from "@/lib/presentation/ui/auth/use-auth-session";
 import { Button } from "@/lib/presentation/ui/components/ui/button";
 import {
@@ -18,8 +17,10 @@ import { getAdminNavigation } from "./adminNavigation";
 
 export default function AdminNavigation({
   mobile = false,
+  account,
 }: {
   mobile?: boolean;
+  account?: React.ReactNode;
 }) {
   const { user } = useAuthSession();
   const pathname = usePathname();
@@ -48,7 +49,7 @@ export default function AdminNavigation({
           className="z-[70] gap-3 overflow-y-auto p-4"
         >
           <div className="flex items-center justify-between gap-2">
-            <SheetTitle>مدیریت اورجینال‌پل</SheetTitle>
+            <SheetTitle>پنل مدیریت</SheetTitle>
             <SheetClose render={<Button variant="ghost" />}>بستن</SheetClose>
           </div>
           <AdminNavigationUI
@@ -62,21 +63,11 @@ export default function AdminNavigation({
   }
 
   return (
-    <aside className="sticky top-4 hidden max-h-[calc(100svh-2rem)] overflow-y-auto border-e bg-card p-4 md:block">
-      <Link
-        href="/admin/dashboard"
-        className="mb-6 flex items-center gap-2 rounded-lg px-2 py-2 font-black"
-      >
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#087e68] text-white">
-          <ShoppingBag size={18} aria-hidden="true" />
-        </span>
-        <span>
-          اورجینال‌پل{" "}
-          <span className="text-xs font-medium text-muted-foreground">
-            مدیریت
-          </span>
-        </span>
-      </Link>
+    <aside className="sticky top-0 hidden max-h-svh min-h-svh overflow-y-auto border-e bg-card p-4 md:block">
+      <header className="mb-4 flex min-h-11 items-center justify-between gap-2">
+        <p className="font-bold">پنل مدیریت</p>
+        {account}
+      </header>
       <AdminNavigationUI groups={groups} pathname={pathname} />
     </aside>
   );

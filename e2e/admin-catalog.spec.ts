@@ -69,7 +69,7 @@ test("mobile staff drawer restores focus and follows catalog navigation", async 
   await expect(page.getByText("رکوردی با این فیلترها پیدا نشد.")).toBeVisible();
   const menu = page.getByRole("button", { name: "منوی مدیریت" });
   await menu.click();
-  const drawer = page.getByRole("dialog", { name: "مدیریت اورجینال‌پل" });
+  const drawer = page.getByRole("dialog", { name: "پنل مدیریت" });
   await expect(
     drawer.getByRole("link", { name: "محصولات", exact: true }),
   ).toHaveAttribute("aria-current", "page");
@@ -249,13 +249,30 @@ test("admin login opens the dashboard with one shared navigation", async ({
     testInfo.project.name !== "desktop" || !adminPassword,
     "Requires the seeded desktop reviewer stack",
   );
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByLabel("نام کاربری").fill("admin");
   await page.getByLabel("رمز عبور").fill(adminPassword!);
   await page.getByRole("button", { name: "ورود", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/dashboard$/, { timeout: 20_000 });
   await expect(
     page.getByRole("heading", { name: "داشبورد", exact: true }),
+  ).toBeVisible();
+  const sidebar = page.getByRole("complementary");
+  await expect(sidebar.locator("header")).toHaveText("پنل مدیریت");
+  const account = sidebar.getByRole("button", { name: "منوی حساب کاربری" });
+  await expect(account).toBeVisible();
+  const header = await sidebar.locator("header").boundingBox();
+  const icon = await account.boundingBox();
+  expect(icon!.x).toBeLessThan(header!.x + header!.width / 2);
+  expect((await sidebar.boundingBox())!.y).toBe(0);
+  await expect(
+    page
+      .getByRole("region", { name: "سفارش‌های اخیر" })
+      .getByRole("rowheader")
+      .first(),
+  ).toBeVisible();
+  await expect(
+    page.getByText("پرداخت‌های ثبت‌شده در ۷ روز گذشته"),
   ).toBeVisible();
   await expect(page.getByRole("complementary")).toHaveCount(1);
   const navigation = page.getByRole("navigation", { name: "ناوبری مدیریت" });
