@@ -84,6 +84,7 @@
 
   html {
     @apply overflow-x-hidden font-sans;
+    scrollbar-gutter: stable;
     font-variation-settings: var(--font-variation-iransans);
     font-feature-settings: var(--font-feature-iransans);
   }
