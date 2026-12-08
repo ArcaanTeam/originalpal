@@ -17,6 +17,7 @@ export type CollectionColumn = {
   label: string;
   sortable?: boolean;
   searchable?: boolean;
+  hidden?: boolean;
   options?: { value: string; label: string }[];
 };
 
@@ -72,6 +73,7 @@ export function CollectionTable({
         id: (row) => row.id,
       });
   const { page, pageCount, total } = result.pagination;
+  const visibleColumns = columns.filter(({ hidden }) => !hidden);
   const search = columns.some((column) => column.searchable);
   const changepage = (next: number) => setQuery({ ...query, page: next });
 
@@ -145,7 +147,7 @@ export function CollectionTable({
           <caption className="sr-only">{label}</caption>
           <thead className="bg-muted/50">
             <tr>
-              {columns.map(({ key, label: title, sortable }) => {
+              {visibleColumns.map(({ key, label: title, sortable }) => {
                 const direction =
                   query.sort === key
                     ? "ascending"
@@ -198,7 +200,7 @@ export function CollectionTable({
           <tbody>
             {result.rows.map((row) => (
               <tr key={row.id} className="border-t even:bg-muted/20">
-                {columns.map(({ key }, index) => {
+                {visibleColumns.map(({ key }, index) => {
                   const value = row.cells?.[key] ?? row.values[key] ?? "—";
                   return index === 0 ? (
                     <th
@@ -219,7 +221,7 @@ export function CollectionTable({
             {!result.rows.length && (
               <tr>
                 <td
-                  colSpan={columns.length}
+                  colSpan={visibleColumns.length}
                   className="p-8 text-center text-muted-foreground"
                 >
                   {query.q || Object.keys(query.filters).length

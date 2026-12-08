@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
-import { Plus } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
+import { Badge } from "@/lib/presentation/ui/components/ui/badge";
 import {
   Button,
   buttonVariants,
@@ -57,53 +58,50 @@ export default function AdminProductsUI({
 }: AdminProductsUIProps) {
   return (
     <>
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">{t.title}</h1>
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href="/admin/inventory"
-            className={buttonVariants({
-              variant: "outline",
-              className: "min-h-11",
-            })}
-          >
-            {t.inventory}
-          </Link>
-          <Link
-            href="/admin/categories"
-            className={buttonVariants({
-              variant: "outline",
-              className: "min-h-11",
-            })}
-          >
-            {t.manageCategories}
-          </Link>
-          <Link
-            href="/admin/reviews"
-            className={buttonVariants({
-              variant: "outline",
-              className: "min-h-11",
-            })}
-          >
-            {t.manageReviews}
-          </Link>
-          <Link
-            href="/admin/coupons"
-            className={buttonVariants({
-              variant: "outline",
-              className: "min-h-11",
-            })}
-          >
-            کوپن‌های تخفیف
-          </Link>
-          <Link
-            href="/admin/products/new"
-            className={buttonVariants({ className: "min-h-11" })}
-          >
-            <Plus aria-hidden="true" /> {t.create}
-          </Link>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">{t.title}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            محصولات را پیدا کنید و اطلاعات، مدل‌ها و وضعیت انتشار را مدیریت
+            کنید.
+          </p>
         </div>
+        <Link
+          href="/admin/products/new"
+          className={buttonVariants({ className: "min-h-11" })}
+        >
+          <Plus aria-hidden="true" /> {t.create}
+        </Link>
       </header>
+      <details className="rounded-xl border bg-card px-4">
+        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-sm font-semibold">
+          ابزارهای کاتالوگ <ChevronDown aria-hidden="true" className="size-4" />
+        </summary>
+        <nav
+          aria-label="ابزارهای کاتالوگ"
+          className="flex flex-wrap gap-2 pb-3"
+        >
+          {[
+            ["/admin/inventory", t.inventory],
+            ["/admin/categories", t.manageCategories],
+            ["/admin/brands", "برندها"],
+            ["/admin/attributes", "ویژگی‌ها"],
+            ["/admin/reviews", t.manageReviews],
+            ["/admin/coupons", "کوپن‌های تخفیف"],
+          ].map(([href, label]) => (
+            <Link
+              key={href}
+              href={href}
+              className={buttonVariants({
+                variant: "outline",
+                className: "min-h-11",
+              })}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+      </details>
       {succeed === null && <p role="status">{t.loading}</p>}
       {succeed === false && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
@@ -121,7 +119,7 @@ export default function AdminProductsUI({
           columns={[
             { key: "name", label: t.name, sortable: true, searchable: true },
             { key: "sku", label: t.sku, sortable: true, searchable: true },
-            { key: "slug", label: t.slug, sortable: true, searchable: true },
+            { key: "slug", label: t.slug, searchable: true, hidden: true },
             { key: "price_toman", label: t.price, sortable: true },
             {
               key: "status",
@@ -141,11 +139,39 @@ export default function AdminProductsUI({
               status: row.statusKey,
             },
             cells: {
-              name: <h2>{row.name}</h2>,
+              name: (
+                <div className="min-w-36">
+                  <h2>
+                    <Link
+                      href={row.editHref}
+                      className="font-semibold text-brand hover:underline"
+                    >
+                      {row.name}
+                    </Link>
+                  </h2>
+                  <bdi className="text-xs text-muted-foreground">
+                    {row.slug}
+                  </bdi>
+                </div>
+              ),
               sku: <bdi>{row.sku}</bdi>,
-              slug: <bdi>{row.slug}</bdi>,
               price_toman: row.price,
-              status: row.status,
+              status: (
+                <Badge
+                  variant={
+                    row.statusKey === "Archived" ? "outline" : "secondary"
+                  }
+                  className={
+                    row.statusKey === "Published"
+                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                      : row.statusKey === "Draft"
+                        ? "bg-amber-500/15 text-amber-800 dark:text-amber-300"
+                        : undefined
+                  }
+                >
+                  {row.status}
+                </Badge>
+              ),
               edit: (
                 <Link
                   href={row.editHref}
@@ -155,6 +181,7 @@ export default function AdminProductsUI({
                   })}
                 >
                   {t.edit}
+                  <span className="sr-only"> {row.name}</span>
                 </Link>
               ),
             },
@@ -230,6 +257,11 @@ export function ProductFormUI({
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{title}</h1>
+        {initialValues && (
+          <p className="basis-full text-sm text-muted-foreground">
+            {initialValues.name} · <bdi>{initialValues.sku}</bdi>
+          </p>
+        )}
         {catalogHref && (
           <Link
             href={catalogHref}
@@ -277,6 +309,12 @@ export function ProductFormUI({
           </Link>
         )}
       </div>
+      {!initialValues && (
+        <p className="text-sm text-muted-foreground">
+          ابتدا پیش‌نویس را ذخیره کنید تا بتوانید مدل‌ها، گالری و وضعیت انتشار
+          را تنظیم کنید.
+        </p>
+      )}
       <form
         className="max-w-3xl rounded-xl border bg-card p-4 md:p-6"
         onSubmit={(event) => {
@@ -295,6 +333,9 @@ export function ProductFormUI({
         }}
       >
         <fieldset disabled={isSaving} className="grid gap-5 sm:grid-cols-2">
+          <h2 className="border-b pb-3 font-semibold sm:col-span-2">
+            اطلاعات پایه
+          </h2>
           <label className="grid gap-2 text-sm font-medium sm:col-span-2">
             {t.name}
             <Input
@@ -322,6 +363,7 @@ export function ProductFormUI({
               name="price"
               defaultValue={initialValues?.price}
               inputMode="numeric"
+              dir="ltr"
               required
               className="min-h-11"
             />
@@ -354,6 +396,7 @@ export function ProductFormUI({
             />
           </label>
           <div className="grid gap-4 rounded-lg border p-4 sm:col-span-2">
+            <h2 className="font-semibold">تصویر اصلی</h2>
             <div className="grid gap-2">
               <label
                 htmlFor="product-image-url"
@@ -390,13 +433,15 @@ export function ProductFormUI({
             </p>
           </div>
           {statusOptions && (
-            <div className="grid gap-2 sm:col-span-2">
+            <div className="grid gap-2 rounded-lg border p-4 sm:col-span-2">
+              <h2 className="font-semibold">انتشار</h2>
               <label htmlFor="product-status" className="text-sm font-medium">
                 {t.status}
               </label>
               <select
                 id="product-status"
                 name="status"
+                aria-describedby="product-status-help"
                 defaultValue={initialValues?.status}
                 className="min-h-11 w-full rounded-md border bg-field px-3 text-sm"
               >
@@ -406,6 +451,13 @@ export function ProductFormUI({
                   </option>
                 ))}
               </select>
+              <p
+                id="product-status-help"
+                className="text-xs text-muted-foreground"
+              >
+                محصول منتشرشده در فروشگاه نمایش داده می‌شود. پیش‌نویس و محصول
+                بایگانی‌شده خصوصی هستند.
+              </p>
             </div>
           )}
           {error && (

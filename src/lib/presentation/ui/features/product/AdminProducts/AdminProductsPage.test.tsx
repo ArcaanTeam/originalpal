@@ -87,7 +87,9 @@ describe("admin products", () => {
       target: { value: "نمای پشت گوشی" },
     });
     fireEvent.click(screen.getByRole("button", { name: labels.save }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/admin/products"));
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith("/admin/products/1/edit"),
+    );
     expect(fetcher).toHaveBeenCalledWith(
       "/api/admin/products",
       expect.objectContaining({

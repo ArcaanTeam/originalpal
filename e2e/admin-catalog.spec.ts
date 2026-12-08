@@ -135,6 +135,10 @@ test("publishes an edited draft and sells the newly stocked variant", async ({
   const result = await created;
   expect(result.status()).toBe(201);
   const { id } = await result.json();
+  await expect(page).toHaveURL(new RegExp(`/admin/products/${id}/edit$`));
+  await expect(
+    page.getByRole("link", { name: "جزئیات کاتالوگ" }),
+  ).toBeVisible();
   const staffNav = page.getByRole("navigation", { name: "ناوبری مدیریت" });
   await expect(
     staffNav.getByRole("link", { name: "محصولات", exact: true }),

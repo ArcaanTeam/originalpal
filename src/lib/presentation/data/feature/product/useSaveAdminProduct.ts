@@ -14,7 +14,7 @@ export interface SaveAdminProductInput {
 }
 
 export interface UseSaveAdminProductReturn {
-  save: (input: SaveAdminProductInput) => Promise<void>;
+  save: (input: SaveAdminProductInput) => Promise<AdminProductDto>;
   isSaving: boolean;
   errorReason: string | null;
   reset: () => void;
@@ -42,13 +42,10 @@ export default function useSaveAdminProduct(existing?: {
         },
         { toastOnError: false },
       ),
-    onSuccess: () =>
-      client.invalidateQueries({ queryKey: adminProductsKey, exact: true }),
+    onSuccess: () => client.invalidateQueries({ queryKey: adminProductsKey }),
   });
   return {
-    save: async (values) => {
-      await mutation.mutateAsync(values);
-    },
+    save: mutation.mutateAsync,
     isSaving: mutation.isPending,
     errorReason:
       mutation.error instanceof ApiClientError

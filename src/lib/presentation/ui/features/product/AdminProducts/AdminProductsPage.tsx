@@ -96,7 +96,7 @@ function AdminProductEditor({ product }: { product?: AdminProductDto }) {
     if (invalidForm) return;
 
     try {
-      await save({
+      const saved = await save({
         name,
         sku,
         slug,
@@ -110,10 +110,14 @@ function AdminProductEditor({ product }: { product?: AdminProductDto }) {
               ? "Archived"
               : "Draft",
       });
+      router.push(
+        original
+          ? "/admin/products"
+          : `/admin/products/${encodeURIComponent(saved.id)}/edit`,
+      );
     } catch {
       return;
     }
-    router.push("/admin/products");
   }
 
   return (
