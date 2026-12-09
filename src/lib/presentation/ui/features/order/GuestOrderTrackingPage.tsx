@@ -277,9 +277,7 @@ export default async function GuestOrderTrackingPage({
       status={dictionary.orders.status[order.status]}
       payable={money(BigInt(order.payableToman))}
       subtotal={money(BigInt(order.itemsTotalToman))}
-      delivery={
-        checkoutView && checkoutView !== "success" ? undefined : order.address
-      }
+      delivery={checkoutView === "failed" ? undefined : order.address}
       timeline={
         checkoutView || receiptMode
           ? []

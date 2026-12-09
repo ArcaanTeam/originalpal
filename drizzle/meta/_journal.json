@@ -435,6 +435,13 @@
       "when": 1796842484033,
       "tag": "0061_reviewer_cover_title",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1796843606276,
+      "tag": "0062_reviewer_footer_settings",
+      "breakpoints": true
     }
   ]
 }

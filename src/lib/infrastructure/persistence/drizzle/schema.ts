@@ -1,3 +1,4 @@
+import type { StorefrontFooter } from "@/lib/domain/content/storefrontFooter";
 import { reviewNoteMaxLength } from "@/lib/domain/review/reviewNote";
 import { sql } from "drizzle-orm";
 import {
@@ -902,3 +903,8 @@ export const storefrontPages = appSchema.table("storefront_pages", {
   index("storefront_pages_footer_position_idx").on(t.footerPosition, t.id).where(sql`${t.showInFooter}`),
   check("storefront_pages_footer_position_positive", sql`${t.footerPosition} >= 0`),
 ]);
+
+export const storefrontFooterSettings = appSchema.table("storefront_footer_settings", {
+  key: varchar("key", { length: 40 }).primaryKey(),
+  content: jsonb("content").$type<StorefrontFooter>().notNull(),
+});

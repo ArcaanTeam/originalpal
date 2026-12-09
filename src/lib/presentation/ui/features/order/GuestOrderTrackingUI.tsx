@@ -136,7 +136,6 @@ export default function GuestOrderTrackingUI({
             </dl>
           )}
           {paymentNotice && <p role="status">{paymentNotice}</p>}
-          {payment}
           {orderAction}
         </section>
         {paymentDetails}
@@ -244,6 +243,18 @@ export default function GuestOrderTrackingUI({
                 <bdi dir="ltr">{delivery.postalCode}</bdi>
               </dd>
             </dl>
+          </section>
+        )}
+        {payment && (
+          <section
+            aria-label="تکمیل پرداخت"
+            className="space-y-3 rounded-xl border border-[#a5c9b9] bg-[#f2f7f3] p-5 print:hidden"
+          >
+            <h2 className="font-bold">تکمیل پرداخت</h2>
+            <p className="text-sm">
+              مبلغ قابل پرداخت <strong>{payable}</strong>
+            </p>
+            {payment}
           </section>
         )}
         {returnActions}

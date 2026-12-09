@@ -2,39 +2,18 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowUp } from "lucide-react";
 import { readStorefrontFooter } from "@/lib/infrastructure/container";
-import { getDictionary } from "@/lib/presentation/i18n/dictionary";
+import { readFooterSettings } from "@/lib/infrastructure/persistence/content/storefrontFooterSettings";
+import StoreSocialLinks from "@/lib/presentation/ui/features/content/StoreSocialLinks";
+import { defaultFooter } from "@/lib/presentation/ui/features/content/footerDefaults";
 
 export default async function StoreBrowseFooter({
   newsletter,
 }: {
   newsletter?: ReactNode;
 }) {
-  const labels = getDictionary();
-  const pages = await readStorefrontFooter();
-  const groups = [
-    {
-      title: "خدمات مشتریان",
-      links: [
-        { href: "/store/contact", label: labels.contact.title },
-        { href: "/store/faq", label: labels.faq.title },
-        { href: "/store/account/orders", label: labels.orders.customerTitle },
-        { href: "/store/account/returns", label: labels.returns.title },
-      ],
-    },
-    {
-      title: "خرید از اورجینال‌پل",
-      links: [
-        { href: "/store/categories", label: labels.category.title },
-        { href: "/store/deals", label: labels.store.deals },
-        { href: "/store/account/wishlist", label: "علاقه‌مندی‌ها" },
-        { href: "/store/magazine", label: labels.magazine.title },
-        ...pages.map((page) => ({
-          href: `/store/pages/${encodeURIComponent(page.slug)}`,
-          label: page.title,
-        })),
-      ],
-    },
-  ];
+  const settings = await readFooterSettings();
+  const { groups, social } =
+    settings ?? defaultFooter(await readStorefrontFooter());
 
   return (
     <footer className="border-t border-[#eeece7] bg-white">
@@ -48,12 +27,12 @@ export default async function StoreBrowseFooter({
       </div>
       {newsletter}
       <div className="mx-auto grid max-w-[1280px] gap-5 px-4 py-6 sm:grid-cols-3 sm:px-7 lg:px-10">
-        {groups.map(({ title, links }) => (
-          <nav key={title} aria-label={title}>
+        {groups.map(({ id, title, links }) => (
+          <nav key={id} aria-label={title}>
             <p className="font-bold text-[#34433d]">{title}</p>
             <ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1">
-              {links.map(({ href, label }) => (
-                <li key={href}>
+              {links.map(({ id: linkId, href, label }) => (
+                <li key={linkId}>
                   <Link
                     href={href}
                     className="inline-flex min-h-11 items-center text-sm text-[#145b4e] hover:underline"
@@ -65,9 +44,12 @@ export default async function StoreBrowseFooter({
             </ul>
           </nav>
         ))}
-        <p className="self-end text-xs text-[#56625d]">
-          © تمامی حقوق برای اورجینال‌پل محفوظ است.
-        </p>
+        <div className="space-y-4">
+          <StoreSocialLinks items={social} />
+          <p className="text-xs text-[#56625d]">
+            © تمامی حقوق برای اورجینال‌پل محفوظ است.
+          </p>
+        </div>
       </div>
     </footer>
   );

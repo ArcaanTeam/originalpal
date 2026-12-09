@@ -176,7 +176,7 @@ export default function StoreCartUI({
               <h2 className="font-bold">{t.subtotal}</h2>
               <p className="text-lg font-black">{subtotal}</p>
               <p className="text-sm text-[#5e675e]">{t.estimated}</p>
-              {lines.every((line) => !line.warning) && (
+              {!pending && lines.every((line) => !line.warning) && (
                 <Link
                   href="/store/checkout/shipping"
                   className="inline-flex min-h-11 items-center rounded-lg bg-[#087e68] px-3 text-sm font-semibold text-white"

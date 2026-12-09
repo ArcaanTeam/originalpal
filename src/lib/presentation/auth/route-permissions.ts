@@ -31,6 +31,7 @@ const PAGE_ROUTE_PERMISSIONS: Record<string, readonly PermissionKey[]> = {
   "/admin/contact": ROUTE_PERMISSIONS.content,
   "/admin/faq": ROUTE_PERMISSIONS.content,
   "/admin/banners": ROUTE_PERMISSIONS.content,
+  "/admin/footer": ROUTE_PERMISSIONS.content,
   "/admin/orders": ROUTE_PERMISSIONS.productsApi,
   "/admin/returns": ROUTE_PERMISSIONS.productsApi,
   "/admin/coupons": ROUTE_PERMISSIONS.productsApi,

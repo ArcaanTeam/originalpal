@@ -12,7 +12,7 @@ import StoreCartUI from "./StoreCartUI";
 const dictionary = getDictionary();
 const labels = dictionary.cart;
 const formatter = new Intl.NumberFormat("fa-IR");
-const toman = (value: number | string) =>
+const toman = (value: number | string | bigint) =>
   `${formatter.format(BigInt(value))} ${dictionary.store.toman}`;
 
 export default function StoreCartPage({
@@ -46,32 +46,60 @@ export default function StoreCartPage({
     );
   }
 
-  return (
-    <StoreCartUI
-      translations={labels}
-      recommendations={recommendations}
-      signInHref={signInHref}
-      pending={change.isPending}
-      subtotal={toman(query.data.subtotalToman)}
-      lines={query.data.lines.map((line) => ({
+  const intent =
+    change.isPending && change.variables?.action === "set"
+      ? change.variables
+      : null;
+  const pendingLine = query.data.lines.find(
+    (line) => line.variantId === intent?.variantId,
+  );
+  const pendingTotal =
+    intent && pendingLine?.product && pendingLine.lineTotalToman !== null
+      ? BigInt(pendingLine.product.priceToman) * BigInt(intent.quantity)
+      : null;
+  const adjustment =
+    pendingTotal !== null && pendingLine?.lineTotalToman
+      ? pendingTotal - BigInt(pendingLine.lineTotalToman)
+      : BigInt(0);
+  const subtotal = BigInt(query.data.subtotalToman) + adjustment;
+  const lines = query.data.lines.flatMap((line) => {
+    const quantity =
+      intent?.variantId === line.variantId ? intent.quantity : line.quantity;
+    const total =
+      (line === pendingLine ? pendingTotal?.toString() : undefined) ??
+      line.lineTotalToman;
+    if (quantity === 0) return [];
+    return [
+      {
         id: line.variantId,
         name: line.product?.name ?? labels.unavailableItem,
         href: line.product
           ? `/store/product/${encodeURIComponent(line.product.slug)}`
           : null,
-        quantity: line.quantity,
+        quantity,
         sku: line.product?.sku,
         productId: line.product?.id,
         optionLabel: line.product?.optionLabel,
         unitPrice: line.product ? toman(line.product.priceToman) : null,
-        total: line.lineTotalToman === null ? null : toman(line.lineTotalToman),
+        total: total === null ? null : toman(total),
         warning:
           line.status === "available"
             ? null
             : line.status === "insufficient_stock"
               ? labels.insufficient
               : labels.unavailable,
-      }))}
+      },
+    ];
+  });
+
+  return (
+    <StoreCartUI
+      translations={labels}
+      recommendations={recommendations}
+      signInHref={signInHref}
+      pending={change.isPending}
+      subtotal={toman(subtotal)}
+      lines={lines}
       onSet={(variantId, quantity) =>
         change.mutate({ action: "set", variantId, quantity })
       }

@@ -38,7 +38,7 @@ export default function PendingCheckoutOrdersUI({
               <Link
                 href={checkoutHref(id, "payment")}
                 aria-label={`${t.payment} ${t.order} ${label}`}
-                className="inline-flex min-h-11 items-center font-semibold text-[#087e68] hover:underline"
+                className="inline-flex min-h-11 items-center rounded-xl bg-[#087e68] px-4 font-semibold text-white hover:bg-[#076957]"
               >
                 {t.payment}
               </Link>

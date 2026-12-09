@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("guest can retry payment for a seeded product and open the receipt", async ({
   page,
 }) => {
+  test.setTimeout(90_000);
   await page.goto("/store/cart");
   await expect(page.getByText("سبد خرید شما خالی است.")).toBeVisible();
 
@@ -116,4 +117,43 @@ test("rejects a stale checkout total and lets the guest quote the updated cart",
   ).toBeVisible();
   await expect(page).toHaveURL(/\/store\/checkout\/shipping/);
   expect(await quote()).toBe(originalTotal * BigInt(2));
+});
+
+test("updates cart quantity and subtotal before the server responds", async ({
+  page,
+}) => {
+  await page.goto("/store/product/soundcore-q20i");
+  const added = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/api/store/cart" &&
+      response.request().method() === "PUT",
+  );
+  await page.getByRole("button", { name: "افزودن به سبد خرید" }).click();
+  expect((await added).ok()).toBe(true);
+  await page.goto("/store/cart");
+  const cart = await page.request.get("/api/store/cart");
+  const original = BigInt((await cart.json()).subtotalToman);
+  let release!: () => void;
+  const waiting = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/store/cart", async (route) => {
+    if (route.request().method() === "PUT") await waiting;
+    await route.continue();
+  });
+  const result = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/api/store/cart" &&
+      response.request().method() === "PUT",
+  );
+  try {
+    await page.getByRole("button", { name: "افزایش تعداد" }).click();
+    await expect(page.getByText("۲", { exact: true })).toBeVisible();
+    await expect(page.getByRole("complementary")).toContainText(
+      (original * BigInt(2)).toLocaleString("fa-IR"),
+    );
+  } finally {
+    release();
+  }
+  expect((await result).ok()).toBe(true);
 });

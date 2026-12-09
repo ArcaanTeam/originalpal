@@ -91,3 +91,11 @@ All four exported error boards were compared against the preview at 390 px and 1
 The one-command preview built successfully with the browser test packages in their own workspace, outside the Docker build context. PostgreSQL, the storefront, and the order-expiry worker reached healthy status. The complete Playwright suite on that stack passed 21 checks with three viewport-specific skips. After `pnpm live:stop` and `pnpm live`, the order ID count and fingerprint were identical.
 
 CI now runs the same one-command startup, browser suite, and restart check on a clean runner.
+
+## Reviewer checkout and footer controls
+
+Checkout quantity buttons update the displayed count and subtotal immediately. The server still validates stock and returns the authoritative cart. The final payment action sits below order items and delivery details, and pending orders expose a prominent continue-payment button. Checkout holds inventory for the existing 15-minute payment window. The preview has no separate paid reservation or delayed-dispatch product.
+
+Staff with content permission can open **Footer settings** to edit link groups, select a storefront destination, and enable or disable each social profile. A channel can use its preset icon or an uploaded logo. The seeded footer includes two visible placeholder channels and one disabled channel, and subsequent preview starts retain editor changes.
+
+Ten browser checks passed on the rebuilt seeded preview across desktop and mobile. They covered automatic cart totals while the network response was paused, stale checkout quote handling, payment retry and receipts, searchable social-platform selection, and saving both visibility states for a footer channel.

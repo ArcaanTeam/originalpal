@@ -1858,6 +1858,65 @@ try {
     );
   }
 
+  const footerPages = await db.query(
+    `SELECT slug, title FROM storefront_pages WHERE show_in_footer AND published_at <= now() ORDER BY footer_position, id`,
+  );
+  const footerLinks = (rows) =>
+    rows.map(([id, label, href]) => ({ id, label, href }));
+  const footer = {
+    groups: [
+      {
+        id: "customer",
+        title: "خدمات مشتریان",
+        links: footerLinks([
+          ["contact", "تماس با ما", "/store/contact"],
+          ["faq", "پرسش‌های متداول", "/store/faq"],
+          ["orders", "سفارش‌های من", "/store/account/orders"],
+          ["returns", "مرجوعی‌ها", "/store/account/returns"],
+        ]),
+      },
+      {
+        id: "shopping",
+        title: "خرید از اورجینال‌پل",
+        links: footerLinks([
+          ["categories", "دسته‌بندی‌ها", "/store/categories"],
+          ["deals", "پیشنهادهای ویژه", "/store/deals"],
+          ["wishlist", "علاقه‌مندی‌ها", "/store/account/wishlist"],
+          ["magazine", "مجله اورجینال‌پل", "/store/magazine"],
+          ...footerPages.rows.map(({ slug, title }) => [
+            `page-${slug}`,
+            title,
+            `/store/pages/${slug}`,
+          ]),
+        ]),
+      },
+    ],
+    social: [
+      {
+        platform: "telegram",
+        href: "https://example.test/originalpal/telegram",
+        enabled: true,
+        iconUrl: "",
+      },
+      {
+        platform: "instagram",
+        href: "https://example.test/originalpal/instagram",
+        enabled: true,
+        iconUrl: "",
+      },
+      {
+        platform: "aparat",
+        href: "https://example.test/originalpal/aparat",
+        enabled: false,
+        iconUrl: "",
+      },
+    ],
+  };
+  await db.query(
+    "INSERT INTO storefront_footer_settings (key, content) VALUES ('storefront', $1::jsonb) ON CONFLICT DO NOTHING",
+    [JSON.stringify(footer)],
+  );
+
   await db.query("COMMIT");
   const {
     rows: [count],
