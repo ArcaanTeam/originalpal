@@ -3,19 +3,31 @@ import type { Product } from "@/lib/domain/entity/product";
 import { PRODUCT_STATUSES } from "@/lib/domain/entity/product";
 import type { ProductRow } from "@/lib/infrastructure/persistence/drizzle/schema";
 
-export function productRecordToDomain(record: ProductRow): Product {
+export function productRecordToDomain(
+  record: Omit<ProductRow, "catalogUpdatedAt">,
+): Product {
   if (!PRODUCT_STATUSES.includes(record.status)) {
     throw new Error(`unsupported product status: ${record.status}`);
   }
-  const { imageUrl, imageAlt, ...product } = record;
+  const { imageUrl, imageAlt } = record;
   return {
-    ...product,
+    id: record.id,
+    sku: record.sku,
+    slug: record.slug,
+    name: record.name,
+    description: record.description,
+    priceToman: record.priceToman,
+    status: record.status,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
     ...(imageUrl !== null &&
       imageAlt !== null && { image: { url: imageUrl, alt: imageAlt } }),
   };
 }
 
-export function productToRecord(product: Product): ProductRow {
+export function productToRecord(
+  product: Product,
+): Omit<ProductRow, "catalogUpdatedAt"> {
   return {
     id: product.id,
     sku: product.sku,

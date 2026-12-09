@@ -23,13 +23,13 @@ export default async function AdminProductCatalogPage({
   ]);
   if (!product) notFound();
   return (
-    <main className="space-y-4">
-      <h1 className="text-2xl font-bold">جزئیات کاتالوگ · {product.name}</h1>
+    <section className="space-y-4">
+      <h2 className="text-xl font-bold">جزئیات کاتالوگ · {product.name}</h2>
       <ProductCatalogForm
         initial={product.details}
         brands={brands}
         change={change.bind(null, id)}
       />
-    </main>
+    </section>
   );
 }

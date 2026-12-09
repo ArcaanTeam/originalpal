@@ -8,8 +8,10 @@ import {
 import { getSessionFromCookies } from "@/lib/infrastructure/auth/session";
 import { getAdminProduct } from "@/lib/infrastructure/container";
 import { readProductSeo } from "@/lib/infrastructure/persistence/product/productSeoRepository";
+import { readProductVideoName } from "@/lib/infrastructure/persistence/product/productVideoRepository";
 import { assertPageRouteAccess } from "@/lib/presentation/auth/require-route-access";
 import ProductSeoForm from "./ProductSeoForm";
+import ProductVideoField from "./ProductVideoField";
 
 export default async function AdminProductSeoPage({
   params,
@@ -30,21 +32,31 @@ export default async function AdminProductSeoPage({
       notFound();
     throw error;
   });
-  const saved = await readProductSeo(id);
+  const [saved, video] = await Promise.all([
+    readProductSeo(id),
+    readProductVideoName(id),
+  ]);
   const initial = {
+    heading: saved?.heading ?? "",
+    pageTitle: saved?.pageTitle ?? "",
+    coverTitle: saved?.coverTitle ?? "",
+    synonyms: saved?.synonyms ?? "",
+    tags: saved?.tags ?? "",
     title: saved?.title ?? "",
     description: saved?.description ?? "",
     noindex: saved?.noindex ?? false,
   };
 
   return (
-    <main className="space-y-4">
-      <h1 className="text-2xl font-bold">نمایش در جست‌وجو · {product.name}</h1>
+    <section className="space-y-4">
+      <h2 className="text-xl font-bold">نمایش در جست‌وجو · {product.name}</h2>
       <ProductSeoForm
         key={JSON.stringify(initial)}
         change={change.bind(null, id)}
         initial={initial}
+        slug={product.slug}
       />
-    </main>
+      <ProductVideoField id={id} initial={video} />
+    </section>
   );
 }

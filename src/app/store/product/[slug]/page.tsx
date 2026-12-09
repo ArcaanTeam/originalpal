@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { readProductSeo } from "@/lib/infrastructure/persistence/product/productSeoRepository";
 import CommerceScreenLoading from "@/lib/presentation/ui/features/commerce/CommerceScreenLoading";
 import ProductDetailPage, {
   getPublishedProduct,
   getProductGallery,
+  getProductSeo,
   productMetadata,
 } from "@/lib/presentation/ui/features/commerce/ProductDetailPage";
 
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await getPublishedProduct(slug);
   const [seo, gallery] = await Promise.all([
-    readProductSeo(product.id),
+    getProductSeo(product.id),
     product.image ? [] : getProductGallery(product.id),
   ]);
   return productMetadata(

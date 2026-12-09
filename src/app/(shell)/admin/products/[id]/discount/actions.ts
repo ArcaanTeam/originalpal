@@ -43,7 +43,7 @@ export async function changeDiscount(
     return "درخواست نامعتبر است.";
   }
 
-  revalidatePath(`/admin/products/${id}/discount`);
+  revalidatePath(`/admin/products/${id}/edit`);
   revalidatePath(`/store/product/${product.slug}`);
   revalidatePath("/store/products");
   revalidatePath("/store");

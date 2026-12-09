@@ -1,0 +1,1 @@
+ALTER TABLE "originalpal"."product_gallery_images" ADD COLUMN "title" varchar(200);

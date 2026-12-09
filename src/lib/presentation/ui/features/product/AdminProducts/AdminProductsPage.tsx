@@ -16,6 +16,7 @@ import { Button } from "@/lib/presentation/ui/components/ui/button";
 import { LoadingIndicator } from "@/lib/presentation/ui/components/ui/loading-indicator";
 import ProductDetailUI from "@/lib/presentation/ui/features/commerce/ProductDetailUI";
 import StoreProductGallery from "@/lib/presentation/ui/features/commerce/StoreProductGallery";
+import { showSuccessToast } from "@/lib/presentation/ui/feedback/show-feedback";
 import AdminProductsUI, { ProductFormUI, type ProductFormView } from "./index";
 
 const dictionary = getDictionary();
@@ -67,9 +68,15 @@ function AdminProductsList() {
   );
 }
 
-function AdminProductEditor({ product }: { product?: AdminProductDto }) {
+function AdminProductEditor({
+  product,
+  embedded,
+}: {
+  product?: AdminProductDto;
+  embedded?: boolean;
+}) {
   const router = useRouter();
-  const [original] = useState(product);
+  const [original, setOriginal] = useState(product);
   const { save, isSaving, errorReason, reset } = useSaveAdminProduct(original);
   const [invalid, setInvalid] = useState(false);
 
@@ -116,6 +123,11 @@ function AdminProductEditor({ product }: { product?: AdminProductDto }) {
               ? "Archived"
               : "Draft",
       });
+      if (embedded && original) {
+        setOriginal(saved);
+        showSuccessToast("اطلاعات پایه ذخیره شد.");
+        return;
+      }
       router.push(
         original
           ? "/admin/products"
@@ -165,10 +177,12 @@ function AdminProductDetails({
   productId,
   mode,
   catalogPreview,
+  embedded,
 }: {
   catalogPreview?: CatalogPreview;
   productId: string;
   mode: "edit" | "preview";
+  embedded?: boolean;
 }) {
   const { product, isLoading, notFound, retry } = useGetAdminProduct(productId);
   if (product && mode === "preview") {
@@ -256,7 +270,14 @@ function AdminProductDetails({
       />
     );
   }
-  if (product) return <AdminProductEditor key={productId} product={product} />;
+  if (product)
+    return (
+      <AdminProductEditor
+        key={productId}
+        product={product}
+        embedded={embedded}
+      />
+    );
   if (isLoading) return <LoadingIndicator label={labels.loading} />;
 
   return (
@@ -280,11 +301,17 @@ type AdminProductsPageProps =
   | { mode: "list" | "create" }
   | {
       mode: "edit" | "preview";
+      embedded?: boolean;
       productId: string;
       catalogPreview?: CatalogPreview;
     };
 
 export default function AdminProductsPage(props: AdminProductsPageProps) {
+  if (props.mode === "edit" && props.embedded) {
+    return (
+      <AdminProductDetails mode="edit" productId={props.productId} embedded />
+    );
+  }
   if (props.mode === "preview") {
     return (
       <AdminProductDetails

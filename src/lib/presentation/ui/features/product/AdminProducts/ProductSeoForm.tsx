@@ -2,18 +2,55 @@
 
 import { useActionState } from "react";
 import { Button } from "@/lib/presentation/ui/components/ui/button";
+import { Input } from "@/lib/presentation/ui/components/ui/input";
+import { Textarea } from "@/lib/presentation/ui/components/ui/textarea";
 
 export default function ProductSeoForm({
   initial,
   change,
+  slug,
 }: {
-  initial: { title: string; description: string; noindex: boolean };
+  slug: string;
+  initial: {
+    title: string;
+    description: string;
+    noindex: boolean;
+    heading: string;
+    pageTitle: string;
+    coverTitle: string;
+    synonyms: string;
+    tags: string;
+  };
   change(previous: string, form: FormData): Promise<string>;
 }) {
-  const [error, action, pending] = useActionState(change, "");
+  const [message, action, pending] = useActionState(change, "");
   return (
     <form action={action} className="rounded-xl border bg-card p-4">
       <fieldset disabled={pending} className="grid gap-4">
+        <p className="text-sm">
+          نشانی محصول <bdi dir="ltr">/store/product/{slug}</bdi>. نشانی از بخش
+          اطلاعات پایه تغییر می‌کند.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {(
+            [
+              ["heading", "تیتر اصلی صفحه (H1)", 200],
+              ["pageTitle", "عنوان برگهٔ مرورگر", 120],
+              ["coverTitle", "عنوان تصویر اصلی (title)", 200],
+              ["synonyms", "مترادف‌های جست‌وجو", 500],
+              ["tags", "برچسب‌های محصول", 500],
+            ] as const
+          ).map(([name, label, max]) => (
+            <label key={name} className="grid gap-2">
+              {label}
+              <Input name={name} defaultValue={initial[name]} maxLength={max} />
+            </label>
+          ))}
+        </div>
+        <p className="text-sm text-muted-foreground">
+          برچسب‌ها و مترادف‌ها را با ویرگول جدا کنید. این عبارت‌ها در جست‌وجوی
+          فروشگاه قابل یافتن‌اند.
+        </p>
         <label className="grid gap-2">
           عنوان نتیجهٔ جست‌وجو
           <input
@@ -25,7 +62,7 @@ export default function ProductSeoForm({
         </label>
         <label className="grid gap-2">
           توضیحات نتیجهٔ جست‌وجو
-          <textarea
+          <Textarea
             name="description"
             defaultValue={initial.description}
             maxLength={320}
@@ -44,11 +81,7 @@ export default function ProductSeoForm({
           />{" "}
           پنهان کردن از نتایج جست‌وجو
         </label>
-        {error && (
-          <p role="alert" className="text-destructive">
-            {error}
-          </p>
-        )}
+        {message && <p role="status">{message}</p>}
         <Button type="submit" className="w-fit">
           ذخیره تنظیمات
         </Button>

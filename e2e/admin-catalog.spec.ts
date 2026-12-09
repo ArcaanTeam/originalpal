@@ -10,7 +10,7 @@ async function login(
   username: string,
   password: string,
 ) {
-  await page.goto(target);
+  await page.goto(target, { waitUntil: "networkidle" });
   await expect(page).toHaveURL(/\/login\?redirectTo=/);
   await page.getByLabel("نام کاربری").fill(username);
   await page.getByLabel("رمز عبور").fill(password);
@@ -163,7 +163,10 @@ test("publishes an edited draft and sells the newly stocked variant", async ({
     .getByRole("combobox", { name: "تصویر گالری 1", exact: true })
     .fill("jbl-go-4");
   await page.getByRole("option", { name: "jbl-go-4.webp" }).click();
-  await page.getByLabel("متن جایگزین").fill("نمای روبه‌روی اسپیکر سفری آبی");
+  await page
+    .locator("#catalog-details")
+    .getByLabel("متن جایگزین تصویر (alt)", { exact: true })
+    .fill("نمای روبه‌روی اسپیکر سفری آبی");
   await page.getByRole("button", { name: "افزودن ویژگی" }).click();
   await page.getByLabel("شناسه ویژگی").fill("ip-rating");
   await page.getByLabel("عنوان ویژگی").fill("مقاومت در برابر آب");
@@ -204,7 +207,7 @@ test("publishes an edited draft and sells the newly stocked variant", async ({
     await page.goto(`/admin/products/${id}/edit`);
     await page.getByLabel("وضعیت", { exact: true }).selectOption("Published");
     await page.getByRole("button", { name: "ذخیره تغییرات" }).click();
-    await expect(page).toHaveURL(/\/admin\/products$/);
+    await expect(page.getByText("اطلاعات پایه ذخیره شد.")).toBeVisible();
 
     await shopper.goto(`/store/product/${slug}`);
     const variant = shopper.getByRole("combobox", {
@@ -304,7 +307,9 @@ test("admin login opens the dashboard with one shared navigation", async ({
   await expect(page).toHaveURL(/\/admin\/dashboard$/);
 });
 
-test("keeps product sections in one route tab bar", async ({ page }) => {
+test("shows product sections together and preserves legacy deep links", async ({
+  page,
+}) => {
   test.skip(!adminPassword, "Requires the seeded reviewer stack");
   const session = await page.request.post("/api/auth/login", {
     data: { username: "admin", password: adminPassword },
@@ -327,27 +332,27 @@ test("keeps product sections in one route tab bar", async ({ page }) => {
     horizontal,
     page.viewportSize()!.width >= 768 ? "24px" : "16px",
   ]);
-  const tabs = page.getByRole("navigation", { name: "بخش‌های محصول" });
-  await expect(
-    tabs.getByRole("link", { name: "تنظیمات جست‌وجو" }),
-  ).toHaveAttribute("aria-current", "page");
-  for (const [label, segment] of [
-    ["تخفیف", "discount"],
-    ["جزئیات کاتالوگ", "catalog"],
-    ["پیش‌نمایش", "preview"],
-    ["اطلاعات پایه", "edit"],
+  const sections = page.getByRole("navigation", { name: "بخش‌های فرم محصول" });
+  await expect(page).toHaveURL(
+    new RegExp(`/admin/products/${fixtureProduct}/edit#search-settings$`),
+  );
+  for (const [label, fragment] of [
+    ["تخفیف", "product-discount"],
+    ["جزئیات کاتالوگ", "catalog-details"],
+    ["اطلاعات پایه", "product-basics"],
   ]) {
-    const tab = tabs.getByRole("link", { name: label, exact: true });
-    await tab.click();
+    await sections.getByRole("link", { name: label, exact: true }).click();
     await expect(page).toHaveURL(
-      new RegExp(`/admin/products/${fixtureProduct}/${segment}$`),
-    );
-    await expect(tab).toHaveAttribute("aria-current", "page");
-    await expect(page.getByRole("main")).toHaveCSS(
-      "padding-inline-start",
-      "0px",
+      new RegExp(`/admin/products/${fixtureProduct}/edit#${fragment}$`),
     );
   }
+  await expect(
+    page.getByRole("heading", { name: /جزئیات کاتالوگ/ }),
+  ).toBeVisible();
+  await expect(page.getByLabel("تیتر اصلی صفحه (H1)")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "ذخیره تنظیمات" }),
+  ).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(page.viewportSize()!.width);
@@ -375,6 +380,7 @@ test("uploads a gallery image and serves it to a signed-out shopper", async ({
       response.request().method() === "POST",
   );
   await page
+    .locator("#catalog-details")
     .getByLabel("بارگذاری از دستگاه")
     .last()
     .setInputFiles({
@@ -386,7 +392,7 @@ test("uploads a gallery image and serves it to a signed-out shopper", async ({
   expect(result.status()).toBe(201);
   const option = (await result.json()) as { value: string; label: string };
   await expect(
-    page.getByRole("combobox", { name: /تصویر گالری/ }).last(),
+    page.getByRole("combobox", { name: /^تصویر گالری/ }).last(),
   ).toHaveValue(option.label);
   const image = await request.get(option.value);
   expect(image.ok()).toBe(true);

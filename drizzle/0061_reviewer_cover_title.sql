@@ -1,0 +1,1 @@
+ALTER TABLE "originalpal"."product_seo" ADD COLUMN "cover_title" varchar(200);

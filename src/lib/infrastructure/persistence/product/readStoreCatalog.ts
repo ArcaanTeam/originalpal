@@ -26,6 +26,7 @@ import {
   productBrands,
   productDiscounts,
   products,
+  productSeo,
   productSpecifications,
   productVariants,
   stockItems,
@@ -58,7 +59,11 @@ const soldUnits = sql`coalesce((
     and ${orders.status} in ('paid', 'processing', 'shipped', 'delivered')
 ), 0)`;
 const searchable = sql`translate(
-  lower(normalize(concat_ws(' ', ${products.name}, ${products.description}, ${products.sku}, ${brands.slug}, ${brands.name}), NFKC)),
+  lower(normalize(concat_ws(' ', ${products.name}, ${products.description}, ${products.sku}, ${brands.slug}, ${brands.name}, (
+    select concat_ws(' ', ${productSeo.synonyms}, ${productSeo.tags})
+    from ${productSeo}
+    where ${productSeo.productId} = ${products.id}
+  )), NFKC)),
   ${"يىك۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩\u200c"}, ${"ییک01234567890123456789 "}
 )`;
 

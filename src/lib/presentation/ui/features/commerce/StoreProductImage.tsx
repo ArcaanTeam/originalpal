@@ -4,6 +4,7 @@ import { ShoppingBag } from "lucide-react";
 export interface StoreProductImageView {
   url: string;
   alt: string;
+  title?: string | null;
 }
 
 export default function StoreProductImage({
@@ -25,6 +26,7 @@ export default function StoreProductImage({
     <Image
       src={image.url}
       alt={image.alt}
+      title={image.title || undefined}
       fill
       unoptimized
       referrerPolicy="no-referrer"

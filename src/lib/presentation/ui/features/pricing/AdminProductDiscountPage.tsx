@@ -42,13 +42,13 @@ export default async function AdminProductDiscountPage({
     : null;
 
   return (
-    <main className="space-y-4">
-      <h1 className="text-2xl font-bold">تخفیف {product.name}</h1>
+    <section className="space-y-4">
+      <h2 className="text-xl font-bold">تخفیف {product.name}</h2>
       <ProductDiscountForm
         key={JSON.stringify(initial)}
         change={change.bind(null, id)}
         initial={initial}
       />
-    </main>
+    </section>
   );
 }

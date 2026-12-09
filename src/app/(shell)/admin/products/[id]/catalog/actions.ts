@@ -45,7 +45,7 @@ export async function changeCatalogDetails(
     throw error;
   }
 
-  revalidatePath(`/admin/products/${id}/catalog`);
+  revalidatePath(`/admin/products/${id}/edit`);
   revalidatePath(`/store/product/${slug}`);
   return "جزئیات محصول ذخیره شد.";
 }

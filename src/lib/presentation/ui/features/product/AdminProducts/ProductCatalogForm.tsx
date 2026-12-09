@@ -96,10 +96,10 @@ function CatalogFields({
           <h2 id="catalog-gallery" className="font-bold">
             گالری تصاویر
           </h2>
-          {gallery.map(({ url, alt }, index) => (
+          {gallery.map(({ url, alt, title }, index) => (
             <div
               key={index}
-              className="grid items-end gap-3 rounded-lg border p-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
+              className="grid items-end gap-3 rounded-lg border p-3 lg:grid-cols-2"
             >
               <CatalogImageField
                 label={`تصویر گالری ${index + 1}`}
@@ -125,6 +125,19 @@ function CatalogFields({
                     update(
                       "gallery",
                       replaceRow(gallery, index, { alt: e.target.value }),
+                    )
+                  }
+                />
+              </label>
+              <label className="grid min-w-0 gap-1 text-sm">
+                عنوان تصویر (title)
+                <Input
+                  value={title ?? ""}
+                  maxLength={200}
+                  onChange={(event) =>
+                    update(
+                      "gallery",
+                      replaceRow(gallery, index, { title: event.target.value }),
                     )
                   }
                 />
@@ -286,77 +299,91 @@ function CatalogFields({
             «مشکی · EU 42 / UK 8 / US 9». این فیلدها برای همهٔ محصولات
             یکسان‌اند. موجودی هر مدل را در صفحهٔ موجودی انبار ثبت کنید.
           </p>
-          {variants.map(({ id, sku, optionLabel, priceToman }, index) => (
-            <div
-              key={id ?? index}
-              className="grid items-end gap-3 rounded-lg border p-3 sm:grid-cols-2 xl:grid-cols-3"
-            >
-              <label className="grid min-w-0 gap-1 text-sm">
-                کد مدل
-                <Input
-                  dir="ltr"
-                  required
-                  value={sku}
-                  maxLength={80}
-                  onChange={(e) =>
-                    update(
-                      "variants",
-                      replaceRow(variants, index, { sku: e.target.value }),
-                    )
-                  }
-                />
-              </label>
-              <label className="grid min-w-0 gap-1 text-sm">
-                نام مدل
-                <Input
-                  required
-                  value={optionLabel}
-                  maxLength={120}
-                  onChange={(e) =>
-                    update(
-                      "variants",
-                      replaceRow(variants, index, {
-                        optionLabel: e.target.value,
-                      }),
-                    )
-                  }
-                />
-              </label>
-              <label className="grid min-w-0 gap-1 text-sm">
-                قیمت مدل (تومان)
-                <Input
-                  dir="ltr"
-                  type="number"
-                  min={0}
-                  required
-                  value={Number.isNaN(priceToman) ? "" : priceToman}
-                  onChange={(e) =>
-                    update(
-                      "variants",
-                      replaceRow(variants, index, {
-                        priceToman: e.target.valueAsNumber,
-                      }),
-                    )
-                  }
-                />
-              </label>
-              {!id && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-fit"
-                  onClick={() =>
-                    update(
-                      "variants",
-                      variants.filter((_, position) => position !== index),
-                    )
-                  }
-                >
-                  حذف مدل جدید
-                </Button>
-              )}
-            </div>
-          ))}
+          {variants.map(
+            ({ id, sku, optionLabel, priceToman, available }, index) => (
+              <div
+                key={id ?? index}
+                className="grid items-end gap-3 rounded-lg border p-3 sm:grid-cols-2 xl:grid-cols-3"
+              >
+                <label className="grid min-w-0 gap-1 text-sm">
+                  کد مدل
+                  <Input
+                    dir="ltr"
+                    required
+                    value={sku}
+                    maxLength={80}
+                    onChange={(e) =>
+                      update(
+                        "variants",
+                        replaceRow(variants, index, { sku: e.target.value }),
+                      )
+                    }
+                  />
+                </label>
+                <label className="grid min-w-0 gap-1 text-sm">
+                  نام مدل
+                  <Input
+                    required
+                    value={optionLabel}
+                    maxLength={120}
+                    onChange={(e) =>
+                      update(
+                        "variants",
+                        replaceRow(variants, index, {
+                          optionLabel: e.target.value,
+                        }),
+                      )
+                    }
+                  />
+                </label>
+                <label className="grid min-w-0 gap-1 text-sm">
+                  قیمت مدل (تومان)
+                  <Input
+                    dir="ltr"
+                    type="number"
+                    min={0}
+                    required
+                    value={Number.isNaN(priceToman) ? "" : priceToman}
+                    onChange={(e) =>
+                      update(
+                        "variants",
+                        replaceRow(variants, index, {
+                          priceToman: e.target.valueAsNumber,
+                        }),
+                      )
+                    }
+                  />
+                </label>
+                {id && (
+                  <p className="text-sm text-muted-foreground">
+                    موجودی قابل خرید{" "}
+                    {Number(available ?? 0).toLocaleString("fa-IR")} ·{" "}
+                    <Link
+                      href="/admin/inventory"
+                      className="text-brand underline"
+                    >
+                      ثبت تغییر موجودی
+                    </Link>
+                  </p>
+                )}
+                {!id && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-fit"
+                    onClick={() =>
+                      update(
+                        "variants",
+                        variants.filter((_, position) => position !== index),
+                      )
+                    }
+                  >
+                    حذف مدل جدید
+                  </Button>
+                )}
+              </div>
+            ),
+          )}
           <Button
             type="button"
             variant="outline"

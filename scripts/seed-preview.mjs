@@ -337,7 +337,7 @@ try {
       if (!catalog[product]) continue;
       for (const [position, [filename, alt]] of gallery.entries()) {
         await db.query(
-          "INSERT INTO product_gallery_images (product_id,position,url,alt) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING",
+          "INSERT INTO product_gallery_images (product_id,position,url,alt,title) VALUES ($1,$2,$3,$4,$4) ON CONFLICT DO NOTHING",
           [
             catalog[product].id,
             position,
@@ -1477,6 +1477,35 @@ try {
     await db.query(
       "INSERT INTO newsletter_subscribers (email,consented_at) VALUES ($1,$2) ON CONFLICT DO NOTHING",
       [email, new Date(Date.now() - daysAgo * 86_400_000)],
+    );
+  }
+
+  const { rowCount: firstProductMediaSeed } = await db.query(
+    "INSERT INTO preview_fixture_runs (key) VALUES ('editable-product-media-v1') ON CONFLICT DO NOTHING",
+  );
+  if (firstProductMediaSeed) {
+    await db.query(
+      `INSERT INTO product_seo (product_id, title, description, heading, page_title, synonyms, tags)
+       SELECT id, $2, $3, $4, $5, $6, $7 FROM products WHERE slug = $1
+       ON CONFLICT DO NOTHING`,
+      [
+        "soundcore-q20i",
+        "خرید هدفون انکر Soundcore Q20i",
+        "هدفون بی‌سیم انکر با حذف نویز، اتصال هم‌زمان و شارژدهی مناسب برای سفر.",
+        "هدفون بی‌سیم انکر Soundcore Q20i",
+        "هدفون انکر Q20i | اورجینال‌پل",
+        "هدفون دورگوشی، نویز کنسلینگ",
+        "صدای همراه، هدفون بی‌سیم",
+      ],
+    );
+
+    const videoFixture = await readFile(
+      new URL("./fixtures/soundcore-q20i-preview.mp4", import.meta.url),
+    );
+    await db.query(
+      `INSERT INTO product_videos (product_id, file_name, bytes)
+         SELECT id, $2, $3 FROM products WHERE slug = $1 ON CONFLICT DO NOTHING`,
+      ["soundcore-q20i", "soundcore-q20i-preview.mp4", videoFixture],
     );
   }
 

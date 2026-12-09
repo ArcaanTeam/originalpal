@@ -6,9 +6,20 @@ import {
   productSeo,
 } from "@/lib/infrastructure/persistence/drizzle/schema";
 
+type ProductSeoFields = Pick<
+  typeof productSeo.$inferSelect,
+  "productId" | "title" | "description" | "noindex" | "updatedAt"
+> &
+  Partial<
+    Pick<
+      typeof productSeo.$inferSelect,
+      "heading" | "pageTitle" | "coverTitle" | "synonyms" | "tags"
+    >
+  >;
+
 export async function readProductSeo(
   productId: string,
-): Promise<typeof productSeo.$inferSelect | null> {
+): Promise<ProductSeoFields | null> {
   const [row] = await getDb()
     .select()
     .from(productSeo)
@@ -22,6 +33,11 @@ export async function saveProductSeo(
     title: string | null;
     description: string | null;
     noindex: boolean;
+    heading: string | null;
+    pageTitle: string | null;
+    coverTitle: string | null;
+    synonyms: string | null;
+    tags: string | null;
   },
 ) {
   const values = { ...fields, updatedAt: new Date() };

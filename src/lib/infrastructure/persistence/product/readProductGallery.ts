@@ -4,7 +4,7 @@ import { getDb } from "@/lib/infrastructure/persistence/drizzle/client";
 import { productGalleryImages } from "@/lib/infrastructure/persistence/drizzle/schema";
 
 const images = productGalleryImages;
-const image = { url: images.url, alt: images.alt };
+const image = { url: images.url, alt: images.alt, title: images.title };
 
 export function readProductGallery(productId: string) {
   return getDb()

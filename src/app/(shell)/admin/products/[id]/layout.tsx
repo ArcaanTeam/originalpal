@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import ProductWorkspaceTabs from "@/lib/presentation/ui/features/product/AdminProducts/ProductWorkspaceTabs";
 
 async function ProductWorkspaceHeader({
   params,
@@ -9,14 +8,19 @@ async function ProductWorkspaceHeader({
 }) {
   const { id } = await params;
   return (
-    <header className="mb-6">
+    <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
       <Link
         href="/admin/products"
         className="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline"
       >
         بازگشت به محصولات
       </Link>
-      <ProductWorkspaceTabs productId={id} />
+      <Link
+        href={`/admin/products/${encodeURIComponent(id)}/preview`}
+        className="inline-flex min-h-11 items-center rounded-lg border px-3 text-sm font-semibold"
+      >
+        پیش‌نمایش نسخهٔ ذخیره‌شده
+      </Link>
     </header>
   );
 }

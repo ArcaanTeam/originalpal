@@ -25,3 +25,11 @@ Category assignments, coupon eligibility, inventory adjustments, and related cus
 The **Homepage banners** page exposes the existing seeded promotions for editing and supports creating and disabling banners. The storefront keeps using the persisted display order and publication window.
 
 The updated seeded preview passed 12 desktop and four mobile Playwright checks. These exercised draft publication, SKU lookup for stock adjustments, gallery selection, uploaded image access without a staff session, banner listing, variant selection, checkout, and receipt access.
+
+The product editor now shows basic details, catalog details, SEO, and discounts on one page. Previous section URLs redirect to their section in the editor. Create a draft to get the product ID required for its variants, images, and discounts. Basic product edits and catalog edits use independent revisions, so saving one section leaves the other section’s unsaved changes in place.
+
+The SEO form supports a separate H1, browser title, search/social title, meta description, search synonyms, publicly visible product tags, and the cover image title. Gallery images support alt and title independently. Each saved additional variant shows its available stock and links to the logged stock adjustment workflow.
+
+Product videos use `POST /api/admin/products/:id/video` with a multipart `video` field and require `products:manage`. The current limit is an 8 MB MP4. `DELETE` removes the attached video. Published product videos support byte-range reads through `GET /api/store/products/:id/video`. The SEO and original product demonstration clip are applied once during preview seeding so future starts preserve staff edits.
+
+The production preview upgraded its existing PostgreSQL database and loaded the product metadata and demonstration clip. Browser checks verified the consolidated form and legacy anchors on desktop and mobile, the draft-to-purchase workflow on desktop, and the published H1, browser title, searchable tag, and partial video response. Type checking, lint, and 420 Vitest tests passed.

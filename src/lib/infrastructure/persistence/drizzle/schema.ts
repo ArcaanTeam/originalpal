@@ -117,6 +117,7 @@ export const products = appSchema.table(
     imageAlt: varchar("image_alt", { length: 300 }),
     priceToman: bigint("price_toman", { mode: "number" }).notNull(),
     status: productStatus("status").notNull().default("Draft"),
+    catalogUpdatedAt: createdAt("catalog_updated_at"),
     createdAt: createdAt(),
     updatedAt: timestamptz("updated_at")
       .notNull()
@@ -160,6 +161,7 @@ export const productGalleryImages = appSchema.table(
     position: integer("position").notNull(),
     url: varchar("url", { length: 2048 }).notNull(),
     alt: varchar("alt", { length: 300 }).notNull(),
+    title: varchar("title", { length: 200 }),
   },
   (t) => [
     primaryKey({ columns: [t.productId, t.position] }),
@@ -638,6 +640,11 @@ export const productSeo = appSchema.table("product_seo", {
   productId: uuid("product_id").primaryKey().references(() => products.id, { onDelete: "cascade" }),
   title: varchar("title", { length: 120 }),
   description: varchar("description", { length: 320 }),
+  heading: varchar("heading", { length: 200 }),
+  pageTitle: varchar("page_title", { length: 120 }),
+  coverTitle: varchar("cover_title", { length: 200 }),
+  synonyms: varchar("synonyms", { length: 500 }),
+  tags: varchar("tags", { length: 500 }),
   noindex: boolean("noindex").notNull().default(false),
   updatedAt: createdAt("updated_at"),
 });
@@ -680,6 +687,15 @@ export const walletEntries = appSchema.table("wallet_entries", {
 ]);
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
+
+export const productVideos = appSchema.table("product_videos", {
+  productId: uuid("product_id").primaryKey().references(() => products.id, { onDelete: "cascade" }),
+  fileName: varchar("file_name", { length: 200 }).notNull(),
+  bytes: bytea("bytes").notNull(),
+}, (t) => [
+  check("product_videos_size_limit", sql`octet_length(${t.bytes}) BETWEEN 16 AND 20000000`),
+]);
+
 
 export const productReviewMedia = appSchema.table("product_review_media", {
   id: uuid("id").defaultRandom().primaryKey(),

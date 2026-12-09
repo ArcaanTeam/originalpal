@@ -1,0 +1,1 @@
+ALTER TABLE "originalpal"."products" ADD COLUMN "catalog_updated_at" timestamp (6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL;

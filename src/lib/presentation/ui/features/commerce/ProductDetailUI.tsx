@@ -10,6 +10,8 @@ import StoreProductImage, {
 
 export interface ProductDetailUIProps {
   translations: Record<"sku" | "backToStore" | "emptyDescription", string>;
+  heading?: string;
+  tags?: string[];
   backHref?: string;
   backLabel?: string;
   previewNotice?: string;
@@ -39,6 +41,8 @@ export interface ProductDetailUIProps {
 export default function ProductDetailUI({
   product,
   translations: t,
+  heading,
+  tags,
   backHref = "/store",
   backLabel = t.backToStore,
   previewNotice,
@@ -91,8 +95,25 @@ export default function ProductDetailUI({
             )}
             {brandLink}
             <h1 className="mt-3 text-2xl leading-relaxed font-black">
-              {product.name}
+              {heading ?? product.name}
             </h1>
+            {!!tags?.length && (
+              <ul
+                aria-label="برچسب‌های محصول"
+                className="mt-2 flex flex-wrap gap-2 text-sm"
+              >
+                {[...new Set(tags)].map((tag) => (
+                  <li key={tag}>
+                    <Link
+                      href={`/store/search?q=${encodeURIComponent(tag)}`}
+                      className="inline-flex min-h-9 items-center rounded-full border px-3"
+                    >
+                      {tag}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
             <p className="mt-4 text-sm leading-8 whitespace-pre-wrap text-[#68756e]">
               {product.description || t.emptyDescription}
             </p>

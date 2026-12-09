@@ -1,18 +1,19 @@
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { LoadingIndicator } from "@/lib/presentation/ui/components/ui/loading-indicator";
-import AdminProductSeoPage from "@/lib/presentation/ui/features/product/AdminProducts/AdminProductSeoPage";
-import { changeProductSeo } from "./actions";
 
-export default function ProductSeoRoute({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+type Props = { params: Promise<{ id: string }> };
+
+async function RedirectToSection({ params }: Props) {
+  const { id } = await params;
+  return redirect(
+    `/admin/products/${encodeURIComponent(id)}/edit#search-settings`,
+  );
+}
+
+export default function LegacySectionRoute(props: Props) {
   return (
-    <Suspense
-      fallback={<LoadingIndicator label="در حال بارگذاری تنظیمات جست‌وجو" />}
-    >
-      <AdminProductSeoPage params={params} change={changeProductSeo} />
+    <Suspense fallback={null}>
+      <RedirectToSection {...props} />
     </Suspense>
   );
 }

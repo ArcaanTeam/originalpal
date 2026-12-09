@@ -112,3 +112,29 @@ test("shares the public link and jumps to reviews and specifications", async ({
   await sections.getByRole("link", { name: "مشخصات فنی" }).click();
   await expect(page).toHaveURL(/#product-specifications$/);
 });
+
+test("uses seeded product SEO fields and serves the product video range", async ({
+  page,
+}) => {
+  await page.goto("/store/product/soundcore-q20i");
+  await expect(page).toHaveTitle(/^هدفون انکر Q20i \| اورجینال‌پل/);
+  await expect(
+    page.getByRole("heading", {
+      name: "هدفون بی‌سیم انکر Soundcore Q20i",
+      level: 1,
+    }),
+  ).toBeVisible();
+  const video = page.locator("video[aria-label='ویدیوی معرفی محصول']");
+  const source = await video.getAttribute("src");
+  expect(source).toBeTruthy();
+  const response = await page.request.get(source!, {
+    headers: { Range: "bytes=0-63" },
+  });
+  expect(response.status()).toBe(206);
+  expect(response.headers()["content-type"]).toBe("video/mp4");
+  expect(await response.body()).toHaveLength(64);
+  await page.goto("/store/search?q=" + encodeURIComponent("صدای همراه"));
+  await expect(
+    page.getByRole("link", { name: /Soundcore Q20i/ }).first(),
+  ).toBeVisible();
+});

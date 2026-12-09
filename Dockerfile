@@ -63,6 +63,7 @@ COPY --from=builder \
   /app/scripts/db-diagnostics.mjs \
   ./scripts/
 COPY --from=builder /app/scripts/fixtures/return-evidence.jpg ./scripts/fixtures/return-evidence.jpg
+COPY --from=builder /app/scripts/fixtures/soundcore-q20i-preview.mp4 ./scripts/fixtures/soundcore-q20i-preview.mp4
 COPY --from=script-deps /out/node_modules ./scripts/node_modules
 
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh

@@ -11,7 +11,19 @@ import { getAdminProduct } from "@/lib/infrastructure/container";
 import { saveProductSeo } from "@/lib/infrastructure/persistence/product/productSeoRepository";
 import { assertPageRouteAccess } from "@/lib/presentation/auth/require-route-access";
 
+const optional = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((value) => value || null);
 const fields = z.object({
+  heading: optional(200),
+  pageTitle: optional(120),
+  coverTitle: optional(200),
+  synonyms: optional(500),
+  tags: optional(500),
   title: z
     .string()
     .trim()
@@ -44,8 +56,8 @@ export async function changeProductSeo(
   });
   if (!product) return "محصول پیدا نشد.";
   await saveProductSeo(id, parsed.data);
-  revalidatePath(`/admin/products/${id}/seo`);
+  revalidatePath(`/admin/products/${id}/edit`);
   revalidatePath(`/store/product/${product.slug}`);
   revalidatePath("/sitemap.xml");
-  return "";
+  return "تنظیمات جست‌وجو ذخیره شد.";
 }

@@ -15,7 +15,13 @@ export const catalogDetailsSchema = z
     updatedAt: z.iso.datetime({ precision: 3 }),
     brandSlug: z.union([z.literal(""), key(80)]),
     gallery: z
-      .array(z.object({ url: text(2048).refine(isImageUrl), alt: text(300) }))
+      .array(
+        z.object({
+          url: text(2048).refine(isImageUrl),
+          alt: text(300),
+          title: z.string().trim().max(200).nullish(),
+        }),
+      )
       .max(16),
     specifications: z
       .array(

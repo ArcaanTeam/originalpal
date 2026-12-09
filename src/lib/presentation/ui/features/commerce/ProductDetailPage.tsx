@@ -10,6 +10,8 @@ import type { Product } from "@/lib/domain/entity/product";
 import { applyUnitDiscount } from "@/lib/domain/pricing/productDiscount";
 import { getProductBySlug } from "@/lib/infrastructure/container";
 import { getServerEnv } from "@/lib/infrastructure/env";
+import { readProductSeo } from "@/lib/infrastructure/persistence/product/productSeoRepository";
+import { readProductVideoName } from "@/lib/infrastructure/persistence/product/productVideoRepository";
 import { readActiveProductDiscounts } from "@/lib/infrastructure/persistence/product/readActiveProductDiscounts";
 import { readProductGallery } from "@/lib/infrastructure/persistence/product/readProductGallery";
 import { readProductSpecifications } from "@/lib/infrastructure/persistence/product/readProductSpecifications";
@@ -49,6 +51,7 @@ export const getPublishedProduct = cache(async (slug: string) => {
 });
 
 export const getProductGallery = cache(readProductGallery);
+export const getProductSeo = cache(readProductSeo);
 
 export function productMetadata(
   product: Product,
@@ -56,6 +59,7 @@ export function productMetadata(
     title: string | null;
     description: string | null;
     noindex: boolean;
+    pageTitle?: string | null;
   } | null,
 ): Metadata {
   const canonical = `/store/product/${encodeURIComponent(product.slug)}`;
@@ -67,7 +71,7 @@ export function productMetadata(
   const origin = getServerEnv().STOREFRONT_ORIGIN;
   return {
     metadataBase: origin ? new URL(origin) : undefined,
-    title,
+    title: seo?.pageTitle || title,
     robots: seo?.noindex ? { index: false, follow: true } : undefined,
     description,
     alternates: { canonical },
@@ -89,19 +93,24 @@ export default async function ProductDetailPage({
 }: {
   product: Product;
 }) {
-  const [rows, discounts, additionalImages, specifications, brand] =
+  const [rows, discounts, additionalImages, specifications, brand, seo, video] =
     await Promise.all([
       readStoreProductVariants(product.id),
       readActiveProductDiscounts([product.id]),
       getProductGallery(product.id),
       readProductSpecifications([product.id]),
       readProductBrand(product.id),
+      getProductSeo(product.id),
+      readProductVideoName(product.id),
     ]);
   const images = [
     ...new Map(
-      [...(product.image ? [product.image] : []), ...additionalImages].map(
-        (image) => [image.url, image],
-      ),
+      [
+        ...(product.image
+          ? [{ ...product.image, title: seo?.coverTitle }]
+          : []),
+        ...additionalImages,
+      ].map((image) => [image.url, image]),
     ).values(),
   ];
   const discount = discounts.get(product.id);
@@ -144,6 +153,11 @@ export default async function ProductDetailPage({
       )}
       <ProductDetailUI
         translations={labels}
+        heading={seo?.heading ?? undefined}
+        tags={seo?.tags
+          ?.split(/[,،]/)
+          .map((tag) => tag.trim())
+          .filter(Boolean)}
         brandLink={
           brand ? (
             <Link
@@ -154,7 +168,20 @@ export default async function ProductDetailPage({
             </Link>
           ) : undefined
         }
-        gallery={<StoreProductGallery images={images} />}
+        gallery={
+          <div className="min-w-0 space-y-4">
+            <StoreProductGallery images={images} />
+            {video && (
+              <video
+                aria-label="ویدیوی معرفی محصول"
+                controls
+                preload="metadata"
+                className="w-full rounded-xl"
+                src={`/api/store/products/${product.id}/video`}
+              />
+            )}
+          </div>
+        }
         shareAction={
           <ShareStoreLink
             href={`/store/product/${encodeURIComponent(product.slug)}`}

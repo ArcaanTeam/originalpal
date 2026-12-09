@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import "server-only";
 import { conflict, notFound } from "@/lib/application/errors";
 import type {
@@ -27,7 +27,7 @@ export const productCatalogDetailsRepository: ProductCatalogDetailsRepository =
             .select({
               name: products.name,
               slug: products.slug,
-              updatedAt: products.updatedAt,
+              updatedAt: products.catalogUpdatedAt,
             })
             .from(products)
             .where(eq(products.id, id));
@@ -42,6 +42,7 @@ export const productCatalogDetailsRepository: ProductCatalogDetailsRepository =
                 .select({
                   url: productGalleryImages.url,
                   alt: productGalleryImages.alt,
+                  title: productGalleryImages.title,
                 })
                 .from(productGalleryImages)
                 .where(eq(productGalleryImages.productId, id))
@@ -62,8 +63,13 @@ export const productCatalogDetailsRepository: ProductCatalogDetailsRepository =
                   sku: productVariants.sku,
                   optionLabel: productVariants.optionLabel,
                   priceToman: productVariants.priceToman,
+                  available: sql<number>`coalesce(${stockItems.onHand} - ${stockItems.reserved}, 0)`,
                 })
                 .from(productVariants)
+                .leftJoin(
+                  stockItems,
+                  eq(stockItems.variantId, productVariants.id),
+                )
                 .where(
                   and(
                     eq(productVariants.productId, id),
@@ -94,7 +100,7 @@ export const productCatalogDetailsRepository: ProductCatalogDetailsRepository =
     async save(id: string, details: CatalogProductDetails) {
       return getDb().transaction(async (db) => {
         const [product] = await db
-          .select({ slug: products.slug, updatedAt: products.updatedAt })
+          .select({ slug: products.slug, updatedAt: products.catalogUpdatedAt })
           .from(products)
           .where(eq(products.id, id))
           .for("update");
@@ -185,7 +191,10 @@ export const productCatalogDetailsRepository: ProductCatalogDetailsRepository =
         const updatedAt = new Date(
           Math.max(Date.now(), product.updatedAt.getTime() + 1),
         );
-        await db.update(products).set({ updatedAt }).where(eq(products.id, id));
+        await db
+          .update(products)
+          .set({ catalogUpdatedAt: updatedAt })
+          .where(eq(products.id, id));
         return product.slug;
       });
     },

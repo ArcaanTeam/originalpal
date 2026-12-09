@@ -3,7 +3,7 @@ import "server-only";
 export type CatalogProductDetails = {
   updatedAt: string;
   brandSlug: string;
-  gallery: { url: string; alt: string }[];
+  gallery: { url: string; alt: string; title?: string | null }[];
   specifications: {
     key: string;
     label: string;
@@ -15,6 +15,7 @@ export type CatalogProductDetails = {
     sku: string;
     optionLabel: string;
     priceToman: number;
+    available?: number;
   }[];
 };
 
