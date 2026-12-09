@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import useAdminCategories, {
   type CategoryCommand,
 } from "@/lib/presentation/data/feature/category/useAdminCategories";
@@ -14,6 +15,7 @@ const labels = getDictionary().category;
 
 export default function AdminCategoriesPage() {
   const { data, failed, retry, save, saving } = useAdminCategories();
+  const [notice, setNotice] = useState<{ ok: boolean; message: string }>();
   const products = useGetAdminProducts();
   if (failed || products.succeed === false)
     return (
@@ -49,21 +51,40 @@ export default function AdminCategoriesPage() {
   async function persist(command: CategoryCommand) {
     try {
       await save(command);
+      setNotice({
+        ok: true,
+        message:
+          "delete" in command
+            ? "دسته‌بندی حذف شد."
+            : "تغییرات دسته‌بندی ذخیره شد.",
+      });
       return true;
     } catch {
+      setNotice({ ok: false, message: "تغییرات دسته‌بندی ثبت نشد." });
       return false;
     }
   }
 
   return (
-    <AdminCategoriesUI
-      translations={labels}
-      categories={toCategoryOptions(data.categories)}
-      products={productOptions}
-      assignments={assignments}
-      isSaving={saving}
-      onCreate={persist}
-      onAssignment={(input) => void persist(input)}
-    />
+    <>
+      {notice && (
+        <p
+          role={notice.ok ? "status" : "alert"}
+          className="mb-4 rounded-lg border bg-card p-3"
+        >
+          {notice.message}
+        </p>
+      )}
+      <AdminCategoriesUI
+        translations={labels}
+        categories={toCategoryOptions(data.categories)}
+        products={productOptions}
+        assignments={assignments}
+        isSaving={saving}
+        onCreate={persist}
+        onDelete={(id) => void persist({ id, delete: true })}
+        onAssignment={(input) => void persist(input)}
+      />
+    </>
   );
 }

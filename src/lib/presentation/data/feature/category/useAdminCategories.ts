@@ -19,6 +19,7 @@ export type CategoryFields = {
   parentId: string | null;
 };
 export type CategoryCommand =
+  | { id: string; delete: true }
   | (CategoryFields & { id?: string })
   | { categoryId: string; productId: string; assigned: boolean };
 
@@ -42,9 +43,16 @@ export default function useAdminCategories() {
           ? `${endpoint}/${encodeURIComponent(command.id)}`
           : endpoint,
         {
-          method: "assigned" in command ? "PUT" : command.id ? "PATCH" : "POST",
+          method:
+            "delete" in command
+              ? "DELETE"
+              : "assigned" in command
+                ? "PUT"
+                : command.id
+                  ? "PATCH"
+                  : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(command),
+          body: "delete" in command ? undefined : JSON.stringify(command),
         },
       ),
     onSuccess: () => client.invalidateQueries({ queryKey: options.queryKey }),

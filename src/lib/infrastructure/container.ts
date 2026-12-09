@@ -530,6 +530,9 @@ export const updateCategory = (
 ) =>
   writeCategoryTree((repository) => updateCategoryUseCase(repository)(input));
 
+export const deleteCategory = (id: string) =>
+  writeCategoryTree((repository) => repository.delete(id));
+
 export const listInventory = () => new DrizzleInventoryRepository().list();
 
 export const listStockAdjustments = () =>

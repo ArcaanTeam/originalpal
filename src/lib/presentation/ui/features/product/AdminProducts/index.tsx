@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import { ChevronDown, Plus } from "lucide-react";
 import { Badge } from "@/lib/presentation/ui/components/ui/badge";
 import {
@@ -10,6 +10,7 @@ import { CollectionTable } from "@/lib/presentation/ui/components/ui/collection-
 import { Input } from "@/lib/presentation/ui/components/ui/input";
 import { LoadingIndicator } from "@/lib/presentation/ui/components/ui/loading-indicator";
 import { Textarea } from "@/lib/presentation/ui/components/ui/textarea";
+import CatalogImageField from "./CatalogImageField";
 
 export interface AdminProductRowView {
   id: string;
@@ -119,6 +120,7 @@ export default function AdminProductsUI({
           remote={remote}
           columns={[
             { key: "name", label: t.name, sortable: true, searchable: true },
+            { key: "id", label: "شناسه محصول" },
             { key: "sku", label: t.sku, sortable: true, searchable: true },
             { key: "slug", label: t.slug, searchable: true, hidden: true },
             { key: "price_toman", label: t.price, sortable: true },
@@ -155,6 +157,7 @@ export default function AdminProductsUI({
                   </bdi>
                 </div>
               ),
+              id: <bdi className="font-mono text-xs break-all">{row.id}</bdi>,
               sku: <bdi>{row.sku}</bdi>,
               price_toman: row.price,
               status: (
@@ -240,6 +243,7 @@ export function ProductFormUI({
   error,
   onSubmit,
 }: ProductFormUIProps) {
+  const [uploading, setUploading] = useState(false);
   return (
     <>
       {!initialValues && (
@@ -268,6 +272,7 @@ export function ProductFormUI({
         className="max-w-3xl rounded-xl border bg-card p-4 md:p-6"
         onSubmit={(event) => {
           event.preventDefault();
+          if (uploading) return;
           const fields = new FormData(event.currentTarget);
           onSubmit({
             name: String(fields.get("name") ?? ""),
@@ -346,26 +351,14 @@ export function ProductFormUI({
           </label>
           <div className="grid gap-4 rounded-lg border p-4 sm:col-span-2">
             <h2 className="font-semibold">تصویر اصلی</h2>
-            <div className="grid gap-2">
-              <label
-                htmlFor="product-image-url"
-                className="text-sm font-medium"
-              >
-                {t.imageUrl}
-              </label>
-              <Input
-                id="product-image-url"
-                name="imageUrl"
-                type="url"
-                dir="ltr"
-                defaultValue={initialValues?.imageUrl}
-                maxLength={2048}
-                aria-describedby="product-image-help"
-                className="min-h-11"
-              />
-            </div>
+            <CatalogImageField
+              label={t.imageUrl}
+              name="imageUrl"
+              initialValue={initialValues?.imageUrl}
+              onUploading={setUploading}
+            />
             <label className="grid gap-2 text-sm font-medium">
-              {t.imageAlt}
+              {t.imageAlt} (alt)
               <Input
                 name="imageAlt"
                 defaultValue={initialValues?.imageAlt}
@@ -378,7 +371,7 @@ export function ProductFormUI({
               id="product-image-help"
               className="text-xs text-muted-foreground"
             >
-              {t.imageHelp}
+              برای دسترس‌پذیری، آنچه در تصویر دیده می‌شود را کوتاه توضیح دهید.
             </p>
           </div>
           {statusOptions && (
@@ -414,7 +407,11 @@ export function ProductFormUI({
               {error}
             </p>
           )}
-          <Button type="submit" className="min-h-11 justify-self-start">
+          <Button
+            type="submit"
+            disabled={uploading}
+            className="min-h-11 justify-self-start"
+          >
             {isSaving ? t.saving : saveLabel}
           </Button>
         </fieldset>

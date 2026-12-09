@@ -8,6 +8,9 @@ export interface CartLineView {
   name: string;
   href: string | null;
   quantity: number;
+  sku?: string;
+  productId?: string;
+  optionLabel?: string | null;
   unitPrice: string | null;
   total: string | null;
   warning: string | null;
@@ -22,7 +25,6 @@ interface Props {
     | "back"
     | "empty"
     | "quantity"
-    | "save"
     | "remove"
     | "subtotal"
     | "quoteShipping"
@@ -109,6 +111,19 @@ export default function StoreCartUI({
                       <p className="font-semibold">{line.total}</p>
                     )}
                   </div>
+                  {line.optionLabel && (
+                    <p className="text-sm text-[#5e675e]">{line.optionLabel}</p>
+                  )}
+                  {line.sku && (
+                    <p className="text-sm text-[#5e675e]">
+                      کد مدل <bdi>{line.sku}</bdi>
+                    </p>
+                  )}
+                  {line.productId && (
+                    <p className="text-xs break-all text-[#5e675e]">
+                      شناسه محصول <bdi>{line.productId}</bdi>
+                    </p>
+                  )}
                   {line.unitPrice && (
                     <p className="text-sm text-[#5e675e]">{line.unitPrice}</p>
                   )}
@@ -117,39 +132,33 @@ export default function StoreCartUI({
                   )}
                   <div className="flex flex-wrap items-center gap-3">
                     {line.href && (
-                      <form
-                        className="flex flex-wrap items-center gap-2"
-                        onSubmit={(event) => {
-                          event.preventDefault();
-                          const quantity = Number(
-                            new FormData(event.currentTarget).get("quantity"),
-                          );
-                          onSet(line.id, quantity);
-                        }}
-                      >
-                        <label htmlFor={`qty-${line.id}`} className="text-sm">
-                          {t.quantity}
-                        </label>
-                        <input
-                          key={line.quantity}
-                          id={`qty-${line.id}`}
-                          name="quantity"
-                          type="number"
-                          min={1}
-                          max={99}
-                          required
-                          defaultValue={line.quantity}
-                          disabled={pending}
-                          className="min-h-11 w-20 rounded-lg border px-2"
-                        />
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm">{t.quantity}</span>
                         <button
-                          type="submit"
-                          disabled={pending}
-                          className="min-h-11 rounded-lg bg-[#eff6f2] px-3 text-sm font-semibold text-[#087e68] disabled:opacity-60"
+                          type="button"
+                          aria-label="کاهش تعداد"
+                          disabled={pending || line.quantity <= 1}
+                          onClick={() => onSet(line.id, line.quantity - 1)}
+                          className="size-11 rounded-lg border font-bold disabled:opacity-50"
                         >
-                          {t.save}
+                          −
                         </button>
-                      </form>
+                        <output
+                          aria-live="polite"
+                          className="min-w-6 text-center"
+                        >
+                          {line.quantity.toLocaleString("fa-IR")}
+                        </output>
+                        <button
+                          type="button"
+                          aria-label="افزایش تعداد"
+                          disabled={pending || line.quantity >= 99}
+                          onClick={() => onSet(line.id, line.quantity + 1)}
+                          className="size-11 rounded-lg border font-bold disabled:opacity-50"
+                        >
+                          +
+                        </button>
+                      </div>
                     )}
                     <button
                       type="button"

@@ -19,6 +19,10 @@ const API_ROUTE_PERMISSIONS: Record<string, readonly PermissionKey[]> = {
   "/api/admin/shipping": ROUTE_PERMISSIONS.productsApi,
   "/api/admin/inventory": ROUTE_PERMISSIONS.productsApi,
   "/api/admin/categories": ROUTE_PERMISSIONS.productsApi,
+  "/api/admin/catalog-media": [
+    Permission.ProductsManage,
+    Permission.ContentManage,
+  ],
   "/api/admin/products": ROUTE_PERMISSIONS.productsApi,
 };
 
@@ -26,6 +30,7 @@ const PAGE_ROUTE_PERMISSIONS: Record<string, readonly PermissionKey[]> = {
   "/admin/support/tickets": ROUTE_PERMISSIONS.support,
   "/admin/contact": ROUTE_PERMISSIONS.content,
   "/admin/faq": ROUTE_PERMISSIONS.content,
+  "/admin/banners": ROUTE_PERMISSIONS.content,
   "/admin/orders": ROUTE_PERMISSIONS.productsApi,
   "/admin/returns": ROUTE_PERMISSIONS.productsApi,
   "/admin/coupons": ROUTE_PERMISSIONS.productsApi,

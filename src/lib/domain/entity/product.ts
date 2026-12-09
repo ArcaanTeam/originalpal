@@ -1,5 +1,6 @@
 import "server-only";
 import { invalidInput } from "@/lib/domain/errors";
+import { isLocalProductImage } from "@/lib/domain/product/localImage";
 
 export const PRODUCT_STATUSES = ["Draft", "Published", "Archived"] as const;
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
@@ -78,6 +79,7 @@ function normalizeImage(input: ProductImage): ProductImage {
   }
 
   const value = input.url.trim();
+  if (isLocalProductImage(value)) return { url: value, alt };
   const url = URL.parse(value);
   if (
     !url ||

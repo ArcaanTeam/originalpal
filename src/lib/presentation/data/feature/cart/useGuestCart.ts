@@ -10,7 +10,14 @@ export interface GuestCartDto {
   lines: {
     variantId: string;
     quantity: number;
-    product: { name: string; slug: string; priceToman: number } | null;
+    product: {
+      name: string;
+      slug: string;
+      priceToman: number;
+      id?: string;
+      sku?: string;
+      optionLabel?: string | null;
+    } | null;
     status: "available" | "insufficient_stock" | "unavailable";
     lineTotalToman: string | null;
   }[];

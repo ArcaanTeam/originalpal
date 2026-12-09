@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { Button } from "@/lib/presentation/ui/components/ui/button";
+import { ReferenceSelect } from "@/lib/presentation/ui/components/ui/reference-select";
 
 type Option = { id: string; name: string };
 export interface CouponFields {
@@ -107,36 +108,30 @@ export default function CouponForm({
             />
           </label>
         ))}
-        <label className="grid gap-1">
-          محصولات مشمول
-          <select
-            name="productIds"
-            multiple
-            defaultValue={initial?.productIds ?? []}
-            className={style}
-          >
-            {products.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-1">
-          دسته‌بندی‌های مشمول
-          <select
-            name="categoryIds"
-            multiple
-            defaultValue={initial?.categoryIds ?? []}
-            className={style}
-          >
-            {categories.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ReferenceSelect
+          label="محصولات مشمول"
+          placeholder="جست‌وجو با نام یا شناسه محصول"
+          name="productIds"
+          multiple
+          disabled={pending}
+          defaultValue={initial?.productIds}
+          options={products.map(({ id, name }) => ({
+            value: id,
+            label: name,
+            hint: id,
+          }))}
+        />
+        <ReferenceSelect
+          label="دسته‌بندی‌های مشمول"
+          name="categoryIds"
+          multiple
+          disabled={pending}
+          defaultValue={initial?.categoryIds}
+          options={categories.map(({ id, name }) => ({
+            value: id,
+            label: name,
+          }))}
+        />
         <p className="text-sm text-muted-foreground sm:col-span-2">
           با خالی گذاشتن هر دو فهرست، کوپن برای همهٔ محصولات اعمال می‌شود.
         </p>

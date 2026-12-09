@@ -6,6 +6,9 @@ export interface CartLineInput {
   quantity: number;
   product: {
     name: string;
+    id?: string;
+    sku?: string;
+    optionLabel?: string | null;
     slug: string;
     priceToman: number;
     listPriceToman?: number;

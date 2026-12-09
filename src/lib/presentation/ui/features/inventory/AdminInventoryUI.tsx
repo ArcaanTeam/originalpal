@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/lib/presentation/ui/components/ui/button";
 import { CollectionTable } from "@/lib/presentation/ui/components/ui/collection-table";
 import { Input } from "@/lib/presentation/ui/components/ui/input";
+import { ReferenceSelect } from "@/lib/presentation/ui/components/ui/reference-select";
 
 export interface InventoryRowView {
   id: string;
@@ -92,22 +93,18 @@ export default function AdminInventoryUI({
           }}
         >
           <fieldset disabled={isSaving} className="grid gap-4 sm:grid-cols-2">
-            <div className="grid gap-2 text-sm">
-              <label htmlFor="inventory-variant">{t.variant}</label>
-              <select
-                id="inventory-variant"
-                name="variantId"
-                required
-                className="min-h-11 rounded-md border bg-field px-3"
-              >
-                <option value="">{t.select}</option>
-                {items.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name} · {item.sku}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <ReferenceSelect
+              label={t.variant}
+              name="variantId"
+              required
+              disabled={isSaving}
+              placeholder={t.select}
+              options={items.map(({ id, name, sku }) => ({
+                value: id,
+                label: name,
+                hint: sku,
+              }))}
+            />
             <label className="grid gap-2 text-sm">
               {t.delta}
               <Input

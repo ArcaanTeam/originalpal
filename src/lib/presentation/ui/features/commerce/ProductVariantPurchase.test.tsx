@@ -8,7 +8,7 @@ vi.mock("@/lib/presentation/ui/features/cart/AddToGuestCart", () => ({
   ),
 }));
 
-it("shows the selected variant's SKU, price, stock and cart action", () => {
+it("shows the selected variant's SKU, price, stock and cart action", async () => {
   render(
     <ProductVariantPurchase
       variants={[
@@ -37,13 +37,16 @@ it("shows the selected variant's SKU, price, stock and cart action", () => {
     />,
   );
   expect(screen.getByRole("button", { name: "Buy default" })).toBeVisible();
-  fireEvent.change(screen.getByRole("combobox"), { target: { value: "blue" } });
+  const input = screen.getByRole("combobox");
+  fireEvent.mouseDown(input);
+  fireEvent.change(input, { target: { value: "blue" } });
+  fireEvent.click(await screen.findByRole("option", { name: /آبی/ }));
   expect(screen.getByText("BLUE")).toBeVisible();
   expect(screen.getByText("۱۲۰ تومان")).toBeVisible();
   expect(screen.getByRole("button", { name: "Buy blue" })).toBeVisible();
-  fireEvent.change(screen.getByRole("combobox"), {
-    target: { value: "white" },
-  });
+  fireEvent.mouseDown(input);
+  fireEvent.change(input, { target: { value: "white" } });
+  fireEvent.click(await screen.findByRole("option", { name: /سفید/ }));
   expect(screen.getByText("ناموجود")).toBeVisible();
-  expect(screen.queryByRole("button")).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Buy/ })).toBeNull();
 });

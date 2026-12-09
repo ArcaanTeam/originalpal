@@ -56,6 +56,30 @@ export class DrizzleCategoryRepository implements CategoryRepository {
       .orderBy(asc(categories.name), asc(categories.slug));
   }
 
+  async delete(id: string) {
+    try {
+      const [row] = await this.db
+        .delete(categories)
+        .where(eq(categories.id, id))
+        .returning({ id: categories.id });
+      if (!row) throw notFound("category_not_found", "category not found");
+    } catch (error) {
+      const cause = error instanceof Error ? error.cause : undefined;
+      if (
+        cause &&
+        typeof cause === "object" &&
+        "code" in cause &&
+        cause.code === "23503"
+      ) {
+        throw conflict(
+          "category_in_use",
+          "ابتدا زیرمجموعه‌ها یا کوپن‌های وابسته به این دسته را تغییر دهید.",
+        );
+      }
+      throw error;
+    }
+  }
+
   async save(category: Category) {
     try {
       const [row] = await this.db

@@ -63,8 +63,12 @@ describe("admin products", () => {
   });
 
   it("saves a draft with an image and a price entered in Persian digits", async () => {
-    const fetcher = vi.fn(async () =>
-      Response.json({ id: "1" }, { status: 201 }),
+    const fetcher = vi.fn(async (url: string) =>
+      url === "/api/admin/catalog-media"
+        ? Response.json([
+            { value: "/preview-products/phone.webp", label: "Phone image" },
+          ])
+        : Response.json({ id: "1" }, { status: 201 }),
     );
     vi.stubGlobal("fetch", fetcher);
     renderPage("create");
@@ -80,10 +84,11 @@ describe("admin products", () => {
     fireEvent.change(screen.getByLabelText(labels.price), {
       target: { value: "۱۲۵۰۰" },
     });
-    fireEvent.change(screen.getByLabelText(labels.imageUrl), {
-      target: { value: "https://cdn.example.com/phone.webp" },
-    });
-    fireEvent.change(screen.getByLabelText(labels.imageAlt), {
+    const image = screen.getByRole("combobox", { name: labels.imageUrl });
+    fireEvent.mouseDown(image);
+    fireEvent.change(image, { target: { value: "Phone" } });
+    fireEvent.click(await screen.findByRole("option", { name: "Phone image" }));
+    fireEvent.change(screen.getByLabelText(`${labels.imageAlt} (alt)`), {
       target: { value: "نمای پشت گوشی" },
     });
     fireEvent.click(screen.getByRole("button", { name: labels.save }));
@@ -101,7 +106,7 @@ describe("admin products", () => {
           price_toman: 12500,
           description: "",
           image: {
-            url: "https://cdn.example.com/phone.webp",
+            url: "/preview-products/phone.webp",
             alt: "نمای پشت گوشی",
           },
           status: "Draft",
@@ -114,17 +119,19 @@ describe("admin products", () => {
 it("loads an existing draft and publishes it using the loaded version", async () => {
   const id = "f1057750-8083-4965-a195-615af494b295";
   const updatedAt = "2026-01-01T00:00:00.000Z";
-  const fetcher = vi.fn(async (_url: string, init?: RequestInit) =>
-    Response.json({
-      id,
-      sku: "A55",
-      slug: "a55",
-      name: "Galaxy A55",
-      price_toman: 12500,
-      description: "",
-      status: init?.method === "PUT" ? "Published" : "Draft",
-      updated_at: updatedAt,
-    }),
+  const fetcher = vi.fn(async (url: string, init?: RequestInit) =>
+    url === "/api/admin/catalog-media"
+      ? Response.json([])
+      : Response.json({
+          id,
+          sku: "A55",
+          slug: "a55",
+          name: "Galaxy A55",
+          price_toman: 12500,
+          description: "",
+          status: init?.method === "PUT" ? "Published" : "Draft",
+          updated_at: updatedAt,
+        }),
   );
   vi.stubGlobal("fetch", fetcher);
 

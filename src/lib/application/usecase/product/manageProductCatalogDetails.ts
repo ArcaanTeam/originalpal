@@ -38,6 +38,10 @@ export function manageProductCatalogDetails(
       authorize(session);
       return repository.listBrands();
     },
+    deleteBrand: (slug: string, session: VerifiedAccessToken | null) => {
+      authorize(session);
+      return repository.deleteBrand(slug);
+    },
     saveBrand: (brand: CatalogBrand, session: VerifiedAccessToken | null) => {
       authorize(session);
       return repository.saveBrand(brand);

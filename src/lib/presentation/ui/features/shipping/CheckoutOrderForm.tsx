@@ -17,6 +17,7 @@ import {
   formatMessage,
   getDictionary,
 } from "@/lib/presentation/i18n/dictionary";
+import { ReferenceSelect } from "@/lib/presentation/ui/components/ui/reference-select";
 import { ApiClientError } from "@/lib/presentation/ui/feedback/api-error";
 import { requestJson } from "@/lib/presentation/ui/feedback/request-json";
 
@@ -163,16 +164,17 @@ export default function CheckoutOrderForm({
         disabled={pending || savingAddress}
         className="grid gap-4 sm:grid-cols-2"
       >
-        <label className="grid gap-2 text-sm">
-          {labels.methodSelect}
-          <select name="method" required className={inputStyle}>
-            {quote.methods.map((method) => (
-              <option key={method.method} value={method.method}>
-                {method.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ReferenceSelect
+          label={labels.methodSelect}
+          name="method"
+          required
+          disabled={pending || savingAddress}
+          defaultValue={quote.methods[0]?.method}
+          options={quote.methods.map(({ method, label }) => ({
+            value: method,
+            label,
+          }))}
+        />
         <label className="grid gap-2 text-sm">
           {labels.recipient}
           <input

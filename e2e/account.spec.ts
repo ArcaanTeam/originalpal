@@ -230,8 +230,9 @@ test("customer signs in on mobile and exercises the seeded account", async ({
     await page.getByText("درخواست پشتیبانی جدید", { exact: true }).click();
     await page.getByLabel("موضوع", { exact: true }).fill(subject);
     await page
-      .getByLabel("سفارش مرتبط (اختیاری)")
-      .selectOption(shippedOrder.split("/").at(-1)!);
+      .getByRole("combobox", { name: "سفارش مرتبط (اختیاری)", exact: true })
+      .fill(shippedOrder.split("/").at(-1)!);
+    await page.getByRole("option").click();
     await page
       .getByLabel("متن پیام", { exact: true })
       .fill("لطفاً وضعیت و زمان تحویل بسته را بررسی کنید.");

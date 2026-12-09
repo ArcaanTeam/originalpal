@@ -1,5 +1,6 @@
 import { Button } from "@/lib/presentation/ui/components/ui/button";
 import { Input } from "@/lib/presentation/ui/components/ui/input";
+import { ReferenceSelect } from "@/lib/presentation/ui/components/ui/reference-select";
 
 export interface CategoryOption {
   id: string;
@@ -35,6 +36,8 @@ export default function CategoryForm({
       onSubmit={async (event) => {
         event.preventDefault();
         const form = event.currentTarget;
+        if (!initialValues && !window.confirm("دسته‌بندی جدید ثبت شود؟"))
+          return;
         const data = new FormData(form);
         const ok = await onSubmit({
           name: String(data.get("name") ?? ""),
@@ -49,6 +52,7 @@ export default function CategoryForm({
           {t.name}
           <Input
             name="name"
+            autoComplete="off"
             defaultValue={initialValues?.name}
             required
             maxLength={120}
@@ -59,6 +63,7 @@ export default function CategoryForm({
           {t.slug}
           <Input
             name="slug"
+            autoComplete="off"
             defaultValue={initialValues?.slug}
             required
             dir="ltr"
@@ -66,23 +71,18 @@ export default function CategoryForm({
             maxLength={160}
             className="min-h-11"
           />
+          <span className="text-xs text-muted-foreground">
+            بخش انگلیسی پیوند دسته‌بندی، مانند mobile-accessories.
+          </span>
         </label>
-        <div className="grid gap-2 text-sm">
-          <label htmlFor="category-parent">{t.parent}</label>
-          <select
-            id="category-parent"
-            name="parentId"
-            defaultValue={initialValues?.parentId ?? ""}
-            className="min-h-11 w-full rounded-md border bg-field px-3 text-sm"
-          >
-            <option value="">{t.root}</option>
-            {options.map(({ id, label }) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <ReferenceSelect
+          label={t.parent}
+          placeholder={t.root}
+          name="parentId"
+          defaultValue={initialValues?.parentId ?? undefined}
+          disabled={isSaving}
+          options={options.map(({ id, label }) => ({ value: id, label }))}
+        />
         <Button type="submit" className="min-h-11 justify-self-start">
           {submitLabel}
         </Button>

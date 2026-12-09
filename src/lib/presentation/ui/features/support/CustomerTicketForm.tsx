@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { ReferenceSelect } from "@/lib/presentation/ui/components/ui/reference-select";
 
 export type SubmitTicket = (
   previous: string,
@@ -56,24 +57,15 @@ export default function CustomerTicketForm({
             required
           />
         </label>
-        <label className="grid gap-1 text-sm font-medium">
-          {t.order}
-          <select
-            name="orderId"
-            className={field}
-            value={values.orderId}
-            onChange={(event) =>
-              setValues({ ...values, orderId: event.target.value })
-            }
-          >
-            <option value="">{t.noOrder}</option>
-            {orders.map((order) => (
-              <option key={order.id} value={order.id}>
-                {order.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ReferenceSelect
+          label={t.order}
+          placeholder={t.noOrder}
+          name="orderId"
+          value={values.orderId}
+          onChange={(orderId) => setValues({ ...values, orderId })}
+          disabled={pending}
+          options={orders.map(({ id, label }) => ({ value: id, label }))}
+        />
         <label className="grid gap-1 text-sm font-medium">
           {t.message}
           <textarea

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ReferenceSelect } from "@/lib/presentation/ui/components/ui/reference-select";
 import StoreProductAvailability, {
   type StoreProductAvailabilityView,
 } from "./StoreProductAvailability";
@@ -28,20 +29,19 @@ export default function ProductVariantPurchaseUI({
   return (
     <div className="mt-6">
       {variants.length > 1 && (
-        <label className="block text-sm font-semibold">
-          {labels.variant}
-          <select
-            className="mt-2 block min-h-11 w-full rounded-xl border border-[#d7ddd8] bg-white px-3"
-            value={selection.id}
-            onChange={(event) => onSelect(event.target.value)}
-          >
-            {variants.map(({ id, label }) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ReferenceSelect
+          label={labels.variant}
+          value={selection.id}
+          required
+          onChange={(id) => {
+            if (id) onSelect(id);
+          }}
+          options={variants.map(({ id, label, sku }) => ({
+            value: id,
+            label,
+            hint: sku,
+          }))}
+        />
       )}
       <div aria-live="polite" className="mt-3 space-y-2">
         <p className="text-xs font-semibold text-[#68756e]">

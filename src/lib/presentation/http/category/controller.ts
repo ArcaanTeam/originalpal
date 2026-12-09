@@ -125,3 +125,20 @@ export async function editCategoryHandler(
     return writeError(error);
   }
 }
+
+export async function deleteCategoryHandler(
+  remove: (id: string) => Promise<void>,
+  session: VerifiedAccessToken | null,
+  id: string,
+) {
+  try {
+    if (!session) throw unauthorized("login required");
+    assertSessionPermission(session, [Permission.ProductsManage]);
+    if (!z.uuid().safeParse(id).success)
+      throw notFound("category_not_found", "category not found");
+    await remove(id);
+    return new Response(null, { status: 204 });
+  } catch (error) {
+    return writeError(error);
+  }
+}

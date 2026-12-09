@@ -213,6 +213,10 @@ export const productCatalogDetailsRepository: ProductCatalogDetailsRepository =
       return getDb().select().from(brands).orderBy(asc(brands.name));
     },
 
+    async deleteBrand(slug: string) {
+      await getDb().delete(brands).where(eq(brands.slug, slug));
+    },
+
     async saveBrand(brand: CatalogBrand) {
       await getDb()
         .insert(brands)

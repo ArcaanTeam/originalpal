@@ -7,6 +7,7 @@ export interface CategoryRepository {
   list(): Promise<Category[]>;
   getSubtreeHeight(path: string): Promise<number>;
   update(category: Category, previousPath: string): Promise<Category>;
+  delete(id: string): Promise<void>;
   save(category: Category): Promise<Category>;
   listAssignments(): Promise<{ categoryId: string; productId: string }[]>;
   setAssignment(

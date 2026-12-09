@@ -62,9 +62,11 @@ it("renders category and tag controls with selections that remain clearable", ()
     />,
   );
   expect(screen.getByRole("combobox", { name: "دسته‌بندی" })).toHaveValue(
-    "digital",
+    "کالای دیجیتال",
   );
-  expect(screen.getByRole("combobox", { name: "برچسب" })).toHaveValue("guide");
+  expect(screen.getByRole("combobox", { name: "برچسب" })).toHaveValue(
+    "راهنمای خرید",
+  );
   expect(
     screen.getByRole("link", { name: "پاک کردن فیلترها" }),
   ).toHaveAttribute("href", "/store/magazine");

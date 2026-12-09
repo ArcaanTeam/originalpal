@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ReferenceSelect } from "@/lib/presentation/ui/components/ui/reference-select";
 import CheckoutProgress from "@/lib/presentation/ui/features/order/CheckoutProgress";
 
 export interface ShippingMethodView {
@@ -76,22 +77,17 @@ export default function CheckoutShippingUI({
           </Link>
         )}
         {savedAddresses.length > 0 && (
-          <label className="grid gap-2 text-sm">
-            نشانی ذخیره‌شده
-            <select
-              value={selectedAddressId}
-              onChange={(event) => onSelectAddress(event.currentTarget.value)}
-              disabled={pending}
-              className="min-h-11 rounded-md border bg-white px-3"
-            >
-              <option value="">نشانی جدید</option>
-              {savedAddresses.map(({ id, label }) => (
-                <option key={id} value={id}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <ReferenceSelect
+            label="نشانی ذخیره‌شده"
+            value={selectedAddressId}
+            onChange={onSelectAddress}
+            disabled={pending}
+            placeholder="نشانی جدید"
+            options={savedAddresses.map(({ id, label }) => ({
+              value: id,
+              label,
+            }))}
+          />
         )}
         <form
           key={selectedAddressId}

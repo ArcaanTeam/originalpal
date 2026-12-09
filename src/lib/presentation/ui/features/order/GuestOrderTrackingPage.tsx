@@ -189,7 +189,7 @@ export default async function GuestOrderTrackingPage({
             {checkoutView && (
               <Link
                 href={`/store/orders/${id}`}
-                className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline"
+                className="inline-flex min-h-11 items-center rounded-xl border border-brand px-4 font-semibold text-brand hover:bg-hover"
               >
                 {dictionary.orders.track}
               </Link>
@@ -211,7 +211,7 @@ export default async function GuestOrderTrackingPage({
             {receiptReady && (
               <Link
                 href={`/store/orders/${id}/receipt`}
-                className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline"
+                className="inline-flex min-h-11 items-center rounded-xl border border-brand px-4 font-semibold text-brand hover:bg-hover"
               >
                 {dictionary.orders.receiptTitle}
               </Link>

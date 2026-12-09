@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useDeferredValue, useState } from "react";
 import { initialCollectionQuery } from "@/lib/application/collection/collection";
 import type { CatalogProductDetails } from "@/lib/application/port/productCatalogDetails";
+import { isLocalProductImage } from "@/lib/domain/product/localImage";
 import useGetAdminProduct from "@/lib/presentation/data/feature/product/useGetAdminProduct";
 import useGetAdminProducts, {
   type AdminProductDto,
@@ -92,7 +93,11 @@ function AdminProductEditor({ product }: { product?: AdminProductDto }) {
       !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ||
       !/^\d+$/.test(digits) ||
       !Number.isSafeInteger(price) ||
-      Boolean(image && (!/^https:\/\//i.test(image.url) || !image.alt));
+      Boolean(
+        image &&
+        ((!/^https:\/\//i.test(image.url) && !isLocalProductImage(image.url)) ||
+          !image.alt),
+      );
     setInvalid(invalidForm);
     if (invalidForm) return;
 

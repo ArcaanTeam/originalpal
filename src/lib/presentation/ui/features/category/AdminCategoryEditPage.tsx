@@ -6,6 +6,7 @@ import useAdminCategories from "@/lib/presentation/data/feature/category/useAdmi
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { Button } from "@/lib/presentation/ui/components/ui/button";
 import { LoadingIndicator } from "@/lib/presentation/ui/components/ui/loading-indicator";
+import { showSuccessToast } from "@/lib/presentation/ui/feedback/show-feedback";
 import CategoryForm from "./CategoryForm";
 import toCategoryOptions from "./toCategoryOptions";
 
@@ -50,6 +51,7 @@ export default function AdminCategoryEditPage({ id }: { id: string }) {
             } catch {
               return false;
             }
+            showSuccessToast("تغییرات دسته‌بندی ذخیره شد.");
             router.push("/admin/categories");
             return true;
           }}

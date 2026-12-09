@@ -19,6 +19,7 @@ export default function StoreHeader() {
             { href: "/store/categories", label: "دسته‌بندی‌ها" },
             { href: "/store/products", label: labels.catalogTitle },
             { href: "/store/deals", label: labels.deals },
+            { href: "/store/magazine", label: "مجله اورجینال‌پل" },
             {
               href: "/store/account/wishlist",
               label: "علاقه‌مندی‌ها",
@@ -116,6 +117,12 @@ export default function StoreHeader() {
             className="transition hover:text-[#f7bb45]"
           >
             {labels.bestSellers}
+          </Link>
+          <Link
+            href="/store/magazine"
+            className="transition hover:text-[#f7bb45]"
+          >
+            مجله اورجینال‌پل
           </Link>
         </nav>
       </div>

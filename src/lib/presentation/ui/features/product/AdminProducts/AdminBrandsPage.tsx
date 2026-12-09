@@ -22,7 +22,7 @@ export default async function AdminBrandsPage({
           { key: "name", label: "نام برند", searchable: true, sortable: true },
           {
             key: "slug",
-            label: "شناسه برند",
+            label: "نشانی برند",
             searchable: true,
             sortable: true,
           },

@@ -8,6 +8,8 @@ import type {
 } from "@/lib/application/port/productCatalogDetails";
 import { Button } from "@/lib/presentation/ui/components/ui/button";
 import { Input } from "@/lib/presentation/ui/components/ui/input";
+import { ReferenceSelect } from "@/lib/presentation/ui/components/ui/reference-select";
+import CatalogImageField from "./CatalogImageField";
 
 function replaceRow<T>(rows: T[], index: number, patch: Partial<T>) {
   return rows.map((row, position) =>
@@ -51,6 +53,7 @@ function CatalogFields({
   pending: boolean;
 }) {
   const [details, setDetails] = useState(initial);
+  const [uploadCount, setUploadCount] = useState(0);
   const { gallery, specifications, variants } = details;
   const panel = "space-y-4 rounded-xl border bg-card p-4";
   function update<K extends keyof CatalogProductDetails>(
@@ -68,21 +71,18 @@ function CatalogFields({
             برند
           </h2>
           <div className="flex flex-wrap items-end gap-3">
-            <label className="grid gap-1">
-              برند محصول
-              <select
-                value={details.brandSlug}
-                onChange={(e) => update("brandSlug", e.target.value)}
-                className="min-h-11 rounded-lg border bg-field px-3"
-              >
-                <option value="">بدون برند</option>
-                {brands.map(({ slug, name }) => (
-                  <option key={slug} value={slug}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <ReferenceSelect
+              label="برند محصول"
+              placeholder="بدون برند"
+              value={details.brandSlug}
+              onChange={(value) => update("brandSlug", value)}
+              disabled={pending}
+              options={brands.map(({ slug, name }) => ({
+                value: slug,
+                label: name,
+                hint: slug,
+              }))}
+            />
             <Link
               href="/admin/brands"
               className="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline"
@@ -101,23 +101,22 @@ function CatalogFields({
               key={index}
               className="grid items-end gap-3 rounded-lg border p-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
             >
+              <CatalogImageField
+                label={`تصویر گالری ${index + 1}`}
+                value={url}
+                required
+                onUploading={(active) =>
+                  setUploadCount((count) => count + (active ? 1 : -1))
+                }
+                onChange={(next) =>
+                  setDetails((old) => ({
+                    ...old,
+                    gallery: replaceRow(old.gallery, index, { url: next }),
+                  }))
+                }
+              />
               <label className="grid min-w-0 gap-1 text-sm">
-                نشانی تصویر
-                <Input
-                  dir="ltr"
-                  required
-                  value={url}
-                  maxLength={2048}
-                  onChange={(e) =>
-                    update(
-                      "gallery",
-                      replaceRow(gallery, index, { url: e.target.value }),
-                    )
-                  }
-                />
-              </label>
-              <label className="grid min-w-0 gap-1 text-sm">
-                متن جایگزین
+                متن جایگزین تصویر (alt)
                 <Input
                   required
                   value={alt}
@@ -135,7 +134,7 @@ function CatalogFields({
                   type="button"
                   variant="outline"
                   aria-label="انتقال تصویر به بالا"
-                  disabled={index === 0}
+                  disabled={index === 0 || uploadCount > 0}
                   onClick={() => {
                     const ordered = [...gallery];
                     [ordered[index - 1], ordered[index]] = [
@@ -150,6 +149,7 @@ function CatalogFields({
                 <Button
                   type="button"
                   variant="outline"
+                  disabled={uploadCount > 0}
                   onClick={() =>
                     update(
                       "gallery",
@@ -282,8 +282,9 @@ function CatalogFields({
             مدل‌ها و قیمت‌ها
           </h2>
           <p className="text-sm text-muted-foreground">
-            مدل پایه در فرم اصلی محصول تنظیم می‌شود. موجودی هر مدل را در صفحه
-            موجودی انبار ثبت کنید.
+            کد مدل، شناسهٔ یکتای همان ترکیب است. برای مثال، در نام مدل بنویسید
+            «مشکی · EU 42 / UK 8 / US 9». این فیلدها برای همهٔ محصولات
+            یکسان‌اند. موجودی هر مدل را در صفحهٔ موجودی انبار ثبت کنید.
           </p>
           {variants.map(({ id, sku, optionLabel, priceToman }, index) => (
             <div
@@ -371,7 +372,7 @@ function CatalogFields({
           </Button>
         </section>
 
-        <Button type="submit" className="min-h-11">
+        <Button type="submit" disabled={uploadCount > 0} className="min-h-11">
           {pending ? "در حال ذخیره…" : "ذخیره جزئیات کاتالوگ"}
         </Button>
       </fieldset>

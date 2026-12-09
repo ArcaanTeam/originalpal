@@ -21,12 +21,14 @@ export default function CatalogBrandForm({
         className="grid min-w-0 items-end gap-3 sm:grid-cols-2 xl:grid-cols-4"
       >
         <label className="grid gap-1 text-sm">
-          شناسه برند
+          نشانی برند (انگلیسی)
           <Input
             name="slug"
             dir="ltr"
             required
             maxLength={80}
+            pattern="[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*"
+            placeholder="soundcore"
             defaultValue={brand?.slug}
             readOnly={Boolean(brand)}
           />
@@ -53,6 +55,20 @@ export default function CatalogBrandForm({
         <Button type="submit" className="min-h-11">
           ذخیره برند
         </Button>
+        {brand && (
+          <Button
+            type="submit"
+            name="intent"
+            value="delete"
+            variant="outline"
+            onClick={(event) => {
+              if (!window.confirm(`برند «${brand.name}» حذف شود؟`))
+                event.preventDefault();
+            }}
+          >
+            حذف برند
+          </Button>
+        )}
       </fieldset>
       {message && <p role="status">{message}</p>}
     </form>

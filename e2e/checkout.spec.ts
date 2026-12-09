@@ -27,7 +27,7 @@ test("guest can retry payment for a seeded product and open the receipt", async 
   await page.getByLabel("نشانی کامل").fill("یوسف‌آباد، خیابان نمونه، پلاک ۲");
   await page.locator('input[name="acknowledged"]').check();
   await page
-    .getByRole("button", { name: "ثبت سفارش در انتظار پرداخت" })
+    .getByRole("button", { name: "مرور نهایی و ادامه به پرداخت" })
     .click();
 
   await expect(page).toHaveURL(/\/store\/checkout\/payment\?order=/);
@@ -106,7 +106,7 @@ test("rejects a stale checkout total and lets the guest quote the updated cart",
       response.request().method() === "POST",
   );
   await page
-    .getByRole("button", { name: "ثبت سفارش در انتظار پرداخت" })
+    .getByRole("button", { name: "مرور نهایی و ادامه به پرداخت" })
     .click();
   expect((await stale).status()).toBe(409);
   await expect(

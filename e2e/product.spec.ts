@@ -27,7 +27,10 @@ test("changes a seeded cable variant and adds the selected SKU to the cart", asy
   page,
 }) => {
   await page.goto("/store/product/ugreen-usbc-cable");
-  await page.getByRole("combobox").selectOption({ label: "طول ۲ متر" });
+  await page
+    .getByRole("combobox", { name: "انتخاب مدل", exact: true })
+    .fill("طول ۲ متر");
+  await page.getByRole("option", { name: new RegExp("طول ۲ متر") }).click();
   await expect(page.getByText("PREVIEW-006-2M", { exact: true })).toBeVisible();
   await expect(page.getByText(/۵۹۰[٬,]۰۰۰/).first()).toBeVisible();
   const added = page.waitForResponse(
@@ -43,18 +46,23 @@ test("changes a seeded cable variant and adds the selected SKU to the cart", asy
 
 test("prevents adding the seeded out-of-stock color", async ({ page }) => {
   await page.goto("/store/product/soundcore-q20i");
-  const variants = page.getByRole("combobox");
+  const variants = page.getByRole("combobox", {
+    name: "انتخاب مدل",
+    exact: true,
+  });
   const add = page.getByRole("button", { name: "افزودن به سبد خرید" });
   await expect(add).toBeVisible();
 
-  await variants.selectOption({ label: "رنگ سفید" });
+  await variants.fill("رنگ سفید");
+  await page.getByRole("option", { name: new RegExp("رنگ سفید") }).click();
   await expect(
     page.getByText("PREVIEW-001-WHITE", { exact: true }),
   ).toBeVisible();
   await expect(page.getByText("ناموجود", { exact: true })).toBeVisible();
   await expect(add).toHaveCount(0);
 
-  await variants.selectOption({ label: "رنگ آبی" });
+  await variants.fill("رنگ آبی");
+  await page.getByRole("option", { name: new RegExp("رنگ آبی") }).click();
   await expect(
     page.getByText("PREVIEW-001-BLUE", { exact: true }),
   ).toBeVisible();

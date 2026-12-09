@@ -12,6 +12,7 @@ import {
   Star,
   Headset,
   CircleHelp,
+  Image,
   Mail,
   Users,
 } from "lucide-react";
@@ -48,6 +49,7 @@ const groups = [
   {
     label: "محتوا و کاربران",
     links: [
+      { href: "/admin/banners", label: "بنرهای صفحهٔ اصلی", icon: Image },
       { href: "/admin/faq", label: "پرسش‌های متداول", icon: CircleHelp },
       { href: "/admin/contact", label: "پیام‌های تماس", icon: Mail },
       { href: "/admin/users", label: "کاربران پنل", icon: Users },

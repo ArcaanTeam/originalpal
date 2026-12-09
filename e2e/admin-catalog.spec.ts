@@ -148,15 +148,21 @@ test("publishes an edited draft and sells the newly stocked variant", async ({
   const brand = page.locator("form").filter({
     has: page.getByRole("heading", { name: "برند جدید", exact: true }),
   });
-  await brand.getByLabel("شناسه برند").fill(slug);
+  await brand.getByLabel("نشانی برند (انگلیسی)").fill(slug);
   await brand.getByLabel("نام برند").fill(`آوای سفر ${suffix}`);
   await brand.getByRole("button", { name: "ذخیره برند" }).click();
   await expect(brand.getByRole("status")).toHaveText("برند ذخیره شد.");
 
   await page.goto(`/admin/products/${id}/catalog`);
-  await page.getByLabel("برند محصول").selectOption(slug);
+  await page
+    .getByRole("combobox", { name: "برند محصول", exact: true })
+    .fill(slug);
+  await page.getByRole("option", { name: new RegExp(suffix) }).click();
   await page.getByRole("button", { name: "افزودن تصویر" }).click();
-  await page.getByLabel("نشانی تصویر").fill("/preview-products/jbl-go-4.webp");
+  await page
+    .getByRole("combobox", { name: "تصویر گالری 1", exact: true })
+    .fill("jbl-go-4");
+  await page.getByRole("option", { name: "jbl-go-4.webp" }).click();
   await page.getByLabel("متن جایگزین").fill("نمای روبه‌روی اسپیکر سفری آبی");
   await page.getByRole("button", { name: "افزودن ویژگی" }).click();
   await page.getByLabel("شناسه ویژگی").fill("ip-rating");
@@ -201,13 +207,20 @@ test("publishes an edited draft and sells the newly stocked variant", async ({
     await expect(page).toHaveURL(/\/admin\/products$/);
 
     await shopper.goto(`/store/product/${slug}`);
-    const variant = shopper.getByLabel("انتخاب مدل");
-    const variantId = (await variant.selectOption({ label: model }))[0];
+    const variant = shopper.getByRole("combobox", {
+      name: "انتخاب مدل",
+      exact: true,
+    });
+    await variant.fill(model);
+    await shopper.getByRole("option", { name: new RegExp(model) }).click();
     const add = shopper.getByRole("button", { name: "افزودن به سبد خرید" });
     await expect(add).toHaveCount(0);
 
     await page.goto("/admin/inventory");
-    await page.getByLabel("محصول (کد کالا)").selectOption(variantId);
+    await page
+      .getByRole("combobox", { name: "محصول (کد کالا)", exact: true })
+      .fill(`${sku}-BLUE`);
+    await page.getByRole("option", { name: new RegExp(`${sku}-BLUE`) }).click();
     await page.getByLabel("تغییر تعداد").fill("5");
     await page.getByLabel("دلیل تغییر").fill(reason);
     await page.getByRole("button", { name: "ثبت تغییر موجودی" }).click();
@@ -220,7 +233,8 @@ test("publishes an edited draft and sells the newly stocked variant", async ({
       shopper.getByRole("heading", { name, exact: true }),
     ).toBeVisible();
     await shopper.goto(`/store/product/${slug}`);
-    await variant.selectOption({ label: model });
+    await variant.fill(model);
+    await shopper.getByRole("option", { name: new RegExp(model) }).click();
     const cartResponse = shopper.waitForResponse(
       (response) =>
         new URL(response.url()).pathname === "/api/store/cart" &&
@@ -337,4 +351,46 @@ test("keeps product sections in one route tab bar", async ({ page }) => {
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
+test("uploads a gallery image and serves it to a signed-out shopper", async ({
+  page,
+  request,
+}) => {
+  test.skip(!adminPassword, "Requires the seeded reviewer stack");
+  expect(
+    (
+      await page.request.post("/api/auth/login", {
+        data: { username: "admin", password: adminPassword },
+      })
+    ).ok(),
+  ).toBe(true);
+  await page.goto(`/admin/products/${fixtureProduct}/catalog`);
+  await page.getByRole("button", { name: "افزودن تصویر" }).click();
+  const file = await request.get("/preview-products/jbl-go-4.webp");
+  expect(file.ok()).toBe(true);
+  const uploadResponse = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/api/admin/catalog-media" &&
+      response.request().method() === "POST",
+  );
+  await page
+    .getByLabel("بارگذاری از دستگاه")
+    .last()
+    .setInputFiles({
+      name: "reviewer-speaker.webp",
+      mimeType: "image/webp",
+      buffer: await file.body(),
+    });
+  const result = await uploadResponse;
+  expect(result.status()).toBe(201);
+  const option = (await result.json()) as { value: string; label: string };
+  await expect(
+    page.getByRole("combobox", { name: /تصویر گالری/ }).last(),
+  ).toHaveValue(option.label);
+  const image = await request.get(option.value);
+  expect(image.ok()).toBe(true);
+  expect(image.headers()["content-type"]).toBe("image/webp");
+  await page.goto("/admin/banners");
+  await expect(page.getByRole("table", { name: "بنرها" })).toBeVisible();
 });

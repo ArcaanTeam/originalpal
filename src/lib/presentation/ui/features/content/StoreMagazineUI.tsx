@@ -3,6 +3,7 @@ import type {
   MagazineFilters,
   MagazineTopic,
 } from "@/lib/application/port/magazine";
+import { ReferenceSelect } from "@/lib/presentation/ui/components/ui/reference-select";
 import StoreMagazineCards, {
   type MagazineArticleView,
 } from "./StoreMagazineCards";
@@ -60,24 +61,18 @@ export default function StoreMagazineUI({
             {(["category", "tag"] as const).map((kind) => {
               const options = taxonomy.filter((topic) => topic.kind === kind);
               return (
-                <label
-                  key={kind}
-                  className="grid min-w-36 grow gap-1 text-sm font-semibold sm:grow-0"
-                >
-                  {filterLabels[kind]}
-                  <select
+                <div key={kind} className="min-w-36 grow sm:grow-0">
+                  <ReferenceSelect
+                    label={filterLabels[kind]}
                     name={kind}
-                    defaultValue={selection[kind] ?? ""}
-                    className="min-h-11 rounded-xl border border-[#dce9e1] bg-white px-3"
-                  >
-                    <option value="">{filterLabels.all}</option>
-                    {options.map(({ slug, name }) => (
-                      <option key={slug} value={slug}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    defaultValue={selection[kind]}
+                    placeholder={filterLabels.all}
+                    options={options.map(({ slug, name }) => ({
+                      value: slug,
+                      label: name,
+                    }))}
+                  />
+                </div>
               );
             })}
             <button

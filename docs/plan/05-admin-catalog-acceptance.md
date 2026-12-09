@@ -15,3 +15,13 @@ The seed includes published, draft, archived, and out-of-stock products, brands,
 ## Verification
 
 The production preview built and started successfully. Four Playwright checks passed with two viewport-specific skips. They covered mobile drawer keyboard behavior, restricted staff denial on both viewports, and a draft that became searchable by brand, attribute, and stock status after publication and an inventory adjustment. Checkout quoted the selected variant at 3,900,000 toman. Repeat seeding preserved the catalog and inventory fingerprints.
+
+## Reviewer workflow updates
+
+Catalog image fields offer searchable library selection and device uploads. The preview library includes the seeded product photos. Uploads use `POST /api/admin/catalog-media` with a multipart `image` field. Both upload and library listing require catalog or content management permission. The endpoint returns the generated URL and display label. Invalid uploads return 400, oversized images return 413, and unsupported images return 422. The public image route serves only files from this library. Main product photos and gallery photos retain separate, required alt text when attached to a product.
+
+Category assignments, coupon eligibility, inventory adjustments, and related customer orders submit their existing record keys through searchable selectors. Coupon product lookup also matches the product ID shown in the Products table. Category deletion requires catalog permission and returns a conflict while a child category or coupon depends on the category.
+
+The **Homepage banners** page exposes the existing seeded promotions for editing and supports creating and disabling banners. The storefront keeps using the persisted display order and publication window.
+
+The updated seeded preview passed 12 desktop and four mobile Playwright checks. These exercised draft publication, SKU lookup for stock adjustments, gallery selection, uploaded image access without a staff session, banner listing, variant selection, checkout, and receipt access.

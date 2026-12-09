@@ -12,6 +12,7 @@ it("rejects catalog reads and writes before reaching persistence for a restricte
     listBrands: vi.fn(),
     listAttributes: vi.fn(),
     saveBrand: vi.fn(),
+    deleteBrand: vi.fn(),
   } satisfies ProductCatalogDetailsRepository;
   const catalog = manageProductCatalogDetails(repository);
   expect(() => catalog.read("product", session)).toThrow(

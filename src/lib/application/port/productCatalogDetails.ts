@@ -42,5 +42,6 @@ export interface ProductCatalogDetailsRepository {
     }[]
   >;
   listBrands(): Promise<CatalogBrand[]>;
+  deleteBrand(slug: string): Promise<void>;
   saveBrand(brand: CatalogBrand): Promise<void>;
 }

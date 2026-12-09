@@ -25,6 +25,7 @@ const PUBLIC_PATHS = [
   "/store",
   "/preview-products",
   "/api/store/products",
+  "/api/store/catalog-media",
   "/api/store/customer/auth",
   "/api/store/customer/returns",
   "/api/store/customer/tickets",

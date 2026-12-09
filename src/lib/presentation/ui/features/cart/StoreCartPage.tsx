@@ -60,6 +60,9 @@ export default function StoreCartPage({
           ? `/store/product/${encodeURIComponent(line.product.slug)}`
           : null,
         quantity: line.quantity,
+        sku: line.product?.sku,
+        productId: line.product?.id,
+        optionLabel: line.product?.optionLabel,
         unitPrice: line.product ? toman(line.product.priceToman) : null,
         total: line.lineTotalToman === null ? null : toman(line.lineTotalToman),
         warning:
