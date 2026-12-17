@@ -256,7 +256,11 @@ export default async function ProductDetailPage({
           </Suspense>
         }
         variantPurchase={
-          first ? <ProductVariantPurchase variants={variants} /> : undefined
+          first ? (
+            <Suspense>
+              <ProductVariantPurchase variants={variants} />
+            </Suspense>
+          ) : undefined
         }
         availability={{ available: false, label: labels.outOfStock }}
         product={{

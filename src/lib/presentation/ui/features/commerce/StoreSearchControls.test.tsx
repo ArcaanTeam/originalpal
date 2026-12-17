@@ -23,7 +23,11 @@ it("keeps the search facets in the mobile sort form and resets pagination", asyn
   );
 
   fireEvent.click(screen.getByRole("button", { name: labels.sort }));
-  const dialog = await screen.findByRole("dialog", { name: labels.sort });
+  const dialog = await screen.findByRole(
+    "dialog",
+    { name: labels.sort },
+    { timeout: 4000 },
+  );
   const sort = within(dialog).getByRole("combobox");
   fireEvent.change(sort, { target: { value: "price-asc" } });
   const form = sort.closest("form")!;

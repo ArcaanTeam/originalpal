@@ -1,36 +1,19 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { cache, Suspense, type ReactNode } from "react";
-import type {
-  MagazineArticleSummary,
-  MagazineFilters,
-} from "@/lib/application/port/magazine";
+import type { MagazineFilters } from "@/lib/application/port/magazine";
 import {
   findStoreArticle,
-  readStoreBuyingGuides,
   readStoreMagazine,
   readStoreMagazineProducts,
   readStoreMagazineTopics,
 } from "@/lib/infrastructure/container";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
-import { faDateTimeFormatter } from "@/lib/presentation/i18n/faFormatters";
 import ShareStoreLink from "@/lib/presentation/ui/features/commerce/ShareStoreLink";
 import StoreBrowseFooter from "@/lib/presentation/ui/features/commerce/StoreBrowseFooter";
 import StoreMagazineArticleUI from "./StoreMagazineArticleUI";
-import StoreMagazineRailUI from "./StoreMagazineRailUI";
 import StoreMagazineUI from "./StoreMagazineUI";
-
-function toView(article: MagazineArticleSummary) {
-  return {
-    slug: article.slug,
-    title: article.title,
-    excerpt: article.excerpt,
-    author: article.author,
-    date: article.publishAt
-      ? faDateTimeFormatter.format(article.publishAt)
-      : "",
-  };
-}
+import { toMagazineView } from "./toMagazineView";
 
 export type MagazineSearchParams = Promise<{
   category?: string | string[];
@@ -65,7 +48,7 @@ export async function StoreMagazinePage({
   return (
     <>
       <StoreMagazineUI
-        articles={articles.map(toView)}
+        articles={articles.map(toMagazineView)}
         taxonomy={taxonomy}
         selection={selection}
         filterLabels={{
@@ -88,17 +71,6 @@ export async function StoreMagazinePage({
         <StoreBrowseFooter newsletter={newsletter} />
       </Suspense>
     </>
-  );
-}
-
-export async function StoreMagazineRail() {
-  const labels = getDictionary().magazine;
-  const guides = await readStoreBuyingGuides();
-  return (
-    <StoreMagazineRailUI
-      articles={guides.map(toView)}
-      translations={{ title: labels.buyingGuides, all: labels.allArticles }}
-    />
   );
 }
 
@@ -133,9 +105,9 @@ export async function StoreMagazineArticlePage({
   return (
     <>
       <StoreMagazineArticleUI
-        article={toView(article)}
+        article={toMagazineView(article)}
         body={article.body}
-        related={relatedArticles.slice(0, 3).map(toView)}
+        related={relatedArticles.slice(0, 3).map(toMagazineView)}
         sharing={
           <ShareStoreLink
             href={`/store/magazine/${encodeURIComponent(article.slug)}`}

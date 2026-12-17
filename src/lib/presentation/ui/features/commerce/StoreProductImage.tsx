@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import { ShoppingBag } from "lucide-react";
 
 export interface StoreProductImageView {
@@ -26,22 +26,24 @@ export default function StoreProductImage({
     );
   }
 
-  return (
-    <Image
-      src={image.url}
-      alt={image.alt}
-      title={image.title || undefined}
-      fill
-      loading={eager ? "eager" : "lazy"}
-      fetchPriority={eager ? "high" : undefined}
-      sizes={sizes}
-      unoptimized={
-        !/^\/(?:preview-products|api\/store\/catalog-media)\/[^/?#]+\.(?:webp|jpeg|png)$/i.test(
-          image.url,
-        )
-      }
-      referrerPolicy="no-referrer"
-      className="object-contain"
-    />
-  );
+  const optimized =
+    /^\/(?:preview-products|api\/store\/catalog-media)\/[^/?#]+\.(?:webp|jpeg|png)$/i.test(
+      image.url,
+    );
+  const { props } = getImageProps({
+    src: image.url,
+    alt: image.alt,
+    title: image.title || undefined,
+    fill: true,
+    loading: eager ? "eager" : "lazy",
+    fetchPriority: eager ? "high" : undefined,
+    decoding: eager && optimized ? "sync" : "async",
+    sizes,
+    unoptimized: !optimized,
+    referrerPolicy: "no-referrer",
+    className: "object-contain",
+  });
+  // Next generates the responsive URLs. Static cards need no image component hydration.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img {...props} alt={image.alt} />;
 }

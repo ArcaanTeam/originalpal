@@ -11,24 +11,22 @@ import {
 } from "lucide-react";
 import { searchPublishedProducts } from "@/lib/infrastructure/container";
 import { isGuestOrderSubmissionEnabled } from "@/lib/infrastructure/env";
+import { parseStoreSearchOptions } from "@/lib/presentation/http/product/storeCatalogQuery";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import {
   StoreCategoryRail,
   StoreCategoryShortcuts,
-} from "@/lib/presentation/ui/features/category/StoreCategoryPages";
+} from "@/lib/presentation/ui/features/category/StoreCategoryRails";
 import CommerceScreenLoading from "@/lib/presentation/ui/features/commerce/CommerceScreenLoading";
 import StoreBrandRail from "@/lib/presentation/ui/features/commerce/StoreBrandRail";
 import StoreBrowseFooter from "@/lib/presentation/ui/features/commerce/StoreBrowseFooter";
-import {
-  getStoreSearchTerm,
-  type StoreSearchParams,
-} from "@/lib/presentation/ui/features/commerce/StoreCatalogPage";
+import type { StoreSearchParams } from "@/lib/presentation/ui/features/commerce/StoreCatalogPage";
 import StoreHomeCatalogRail from "@/lib/presentation/ui/features/commerce/StoreHomeCatalogRail";
 import Link from "@/lib/presentation/ui/features/commerce/StoreLink";
 import StoreProductCards from "@/lib/presentation/ui/features/commerce/StoreProductCards";
 import StorePromotions from "@/lib/presentation/ui/features/commerce/StorePromotions";
 import loadStoreProductCards from "@/lib/presentation/ui/features/commerce/loadStoreProductCards";
-import { StoreMagazineRail } from "@/lib/presentation/ui/features/content/StoreMagazinePages";
+import { StoreMagazineRail } from "@/lib/presentation/ui/features/content/StoreMagazineRail";
 import StoreNewsletterForm from "@/lib/presentation/ui/features/content/StoreNewsletterForm";
 import { publicMetadata } from "@/app/store/publicMetadata";
 import { submitNewsletter } from "./newsletter-actions";
@@ -60,7 +58,7 @@ async function StorePageContent({
 }: {
   searchParams: StoreSearchParams;
 }) {
-  const query = await getStoreSearchTerm(searchParams);
+  const query = parseStoreSearchOptions(await searchParams).term;
   return (
     <>
       <main

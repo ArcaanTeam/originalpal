@@ -1,13 +1,7 @@
 import Link from "next/link";
-import { ArrowDownUp, SlidersHorizontal, X } from "lucide-react";
+import { ArrowDownUp, SlidersHorizontal } from "lucide-react";
 import type { StoreSearchOptions } from "@/lib/presentation/http/product/storeCatalogQuery";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetTitle,
-  SheetTrigger,
-} from "@/lib/presentation/ui/components/ui/sheet";
+import StoreFilterSheet from "./StoreFilterSheet";
 import { storeResultsParams } from "./storeSearchOptions";
 
 const field =
@@ -228,50 +222,35 @@ export default function StoreSearchControls({
   return (
     <div className="flex w-full gap-2 md:hidden">
       {sheets.map(({ title, icon: Icon, fields, retained, submit }) => (
-        <Sheet key={title + (resetHref ?? "")}>
-          <SheetTrigger className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#dce9e1] bg-white px-3 text-sm font-semibold">
-            <Icon size={16} aria-hidden="true" />
-            {title}
-          </SheetTrigger>
-          <SheetContent
-            side="bottom"
-            showCloseButton={false}
-            className="max-h-[85dvh] overflow-y-auto rounded-t-2xl bg-white px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] text-[#263630]"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <SheetTitle className="font-bold">{title}</SheetTitle>
-              <SheetClose
-                type="button"
-                aria-label={t.closeFilters}
-                className="grid size-11 place-items-center rounded-xl hover:bg-[#eef6f2]"
-              >
-                <X size={20} aria-hidden="true" />
-              </SheetClose>
+        <StoreFilterSheet
+          key={title + (resetHref ?? "")}
+          title={title}
+          closeLabel={t.closeFilters}
+          icon={<Icon size={16} aria-hidden="true" />}
+        >
+          <form action={action} className="grid gap-3 pt-3">
+            {dealCategory && (
+              <input type="hidden" name="category" value={dealCategory} />
+            )}
+            {[...parameters]
+              .filter(([name]) => retained.includes(name))
+              .map(([name, value]) => (
+                <input
+                  key={name + "=" + value}
+                  type="hidden"
+                  name={name}
+                  value={value}
+                />
+              ))}
+            <div className="grid grid-cols-2 gap-3">{fields}</div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="submit" className={submitClass}>
+                {submit}
+              </button>
+              {retained.includes("sort") && reset}
             </div>
-            <form action={action} className="grid gap-3 pt-3">
-              {dealCategory && (
-                <input type="hidden" name="category" value={dealCategory} />
-              )}
-              {[...parameters]
-                .filter(([name]) => retained.includes(name))
-                .map(([name, value]) => (
-                  <input
-                    key={name + "=" + value}
-                    type="hidden"
-                    name={name}
-                    value={value}
-                  />
-                ))}
-              <div className="grid grid-cols-2 gap-3">{fields}</div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button type="submit" className={submitClass}>
-                  {submit}
-                </button>
-                {retained.includes("sort") && reset}
-              </div>
-            </form>
-          </SheetContent>
-        </Sheet>
+          </form>
+        </StoreFilterSheet>
       ))}
     </div>
   );

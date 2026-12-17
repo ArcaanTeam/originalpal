@@ -24,10 +24,6 @@ import { storeResultsHref } from "./storeSearchOptions";
 
 export type StoreSearchParams = Promise<StoreSearchQuery>;
 
-export async function getStoreSearchTerm(searchParams?: StoreSearchParams) {
-  return parseStoreSearchOptions(await searchParams).term;
-}
-
 export default async function StoreCatalogPage({
   searchParams,
   pathname,
