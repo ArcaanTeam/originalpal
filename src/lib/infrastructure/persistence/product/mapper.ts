@@ -12,6 +12,7 @@ export function productRecordToDomain(
   const { imageUrl, imageAlt } = record;
   return {
     id: record.id,
+    displayId: record.displayId,
     sku: record.sku,
     slug: record.slug,
     name: record.name,
@@ -27,7 +28,7 @@ export function productRecordToDomain(
 
 export function productToRecord(
   product: Product,
-): Omit<ProductRow, "catalogUpdatedAt"> {
+): Omit<ProductRow, "catalogUpdatedAt" | "displayId"> {
   return {
     id: product.id,
     sku: product.sku,

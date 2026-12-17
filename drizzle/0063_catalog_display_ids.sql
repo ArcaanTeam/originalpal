@@ -1,0 +1,4 @@
+ALTER TABLE "originalpal"."brands" ADD COLUMN "display_id" integer NOT NULL GENERATED ALWAYS AS IDENTITY (sequence name "originalpal"."brands_display_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 10 CACHE 1);--> statement-breakpoint
+ALTER TABLE "originalpal"."products" ADD COLUMN "display_id" integer NOT NULL GENERATED ALWAYS AS IDENTITY (sequence name "originalpal"."products_display_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 10 CACHE 1);--> statement-breakpoint
+ALTER TABLE "originalpal"."brands" ADD CONSTRAINT "brands_display_id_unique" UNIQUE("display_id");--> statement-breakpoint
+ALTER TABLE "originalpal"."products" ADD CONSTRAINT "products_display_id_unique" UNIQUE("display_id");

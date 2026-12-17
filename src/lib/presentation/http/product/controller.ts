@@ -59,6 +59,10 @@ function toProductResponse(product: Product) {
   };
 }
 
+function toAdminProductResponse(product: Product) {
+  return { ...toProductResponse(product), display_id: product.displayId };
+}
+
 async function listProducts(
   deps: ProductListControllerDeps,
   includeDrafts: boolean,
@@ -141,7 +145,7 @@ export async function listAdminProductsHandler(
       const result = await deps.readCollection(query);
       return Response.json(
         {
-          products: result.rows.map(toProductResponse),
+          products: result.rows.map(toAdminProductResponse),
           pagination: result.pagination,
         },
         { headers: privateCollectionHeaders },
@@ -152,11 +156,19 @@ export async function listAdminProductsHandler(
       collectionPayload(
         request && new URL(request.url).searchParams,
         "products",
-        products.map(toProductResponse),
+        products.map(toAdminProductResponse),
         {
           id: (product) => product.id,
-          search: ["name", "sku", "slug"],
-          sorts: ["name", "sku", "slug", "price_toman", "status", "created_at"],
+          search: ["name", "sku", "slug", "display_id"],
+          sorts: [
+            "display_id",
+            "name",
+            "sku",
+            "slug",
+            "price_toman",
+            "status",
+            "created_at",
+          ],
           filters: { status: ["Draft", "Published", "Archived"] },
         },
       ),
@@ -178,7 +190,7 @@ export async function createProductHandler(
 
     const fields = await readProductBody(request, CreateProductSchema);
     const product = await deps.createProduct(toProductCommand(fields));
-    return Response.json(toProductResponse(product), { status: 201 });
+    return Response.json(toAdminProductResponse(product), { status: 201 });
   } catch (error) {
     return writeError(error);
   }
@@ -257,9 +269,12 @@ export async function getAdminProductHandler(
 ) {
   try {
     assertAdminProductAccess(session, id);
-    return Response.json(toProductResponse(await deps.getAdminProduct(id)), {
-      headers: { "Cache-Control": "private, no-store" },
-    });
+    return Response.json(
+      toAdminProductResponse(await deps.getAdminProduct(id)),
+      {
+        headers: { "Cache-Control": "private, no-store" },
+      },
+    );
   } catch (error) {
     return writeError(error);
   }
@@ -279,7 +294,7 @@ export async function updateProductHandler(
       id,
       expectedUpdatedAt: new Date(fields.expected_updated_at),
     });
-    return Response.json(toProductResponse(product));
+    return Response.json(toAdminProductResponse(product));
   } catch (error) {
     return writeError(error);
   }

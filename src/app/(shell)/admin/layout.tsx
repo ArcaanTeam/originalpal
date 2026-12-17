@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import AdminFormBoundary from "@/lib/presentation/ui/layout/AdminNavigation/AdminFormBoundary";
 import AdminNavigation from "@/lib/presentation/ui/layout/AdminNavigation/AdminNavigation";
 import AppHeader from "@/lib/presentation/ui/layout/AppHeader/AppHeader";
 
@@ -11,12 +12,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={null}>
         <AdminNavigation account={<AppHeader placement="sidebar" />} />
       </Suspense>
-      <div
-        data-admin-content
-        className="relative min-w-0 self-stretch p-4 md:col-start-2 md:row-start-1 md:px-8 md:py-6"
-      >
-        {children}
-      </div>
+      <AdminFormBoundary>{children}</AdminFormBoundary>
     </div>
   );
 }

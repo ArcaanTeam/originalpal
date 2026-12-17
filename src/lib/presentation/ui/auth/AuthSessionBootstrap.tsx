@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { refreshAccessToken } from "./refresh-access-token";
+import { resolvePostLoginPath } from "./resolve-post-login-path";
 import {
   clearAuthenticatedSession,
   getAuthSessionEpoch,
@@ -54,7 +55,12 @@ async function loadCurrentUser(): Promise<AuthUser | null> {
   return isAuthUser(user) ? user : null;
 }
 
-export function AuthSessionBootstrap() {
+function replaceLocation(path: string) {
+  window.location.replace(path);
+}
+export function AuthSessionBootstrap({
+  navigate = replaceLocation,
+}: { navigate?: (path: string) => void } = {}) {
   useEffect(() => {
     let cancelled = false;
 
@@ -73,6 +79,10 @@ export function AuthSessionBootstrap() {
         }
 
         setAuthenticatedUser(user);
+        const { pathname, search } = window.location;
+        const target = new URLSearchParams(search).get("redirectTo");
+        if (pathname === "/login" && target)
+          navigate(resolvePostLoginPath(target, user.role));
       } catch (error) {
         console.error("failed to bootstrap auth session", error);
         if (!cancelled && getAuthSessionEpoch() === seenEpoch) {
@@ -88,7 +98,7 @@ export function AuthSessionBootstrap() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [navigate]);
 
   return null;
 }

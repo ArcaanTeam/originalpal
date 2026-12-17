@@ -95,7 +95,9 @@ export default function CatalogImageField({
               setUploaded((old) => [...old, option]);
               choose(option.value);
               await library.refetch();
-              setMessage("تصویر بارگذاری شد. برای ثبت آن محصول را ذخیره کنید.");
+              setMessage(
+                "تصویر بارگذاری شد. برای ثبت تغییرات، فرم را ذخیره کنید.",
+              );
             } catch {
               setMessage(
                 "بارگذاری انجام نشد. یک تصویر معتبر با حجم حداکثر ۵ مگابایت انتخاب کنید.",

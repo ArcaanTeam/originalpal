@@ -20,12 +20,22 @@ export async function changeCatalogBrand(_previous: string, form: FormData) {
   if (!parsed.success) return "اطلاعات برند را بررسی کنید.";
   const deleting = form.get("intent") === "delete";
   try {
-    if (deleting)
-      await adminProductCatalogDetails.deleteBrand(parsed.data.slug, session);
-    else await adminProductCatalogDetails.saveBrand(parsed.data, session);
+    if (deleting) {
+      const ids = await adminProductCatalogDetails.deleteBrand(
+        parsed.data.slug,
+        session,
+      );
+      if (ids.length)
+        return (
+          "برند حذف نشد. ابتدا برند محصولات با شناسه‌های زیر را تغییر دهید: " +
+          ids
+            .map((id) => id.toLocaleString("fa-IR", { useGrouping: false }))
+            .join("، ")
+        );
+    } else await adminProductCatalogDetails.saveBrand(parsed.data, session);
   } catch {
     return deleting
-      ? "برند حذف نشد. اگر محصولی به این برند وابسته است، ابتدا برند آن محصول را تغییر دهید."
+      ? "حذف برند انجام نشد. دوباره تلاش کنید."
       : "ذخیرهٔ برند انجام نشد. دوباره تلاش کنید.";
   }
   revalidatePath("/admin/brands");

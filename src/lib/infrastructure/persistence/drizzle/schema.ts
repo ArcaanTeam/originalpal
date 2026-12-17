@@ -109,6 +109,7 @@ export const files = appSchema.table(
 export const products = appSchema.table(
   "products",
   {
+    displayId: integer("display_id").generatedAlwaysAsIdentity({ startWith: 10 }).unique(),
     id: uuid("id").primaryKey(),
     sku: varchar("sku", { length: 80 }).notNull(),
     slug: varchar("slug", { length: 160 }).notNull(),
@@ -136,6 +137,7 @@ export const products = appSchema.table(
 export const brands = appSchema.table(
   "brands",
   {
+    displayId: integer("display_id").generatedAlwaysAsIdentity({ startWith: 10 }).unique(),
     slug: varchar("slug", { length: 80 }).primaryKey(),
     name: varchar("name", { length: 120 }).notNull(),
     featuredPosition: integer("featured_position"),

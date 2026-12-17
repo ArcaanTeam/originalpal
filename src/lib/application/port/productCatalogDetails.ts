@@ -20,6 +20,7 @@ export type CatalogProductDetails = {
 };
 
 export type CatalogBrand = {
+  displayId?: number;
   slug: string;
   name: string;
   featuredPosition: number | null;
@@ -43,6 +44,6 @@ export interface ProductCatalogDetailsRepository {
     }[]
   >;
   listBrands(): Promise<CatalogBrand[]>;
-  deleteBrand(slug: string): Promise<void>;
+  deleteBrand(slug: string): Promise<number[]>;
   saveBrand(brand: CatalogBrand): Promise<void>;
 }

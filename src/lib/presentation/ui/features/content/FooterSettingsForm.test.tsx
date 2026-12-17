@@ -46,3 +46,20 @@ it("submits both directions of the social visibility toggle on consecutive saves
   fireEvent.click(button);
   await waitFor(() => expect(submitted).toEqual([false, true]));
 });
+
+it("offers an add action beside each group and appends an editable link", () => {
+  render(
+    <FooterSettingsForm
+      initial={{
+        groups: [{ id: "help", title: "راهنما", links: [] }],
+        social: [],
+      }}
+      links={[]}
+      save={vi.fn()}
+    />,
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: "افزودن پیوند به راهنما" }),
+  );
+  expect(screen.getByLabelText("متن پیوند")).toBeVisible();
+});

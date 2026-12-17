@@ -366,6 +366,7 @@ try {
       ["sony", "سونی", ["sony-wh-ch520"]],
       ["sandisk", "سن‌دیسک", ["sandisk-ultra-dual-64"]],
       ["razer", "ریزر", ["razer-deathadder-essential"]],
+      ["nava-audio", "نوای صدا", []],
     ];
     const featuredBrands = [
       "sony",

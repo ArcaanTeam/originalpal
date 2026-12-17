@@ -12,6 +12,7 @@ import {
 } from "@/lib/presentation/ui/auth/resolve-login-error-message";
 import { resolvePostLoginPath } from "@/lib/presentation/ui/auth/resolve-post-login-path";
 import { setAuthenticatedUser } from "@/lib/presentation/ui/auth/session-store";
+import { useAuthSession } from "@/lib/presentation/ui/auth/use-auth-session";
 import {
   Alert,
   AlertDescription,
@@ -33,6 +34,7 @@ const loginCopy = getDictionary().login;
 const authCopy = getDictionary().auth;
 
 function LoginForm() {
+  const { sessionReady } = useAuthSession();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirectTo");
   const [username, setUsername] = useState("");
@@ -93,6 +95,8 @@ function LoginForm() {
     }
   }
 
+  if (redirectTo && !sessionReady)
+    return <p role="status">در حال بررسی نشست…</p>;
   return (
     <main className="flex min-h-full flex-1 items-center justify-center p-6">
       <Card data-auth-card className={cn("w-full max-w-md gap-6 py-8")}>

@@ -189,3 +189,13 @@ describe("admin product detail", () => {
     expect(updateProduct).not.toHaveBeenCalled();
   });
 });
+
+it("returns the stable product number alongside the internal identifier for staff", async () => {
+  const response = await listAdminProductsHandler(
+    { listProducts: async () => [{ ...product, displayId: 112 }] },
+    admin,
+  );
+  expect(await response.json()).toMatchObject({
+    products: [{ id: product.id, display_id: 112 }],
+  });
+});

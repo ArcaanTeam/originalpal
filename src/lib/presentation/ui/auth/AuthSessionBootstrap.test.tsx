@@ -50,3 +50,22 @@ describe("AuthSessionBootstrap", () => {
     expect(getAuthSession().user).toEqual(testAuthUser);
   });
 });
+
+it("resumes a protected destination after renewal without a second password prompt", async () => {
+  const restore = vi.fn();
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(null, { status: 401 }))
+    .mockResolvedValueOnce(new Response(null, { status: 200 }))
+    .mockResolvedValueOnce(Response.json(testAuthUser));
+  vi.stubGlobal("fetch", fetcher);
+  window.history.replaceState(null, "", "/login?redirectTo=%2Fadmin%2Fbrands");
+  try {
+    render(<AuthSessionBootstrap navigate={restore} />);
+    await waitFor(() => expect(restore).toHaveBeenCalledWith("/admin/brands"));
+  } finally {
+    window.history.replaceState(null, "", "/");
+    resetAuthSession();
+    vi.unstubAllGlobals();
+  }
+});

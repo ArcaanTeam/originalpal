@@ -15,6 +15,11 @@ import {
 import CatalogImageField from "@/lib/presentation/ui/features/product/AdminProducts/CatalogImageField";
 
 type LinkFields = StorefrontFooter["groups"][number]["links"][number];
+function newFooterId() {
+  return Array.from(crypto.getRandomValues(new Uint32Array(4)), (x) =>
+    x.toString(16).padStart(8, "0"),
+  ).join("");
+}
 const section = "space-y-4 rounded-xl border bg-card p-4";
 
 export default function FooterSettingsForm({
@@ -88,7 +93,7 @@ export default function FooterSettingsForm({
           </h2>
           {settings.groups.map((group) => (
             <div key={group.id} className="space-y-3 rounded-lg border p-3">
-              <div className="grid items-end gap-3 sm:grid-cols-[1fr_auto]">
+              <div className="grid items-end gap-3 sm:grid-cols-[1fr_auto_auto]">
                 <label className="grid gap-1 text-sm">
                   عنوان گروه
                   <Input
@@ -103,6 +108,22 @@ export default function FooterSettingsForm({
                     }
                   />
                 </label>
+                <Button
+                  type="button"
+                  aria-label={`افزودن پیوند به ${group.title || "گروه جدید"}`}
+                  disabled={group.links.length >= 16}
+                  onClick={() =>
+                    updateGroup(group.id, (old) => ({
+                      ...old,
+                      links: [
+                        ...old.links,
+                        { id: newFooterId(), label: "", href: "" },
+                      ],
+                    }))
+                  }
+                >
+                  {group.links.length >= 16 ? "سقف ۱۶ پیوند" : "افزودن پیوند"}
+                </Button>
                 <Button
                   type="button"
                   variant="outline"
@@ -165,22 +186,6 @@ export default function FooterSettingsForm({
                   </Button>
                 </div>
               ))}
-              <Button
-                type="button"
-                variant="outline"
-                disabled={group.links.length >= 16}
-                onClick={() =>
-                  updateGroup(group.id, (old) => ({
-                    ...old,
-                    links: [
-                      ...old.links,
-                      { id: crypto.randomUUID(), label: "", href: "" },
-                    ],
-                  }))
-                }
-              >
-                افزودن پیوند
-              </Button>
             </div>
           ))}
           <Button
@@ -192,7 +197,7 @@ export default function FooterSettingsForm({
                 ...old,
                 groups: [
                   ...old.groups,
-                  { id: crypto.randomUUID(), title: "", links: [] },
+                  { id: newFooterId(), title: "", links: [] },
                 ],
               }))
             }

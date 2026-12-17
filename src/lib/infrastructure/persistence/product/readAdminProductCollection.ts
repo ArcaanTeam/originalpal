@@ -13,8 +13,9 @@ export function readAdminProductCollection(query: CollectionQuery) {
   const { where, orderBy } = sqlCollectionClause(query, {
     id: products.id,
     fallbackOrder: desc(products.createdAt),
-    search: [products.name, products.sku, products.slug],
+    search: [products.displayId, products.name, products.sku, products.slug],
     fields: {
+      display_id: products.displayId,
       name: products.name,
       sku: products.sku,
       slug: products.slug,

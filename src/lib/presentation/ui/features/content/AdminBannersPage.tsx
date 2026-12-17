@@ -2,6 +2,7 @@ import { getSessionFromCookies } from "@/lib/infrastructure/auth/session";
 import { listStorefrontBanners } from "@/lib/infrastructure/persistence/content/adminStorefrontBanners";
 import { assertPageRouteAccess } from "@/lib/presentation/auth/require-route-access";
 import { CollectionTable } from "@/lib/presentation/ui/components/ui/collection-table";
+import { BannerEditor } from "./BannerForm";
 import BannerForm from "./BannerForm";
 
 export default async function AdminBannersPage({
@@ -44,12 +45,7 @@ export default async function AdminBannersPage({
           },
           cells: {
             enabled: banner.enabled ? "فعال" : "غیرفعال",
-            edit: (
-              <details>
-                <summary className="cursor-pointer">ویرایش</summary>
-                <BannerForm initial={banner} save={save} />
-              </details>
-            ),
+            edit: <BannerEditor initial={banner} save={save} />,
           },
         }))}
       />

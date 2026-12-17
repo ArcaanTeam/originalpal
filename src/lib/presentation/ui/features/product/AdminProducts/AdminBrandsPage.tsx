@@ -19,6 +19,12 @@ export default async function AdminBrandsPage({
       <CollectionTable
         label="برندها"
         columns={[
+          {
+            key: "displayId",
+            label: "شناسه برند",
+            searchable: true,
+            sortable: true,
+          },
           { key: "name", label: "نام برند", searchable: true, sortable: true },
           {
             key: "slug",
@@ -32,11 +38,15 @@ export default async function AdminBrandsPage({
         rows={brands.map((brand) => ({
           id: brand.slug,
           values: {
+            displayId: brand.displayId ?? null,
             name: brand.name,
             slug: brand.slug,
             featured: brand.featuredPosition,
           },
           cells: {
+            displayId: brand.displayId?.toLocaleString("fa-IR", {
+              useGrouping: false,
+            }),
             slug: <bdi>{brand.slug}</bdi>,
             edit: (
               <details>

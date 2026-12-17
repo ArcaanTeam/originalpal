@@ -14,6 +14,7 @@ export const adminProductsKey = ["admin", "products"] as const;
 
 export interface AdminProductDto {
   id: string;
+  display_id?: number;
   name: string;
   sku: string;
   slug: string;

@@ -223,7 +223,23 @@ export const productCatalogDetailsRepository: ProductCatalogDetailsRepository =
     },
 
     async deleteBrand(slug: string) {
-      await getDb().delete(brands).where(eq(brands.slug, slug));
+      return getDb().transaction(async (db) => {
+        const [brand] = await db
+          .select({ slug: brands.slug })
+          .from(brands)
+          .where(eq(brands.slug, slug))
+          .for("update");
+        if (!brand) throw notFound("brand_not_found", "brand not found");
+        const assigned = await db
+          .select({ number: products.displayId })
+          .from(productBrands)
+          .innerJoin(products, eq(products.id, productBrands.productId))
+          .where(eq(productBrands.brandSlug, slug))
+          .orderBy(asc(products.displayId));
+        if (assigned.length) return assigned.map((row) => row.number);
+        await db.delete(brands).where(eq(brands.slug, slug));
+        return [];
+      });
     },
 
     async saveBrand(brand: CatalogBrand) {

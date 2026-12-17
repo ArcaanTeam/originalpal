@@ -35,10 +35,18 @@ export default function AdminCategoriesPage() {
   if (!data || products.succeed === null)
     return <LoadingIndicator label={labels.loading} />;
 
-  const productOptions = products.products.map(({ id, name, sku }) => ({
-    id,
-    label: `${name} · ${sku}`,
-  }));
+  const productOptions = products.products.map(
+    ({ id, name, sku, display_id }) => ({
+      id,
+      label: [
+        display_id?.toLocaleString("fa-IR", { useGrouping: false }),
+        name,
+        sku,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    }),
+  );
   const productNames = new Map(
     productOptions.map(({ id, label }) => [id, label]),
   );

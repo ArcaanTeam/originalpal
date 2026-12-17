@@ -11,6 +11,7 @@ export interface ProductImage {
 }
 
 export interface Product {
+  readonly displayId?: number;
   id: string;
   sku: string;
   slug: string;

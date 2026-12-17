@@ -73,11 +73,20 @@ export default function AdminCategoriesUI({
             event.preventDefault();
             const submitter = (event.nativeEvent as SubmitEvent).submitter;
             const values = new FormData(event.currentTarget);
-            onAssignment({
-              categoryId: String(values.get("categoryId") ?? ""),
-              productId: String(values.get("productId") ?? ""),
-              assigned: submitter?.getAttribute("value") !== "remove",
-            });
+            const categoryId = String(values.get("categoryId") ?? "");
+            const productId = String(values.get("productId") ?? "");
+            const category = categories.find((item) => item.id === categoryId);
+            const product = products.find((item) => item.id === productId);
+            if (!category || !product || !submitter) return;
+            const assigned = submitter.getAttribute("value") === "assign";
+            if (
+              !assigned &&
+              !window.confirm(
+                `محصول «${product.label}» از دستهٔ «${category.label}» خارج شود؟ خود محصول حذف نمی‌شود.`,
+              )
+            )
+              return;
+            onAssignment({ categoryId, productId, assigned });
           }}
         >
           <fieldset disabled={isSaving} className="grid gap-4 sm:grid-cols-2">
@@ -101,7 +110,6 @@ export default function AdminCategoriesUI({
               options={products.map(({ id, label }) => ({
                 value: id,
                 label,
-                hint: id,
               }))}
             />
             <div className="flex flex-wrap gap-2">

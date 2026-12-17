@@ -77,10 +77,15 @@ function CatalogFields({
               value={details.brandSlug}
               onChange={(value) => update("brandSlug", value)}
               disabled={pending}
-              options={brands.map(({ slug, name }) => ({
+              options={brands.map(({ slug, name, displayId }) => ({
                 value: slug,
                 label: name,
-                hint: slug,
+                hint: [
+                  displayId?.toLocaleString("fa-IR", { useGrouping: false }),
+                  slug,
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
               }))}
             />
             <Link

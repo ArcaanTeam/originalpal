@@ -53,6 +53,7 @@ function AdminProductsList() {
       statusOptions={statusOptions}
       rows={products.map((product) => ({
         id: product.id,
+        displayId: product.display_id,
         name: product.name,
         sku: product.sku,
         slug: product.slug,
@@ -142,7 +143,15 @@ function AdminProductEditor({
     <ProductFormUI
       translations={labels}
       isSaving={isSaving}
-      title={original ? labels.edit : labels.create}
+      title={
+        original?.display_id
+          ? labels.edit +
+            " · شناسه محصول " +
+            original.display_id.toLocaleString("fa-IR", { useGrouping: false })
+          : original
+            ? labels.edit
+            : labels.create
+      }
       saveLabel={original ? labels.saveChanges : labels.save}
       initialValues={
         original && {

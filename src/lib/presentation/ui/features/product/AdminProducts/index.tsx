@@ -14,6 +14,7 @@ import CatalogImageField from "./CatalogImageField";
 
 export interface AdminProductRowView {
   id: string;
+  displayId?: number;
   name: string;
   sku: string;
   slug: string;
@@ -120,7 +121,12 @@ export default function AdminProductsUI({
           remote={remote}
           columns={[
             { key: "name", label: t.name, sortable: true, searchable: true },
-            { key: "id", label: "شناسه محصول" },
+            {
+              key: "display_id",
+              label: "شناسه محصول",
+              sortable: true,
+              searchable: true,
+            },
             { key: "sku", label: t.sku, sortable: true, searchable: true },
             { key: "slug", label: t.slug, searchable: true, hidden: true },
             { key: "price_toman", label: t.price, sortable: true },
@@ -136,6 +142,7 @@ export default function AdminProductsUI({
             id: row.id,
             values: {
               name: row.name,
+              display_id: row.displayId ?? null,
               sku: row.sku,
               slug: row.slug,
               price_toman: row.rawPrice,
@@ -157,7 +164,10 @@ export default function AdminProductsUI({
                   </bdi>
                 </div>
               ),
-              id: <bdi className="font-mono text-xs break-all">{row.id}</bdi>,
+              display_id:
+                row.displayId?.toLocaleString("fa-IR", {
+                  useGrouping: false,
+                }) ?? "—",
               sku: <bdi>{row.sku}</bdi>,
               price_toman: row.price,
               status: (

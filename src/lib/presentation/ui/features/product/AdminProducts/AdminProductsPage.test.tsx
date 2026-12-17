@@ -41,6 +41,7 @@ describe("admin products", () => {
           products: [
             {
               id: "1",
+              display_id: 112,
               name: "Galaxy A55",
               sku: "A55",
               slug: "a55",
@@ -56,6 +57,7 @@ describe("admin products", () => {
       await screen.findByRole("rowheader", { name: /Galaxy A55/ }),
     ).toBeVisible();
     expect(screen.getByText("۱۲٬۵۰۰")).toBeVisible();
+    expect(screen.getByText("۱۱۲")).toBeVisible();
     expect(screen.getByRole("link", { name: labels.create })).toHaveAttribute(
       "href",
       "/admin/products/new",
