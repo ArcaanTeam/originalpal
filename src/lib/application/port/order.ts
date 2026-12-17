@@ -90,7 +90,14 @@ export interface AdminOrderRow {
   reservationExpiresAt: Date;
 }
 
+export type OrderDocumentLine = PendingOrderLine & {
+  sku?: string;
+  optionLabel?: string | null;
+  imageUrl?: string | null;
+};
+
 export interface AdminOrderDetail extends AdminOrderRow {
+  discountToman?: string;
   fulfillment: {
     status: OrderStatus;
     actorId: string;
@@ -103,5 +110,5 @@ export interface AdminOrderDetail extends AdminOrderRow {
   address: ShippingAddressSnapshot;
   shipping: ShippingQuoteSnapshot;
   itemsTotalToman: string;
-  lines: PendingOrderLine[];
+  lines: OrderDocumentLine[];
 }

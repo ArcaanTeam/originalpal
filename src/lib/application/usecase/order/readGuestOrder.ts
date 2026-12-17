@@ -1,8 +1,8 @@
 import "server-only";
 import { notFound } from "@/lib/application/errors";
+import type { OrderDocumentLine } from "@/lib/application/port/order";
 import type {
   OrderStatus,
-  PendingOrderLine,
   ShippingAddressSnapshot,
   ShippingQuoteSnapshot,
 } from "@/lib/domain/order/order";
@@ -19,7 +19,7 @@ export interface GuestOrderTracking {
   discountToman: string;
   shipping: ShippingQuoteSnapshot;
   address: ShippingAddressSnapshot;
-  lines: PendingOrderLine[];
+  lines: OrderDocumentLine[];
   fulfillment: { status: OrderStatus; createdAt: Date }[];
 }
 

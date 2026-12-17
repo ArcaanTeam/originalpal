@@ -48,6 +48,8 @@ import {
   orderNotificationOutbox,
   paymentReceipts,
   orders,
+  products,
+  productGalleryImages,
   productVariants,
   stockItems,
 } from "@/lib/infrastructure/persistence/drizzle/schema";
@@ -273,6 +275,7 @@ export class DrizzleOrderRepository
     const [order] = await this.db
       .select({
         ...adminSummary,
+        discountToman: orders.discountToman,
         address: orders.address,
         shipping: orders.shipping,
         itemsTotalToman: orders.itemsTotalToman,
@@ -309,12 +312,21 @@ export class DrizzleOrderRepository
     return this.db
       .select({
         variantId: orderLines.variantId,
+        sku: productVariants.sku,
+        optionLabel: productVariants.optionLabel,
+        imageUrl: sql<string | null>`coalesce(${products.imageUrl}, (
+          select ${productGalleryImages.url} from ${productGalleryImages}
+          where ${productGalleryImages.productId} = ${products.id}
+          order by ${productGalleryImages.position} limit 1
+        ))`,
         name: orderLines.name,
         slug: orderLines.slug,
         quantity: orderLines.quantity,
         priceToman: orderLines.priceToman,
       })
       .from(orderLines)
+      .innerJoin(productVariants, eq(orderLines.variantId, productVariants.id))
+      .innerJoin(products, eq(productVariants.productId, products.id))
       .where(eq(orderLines.orderId, id))
       .orderBy(asc(orderLines.variantId));
   }

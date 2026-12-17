@@ -39,6 +39,7 @@ import CancelPendingOrder from "./CancelPendingOrder";
 import CheckoutProgress from "./CheckoutProgress";
 import DemoPayment from "./DemoPayment";
 import GuestOrderTrackingUI from "./GuestOrderTrackingUI";
+import { Invoice } from "./OrderPaper";
 import PrintReceiptButton from "./PrintReceiptButton";
 import ZarinpalPayment from "./ZarinpalPayment";
 
@@ -183,7 +184,12 @@ export default async function GuestOrderTrackingPage({
       }
       orderAction={
         receiptMode ? (
-          <PrintReceiptButton label={dictionary.orders.printReceipt} />
+          <>
+            <PrintReceiptButton label={dictionary.orders.printReceipt} />
+            <div className="hidden print:block">
+              <Invoice order={order} reference={paymentReceipt?.reference} />
+            </div>
+          </>
         ) : (
           <div className="flex flex-wrap gap-x-4 print:hidden">
             {checkoutView && (

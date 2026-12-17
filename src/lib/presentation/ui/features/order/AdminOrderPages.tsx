@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import {
@@ -5,6 +6,7 @@ import {
   ApplicationErrorCode,
 } from "@/lib/application/errors";
 import type { AdminOrderRow } from "@/lib/application/port/order";
+import { canReadOrderReceipt } from "@/lib/domain/order/receipt";
 import { getSessionFromCookies } from "@/lib/infrastructure/auth/session";
 import {
   readAdminOrder,
@@ -21,6 +23,8 @@ import { faDateTimeFormatter } from "@/lib/presentation/i18n/faFormatters";
 import AdminFulfillmentForm from "./AdminFulfillmentForm";
 import AdminOrderUI from "./AdminOrderUI";
 import AdminOrdersUI from "./AdminOrdersUI";
+import { Invoice, ShippingLabel } from "./OrderPaper";
+import PrintReceiptButton from "./PrintReceiptButton";
 
 const dictionary = getDictionary();
 const labels = dictionary.orders;
@@ -72,7 +76,9 @@ export async function AdminOrdersPage({
 
 export async function AdminOrderPage({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<{ document?: string | string[] }>;
   params: Promise<{ id: string }>;
 }) {
   assertPageRouteAccess(await getSessionFromCookies(), "/admin/orders");
@@ -87,6 +93,45 @@ export async function AdminOrderPage({
     throw error;
   });
   const address = order.address;
+  const kind = (await searchParams).document;
+  const ready = canReadOrderReceipt(order.status);
+  const documents = {
+    invoice: "فاکتور فروش",
+    postal: "برچسب پستی",
+    tipax: "برچسب تیپاکس",
+  };
+  const href = `/admin/orders/${id}`;
+  if (kind !== undefined) {
+    if (!ready || (kind !== "invoice" && kind !== "postal" && kind !== "tipax"))
+      notFound();
+    return (
+      <main className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link className="text-brand" href={href}>
+            بازگشت به سفارش
+          </Link>
+          <h1 className="font-bold">
+            {documents[kind]} · {kind === "invoice" ? "A4" : "A5"}
+          </h1>
+          <PrintReceiptButton label="چاپ یا ذخیره PDF" />
+        </div>
+        <div className="overflow-x-auto">
+          <div className={kind === "invoice" ? "min-w-[700px]" : ""}>
+            {kind === "invoice" ? (
+              <Invoice
+                order={order}
+                reference={
+                  order.payments.find((p) => p.outcome === "applied")?.reference
+                }
+              />
+            ) : (
+              <ShippingLabel address={address} tipax={kind === "tipax"} />
+            )}
+          </div>
+        </div>
+      </main>
+    );
+  }
   const next =
     order.status === "paid"
       ? "processing"
@@ -98,6 +143,26 @@ export async function AdminOrderPage({
   const receipt = order.receiptDelivery;
   return (
     <AdminOrderUI
+      documents={
+        ready && (
+          <nav
+            aria-label="چاپ اسناد سفارش"
+            className="flex flex-wrap items-center gap-3"
+          >
+            <strong>چاپ اسناد سفارش</strong>
+            {Object.entries(documents).map(([key, title]) => (
+              <Link
+                className="rounded-xl border bg-card px-4 py-3 text-sm font-semibold text-brand hover:bg-hover"
+                key={key}
+                href={`${href}?document=${key}`}
+                prefetch={false}
+              >
+                {title}
+              </Link>
+            ))}
+          </nav>
+        )
+      }
       receiptDelivery={
         receipt
           ? {

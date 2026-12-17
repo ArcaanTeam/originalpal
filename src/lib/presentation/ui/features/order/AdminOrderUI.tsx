@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { AdminOrderView } from "./AdminOrdersUI";
 
 interface Props {
+  documents?: ReactNode;
   order: AdminOrderView;
   shipping: string;
   address: string;
@@ -46,6 +47,7 @@ interface Props {
 }
 
 export default function AdminOrderUI({
+  documents,
   order,
   shipping,
   address,
@@ -69,6 +71,7 @@ export default function AdminOrderUI({
       <h1 className="text-2xl font-bold">
         {t.order} {order.number}
       </h1>
+      {documents}
       <section className="space-y-2 rounded-xl border bg-card p-4">
         <p className="font-semibold">
           {order.status} · {order.date}

@@ -1,0 +1,118 @@
+.paper {
+  background: white;
+  color: #171717;
+  margin: auto;
+  width: 100%;
+  max-width: 194mm;
+  font-size: 10pt;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  border: 1px solid #333;
+}
+.paper > :is(header, div, section, footer, p) {
+  padding: 3mm;
+  border-bottom: 1px solid #555;
+  break-inside: avoid;
+}
+.paper header,
+.paper section p {
+  display: flex;
+  justify-content: space-between;
+  gap: 2mm;
+  flex-wrap: wrap;
+}
+.paper h2 {
+  font-weight: bold;
+  font-size: 15pt;
+}
+.paper table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 9pt;
+}
+.paper :is(td, th) {
+  border: 1px solid #555;
+  padding: 1mm;
+  text-align: center;
+  max-width: 42mm;
+}
+.paper tr {
+  break-inside: avoid;
+}
+.paper img {
+  margin: auto;
+  object-fit: contain;
+  min-width: 8mm;
+  max-height: 12mm;
+}
+.paper footer {
+  font-size: 9pt;
+}
+.stamp {
+  min-height: 20mm;
+  text-align: left;
+}
+.labels {
+  max-width: 132mm;
+  font-size: 11pt;
+  border: 0;
+}
+.labels section {
+  padding: 4mm 0;
+  border-bottom: 0;
+}
+.labels section + section {
+  border-top: 1px dashed #222;
+}
+.labels section div {
+  padding: 2mm 3mm;
+  border: 1px solid #555;
+}
+.labels section div + div {
+  border-top: 0;
+}
+.labels section p {
+  display: block;
+}
+@page invoice {
+  size: A4 portrait;
+  margin: 10mm;
+}
+@page label {
+  size: A5 portrait;
+  margin: 8mm;
+}
+@media print {
+  :global(body):has(.paper) :not(.paper, .paper *):not(:has(.paper)) {
+    display: none !important;
+  }
+  :global(html):has(.paper),
+  :global(body):has(.paper),
+  :global(body) :has(.paper) {
+    display: block !important;
+    position: static !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    box-shadow: none !important;
+    background: white !important;
+  }
+  :global(body) :has(.paper)::before,
+  :global(body) :has(.paper)::after {
+    content: none !important;
+  }
+  .paper {
+    page: invoice;
+    display: block !important;
+    box-shadow: none !important;
+  }
+  .labels {
+    page: label;
+  }
+}

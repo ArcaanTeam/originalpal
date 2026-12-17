@@ -720,8 +720,8 @@ try {
           postalCode: "0000000000",
         },
         {
-          method: "standard",
-          label: "پست پیشتاز",
+          method: index === 1 ? "tipax" : "standard",
+          label: index === 1 ? "تیپاکس" : "پست پیشتاز",
           priceToman: String(priceToman),
         },
         subtotal,
