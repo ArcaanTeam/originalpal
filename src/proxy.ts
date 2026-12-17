@@ -185,7 +185,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (isPublicPath(pathname)) {
+  if (pathname === "/icon.svg" || isPublicPath(pathname)) {
     return NextResponse.next();
   }
 

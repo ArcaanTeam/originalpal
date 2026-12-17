@@ -1,7 +1,16 @@
+import { Suspense } from "react";
+import StaffSessionChrome from "@/lib/presentation/ui/auth/StaffSessionChrome";
 import AppPageShellUI from "@/lib/presentation/ui/layout/AppPageShell";
 
 export default function ShellLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  return <AppPageShellUI>{children}</AppPageShellUI>;
+  return (
+    <>
+      <Suspense fallback={null}>
+        <StaffSessionChrome />
+      </Suspense>
+      <AppPageShellUI>{children}</AppPageShellUI>
+    </>
+  );
 }

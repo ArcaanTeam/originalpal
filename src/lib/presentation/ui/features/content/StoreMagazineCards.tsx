@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/lib/presentation/ui/features/commerce/StoreLink";
 
 export interface MagazineArticleView {
   slug: string;

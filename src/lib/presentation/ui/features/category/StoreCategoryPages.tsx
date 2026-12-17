@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
@@ -26,6 +25,7 @@ import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import StoreCatalogPage, {
   type StoreSearchParams,
 } from "@/lib/presentation/ui/features/commerce/StoreCatalogPage";
+import Link from "@/lib/presentation/ui/features/commerce/StoreLink";
 import StoreCategoriesUI, { type CategoryView } from "./StoreCategoriesUI";
 
 const labels = getDictionary();

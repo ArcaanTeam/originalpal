@@ -10,9 +10,11 @@ export interface StoreProductImageView {
 export default function StoreProductImage({
   image,
   eager = false,
+  sizes = "(min-width: 1280px) 280px, (min-width: 768px) 31vw, 46vw",
 }: {
   image?: StoreProductImageView;
   eager?: boolean;
+  sizes?: string;
 }) {
   if (!image) {
     return (
@@ -32,7 +34,12 @@ export default function StoreProductImage({
       fill
       loading={eager ? "eager" : "lazy"}
       fetchPriority={eager ? "high" : undefined}
-      unoptimized
+      sizes={sizes}
+      unoptimized={
+        !/^\/(?:preview-products|api\/store\/catalog-media)\/[^/?#]+\.(?:webp|jpeg|png)$/i.test(
+          image.url,
+        )
+      }
       referrerPolicy="no-referrer"
       className="object-contain"
     />

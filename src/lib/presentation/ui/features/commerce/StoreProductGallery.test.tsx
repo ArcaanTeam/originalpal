@@ -7,6 +7,10 @@ it("keeps a single image simple and switches between labeled gallery photos", ()
   const detail = { url: "/preview/detail.webp", alt: "نمای دکمه‌ها" };
   const { rerender } = render(<StoreProductGallery images={[primary]} />);
   expect(screen.getByRole("img", { name: primary.alt })).toBeVisible();
+  expect(screen.getByRole("img", { name: primary.alt })).toHaveAttribute(
+    "fetchpriority",
+    "high",
+  );
   expect(screen.queryByRole("button")).toBeNull();
 
   rerender(<StoreProductGallery images={[primary, detail]} />);

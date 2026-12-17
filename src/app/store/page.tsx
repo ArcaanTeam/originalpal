@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import {
   ArrowLeft,
@@ -25,6 +24,7 @@ import {
   type StoreSearchParams,
 } from "@/lib/presentation/ui/features/commerce/StoreCatalogPage";
 import StoreHomeCatalogRail from "@/lib/presentation/ui/features/commerce/StoreHomeCatalogRail";
+import Link from "@/lib/presentation/ui/features/commerce/StoreLink";
 import StoreProductCards from "@/lib/presentation/ui/features/commerce/StoreProductCards";
 import StorePromotions from "@/lib/presentation/ui/features/commerce/StorePromotions";
 import loadStoreProductCards from "@/lib/presentation/ui/features/commerce/loadStoreProductCards";
@@ -132,41 +132,41 @@ async function StorePageContent({
             </section>
           </StorePromotions>
           <StoreCategoryRail placement="desktop" />
-          <Suspense>
+          <Suspense fallback={<div aria-hidden className="min-h-screen" />}>
             <StoreHomeCatalogRail kind="offers" featured />
             <StoreCategoryRail placement="mobile" />
             <StoreHomeCatalogRail kind="popular" featured />
             <StoreBrandRail />
-          </Suspense>
 
-          <section
-            id="recent-products"
-            className="mt-10 rounded-[22px] bg-[#173d33] p-4 sm:mt-14 sm:p-6 lg:p-7"
-          >
-            <div className="mb-4 flex items-center justify-between gap-3 sm:mb-5">
-              <div className="flex items-center gap-2.5">
-                <span className="grid size-9 place-items-center rounded-xl bg-[#f3b653] text-[#263630]">
-                  <ShoppingBag aria-hidden="true" size={19} />
-                </span>
-                <h2 className="text-base font-black text-white sm:text-lg">
-                  {labels.recentProducts}
-                </h2>
-              </div>
-              <Link
-                href="/store/products"
-                className="flex min-h-11 items-center gap-1 text-xs font-bold text-[#cde7dc] transition hover:text-white"
-              >
-                {labels.catalogTitle} <ChevronLeft size={15} />
-              </Link>
-            </div>
-            <Suspense
-              fallback={
-                <div className="min-h-64 animate-pulse rounded-xl bg-white/10" />
-              }
+            <section
+              id="recent-products"
+              className="mt-10 rounded-[22px] bg-[#173d33] p-4 sm:mt-14 sm:p-6 lg:p-7"
             >
-              <RecentProducts query={query} />
-            </Suspense>
-          </section>
+              <div className="mb-4 flex items-center justify-between gap-3 sm:mb-5">
+                <div className="flex items-center gap-2.5">
+                  <span className="grid size-9 place-items-center rounded-xl bg-[#f3b653] text-[#263630]">
+                    <ShoppingBag aria-hidden="true" size={19} />
+                  </span>
+                  <h2 className="text-base font-black text-white sm:text-lg">
+                    {labels.recentProducts}
+                  </h2>
+                </div>
+                <Link
+                  href="/store/products"
+                  className="flex min-h-11 items-center gap-1 text-xs font-bold text-[#cde7dc] transition hover:text-white"
+                >
+                  {labels.catalogTitle} <ChevronLeft size={15} />
+                </Link>
+              </div>
+              <Suspense
+                fallback={
+                  <div className="min-h-64 animate-pulse rounded-xl bg-white/10" />
+                }
+              >
+                <RecentProducts query={query} />
+              </Suspense>
+            </section>
+          </Suspense>
 
           <Suspense>
             <StoreMagazineRail />

@@ -1,9 +1,7 @@
 "use client";
 
-import { Suspense } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import StaffSessionChrome from "@/lib/presentation/ui/auth/StaffSessionChrome";
 import { Toaster } from "@/lib/presentation/ui/components/ui/toast/toaster";
 import { TooltipProvider } from "@/lib/presentation/ui/components/ui/tooltip";
 import { ThemeProviderWithMeta } from "@/lib/presentation/ui/context/theme-provider";
@@ -16,9 +14,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <ThemeProviderWithMeta>
       <TooltipProvider>
         <QueryClientProvider client={queryClient}>
-          <Suspense fallback={null}>
-            <StaffSessionChrome />
-          </Suspense>
           {children}
           <Toaster />
           {process.env.NODE_ENV === "development" && (

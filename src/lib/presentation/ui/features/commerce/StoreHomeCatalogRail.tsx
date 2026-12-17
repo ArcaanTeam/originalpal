@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { listStoreCatalogPage } from "@/lib/infrastructure/container";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import StoreDealCountdown from "./StoreDealCountdown";
+import Link from "./StoreLink";
 import StoreProductCards from "./StoreProductCards";
 import { loadStoreCatalogCards } from "./loadStoreProductCards";
 

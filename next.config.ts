@@ -5,6 +5,8 @@ import { assertRequiredEnv } from "@/lib/infrastructure/env";
 assertRequiredEnv();
 
 const nextConfig: NextConfig = {
+  // Keep canonical and description tags inside the initial head for HTML consumers.
+  htmlLimitedBots: /.*/,
   output: "standalone",
   serverExternalPackages: ["pg"],
   reactCompiler: true,

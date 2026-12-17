@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
 import {
@@ -28,6 +27,7 @@ import ProductDetailUI from "./ProductDetailUI";
 import ProductVariantPurchase from "./ProductVariantPurchase";
 import RelatedProducts from "./RelatedProducts";
 import ShareStoreLink from "./ShareStoreLink";
+import Link from "./StoreLink";
 import StoreProductGallery from "./StoreProductGallery";
 import StoreProductSpecificationsUI from "./StoreProductSpecificationsUI";
 import { storeBrandHref } from "./storeSearchOptions";

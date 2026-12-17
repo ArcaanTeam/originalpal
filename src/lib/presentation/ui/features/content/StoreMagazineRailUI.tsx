@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import Link from "@/lib/presentation/ui/features/commerce/StoreLink";
 import StoreMagazineCards, {
   type MagazineArticleView,
 } from "./StoreMagazineCards";

@@ -1,9 +1,9 @@
-import Link from "next/link";
 import type {
   MagazineFilters,
   MagazineTopic,
 } from "@/lib/application/port/magazine";
 import { ReferenceSelect } from "@/lib/presentation/ui/components/ui/reference-select";
+import Link from "@/lib/presentation/ui/features/commerce/StoreLink";
 import StoreMagazineCards, {
   type MagazineArticleView,
 } from "./StoreMagazineCards";

@@ -43,7 +43,11 @@ export default function StoreProductGallery({
   return (
     <div className="min-w-0 space-y-3">
       <div className="relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-100 to-teal-50 text-[#087e68]">
-        <StoreProductImage image={current} />
+        <StoreProductImage
+          eager
+          sizes="(min-width: 1280px) 540px, (min-width: 768px) 45vw, 92vw"
+          image={current}
+        />
       </div>
       {images.length > 1 && (
         <ul ref={thumbnails} className="flex flex-wrap gap-2">
@@ -57,7 +61,7 @@ export default function StoreProductGallery({
                 onKeyDown={(event) => navigate(event, index)}
                 className="relative block size-16 overflow-hidden rounded-lg border border-[#dce9e1] focus-visible:outline-2 focus-visible:outline-offset-2 aria-pressed:border-[#087e68] aria-pressed:ring-1 aria-pressed:ring-[#087e68]"
               >
-                <StoreProductImage image={{ ...image, alt: "" }} />
+                <StoreProductImage sizes="64px" image={{ ...image, alt: "" }} />
               </button>
             </li>
           ))}

@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import CompareLink from "@/lib/presentation/ui/features/compare/CompareLink";
 import CompareToggle from "@/lib/presentation/ui/features/compare/CompareToggle";
+import Link from "./StoreLink";
 import StoreProductAvailability, {
   type StoreProductAvailabilityView,
 } from "./StoreProductAvailability";
@@ -26,6 +26,7 @@ interface StoreProductCardsProps {
   heading?: "h2" | "h3";
   showCompareLink?: boolean;
   rail?: boolean;
+  prioritizeFirst?: boolean;
 }
 
 export default function StoreProductCards({
@@ -34,6 +35,7 @@ export default function StoreProductCards({
   heading: Heading = "h2",
   showCompareLink = true,
   rail = false,
+  prioritizeFirst = false,
 }: StoreProductCardsProps) {
   return (
     <>
@@ -45,11 +47,14 @@ export default function StoreProductCards({
             : "grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4"
         }
       >
-        {products.map((product) => (
+        {products.map((product, index) => (
           <li key={product.href} className="min-w-0">
             <article className="flex h-full flex-col rounded-2xl border border-[#eeece7] bg-white p-3 text-[#263630] sm:p-4">
               <div className="relative mb-3 grid aspect-[1.16/1] place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-emerald-100 to-teal-50 text-[#087e68]">
-                <StoreProductImage image={product.image} />
+                <StoreProductImage
+                  eager={prioritizeFirst && index === 0}
+                  image={product.image}
+                />
               </div>
               <Heading className="line-clamp-2 text-sm leading-6 font-bold">
                 {product.name}

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import Link from "./StoreLink";
 import StoreProductImage, {
   type StoreProductImageView,
 } from "./StoreProductImage";
@@ -53,7 +53,11 @@ export default function StorePromotionCarousel({
           </Link>
         </div>
         <div className="relative aspect-square overflow-hidden rounded-xl bg-[#e4e5e6]">
-          <StoreProductImage eager image={promotion.image} />
+          <StoreProductImage
+            eager
+            sizes="(min-width: 1024px) 270px, 38vw"
+            image={promotion.image}
+          />
         </div>
       </div>
       {promotions.length > 1 && (

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Grid2X2, House, ShoppingBag, UserRound } from "lucide-react";
+import Link from "./StoreLink";
 
 const tabs = [
   { href: "/store", title: "خانه", Icon: House },
@@ -31,6 +31,7 @@ export default function StoreBrowseTabs({
         {tabs.map(({ href, title, Icon }) => (
           <Link
             key={href}
+            prefetch={false}
             href={href}
             aria-current={pathname === href ? "page" : undefined}
             className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold text-[#56625d] aria-[current=page]:bg-[#edf6f1] aria-[current=page]:text-[#087e68]"

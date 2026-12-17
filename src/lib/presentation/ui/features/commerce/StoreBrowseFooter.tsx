@@ -1,10 +1,10 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowUp } from "lucide-react";
 import { readStorefrontFooter } from "@/lib/infrastructure/container";
 import { readFooterSettings } from "@/lib/infrastructure/persistence/content/storefrontFooterSettings";
 import StoreSocialLinks from "@/lib/presentation/ui/features/content/StoreSocialLinks";
 import { defaultFooter } from "@/lib/presentation/ui/features/content/footerDefaults";
+import Link from "./StoreLink";
 
 export default async function StoreBrowseFooter({
   newsletter,

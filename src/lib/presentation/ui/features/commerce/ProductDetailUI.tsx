@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
+import Link from "./StoreLink";
 import StoreProductAvailability, {
   type StoreProductAvailabilityView,
 } from "./StoreProductAvailability";

@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { Heart, Search, ShoppingBag, UserRound } from "lucide-react";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import StoreCartLink from "@/lib/presentation/ui/features/cart/StoreCartLink";
 import StoreHomeOnly from "./StoreHomeOnly";
+import Link from "./StoreLink";
 import StoreMobileMenu from "./StoreMobileMenu";
 import StoreSearchInput from "./StoreSearchInput";
 
@@ -67,6 +67,7 @@ export default function StoreHeader() {
         </StoreHomeOnly>
         <div className="ms-auto flex shrink-0 items-center gap-2">
           <Link
+            prefetch={false}
             href="/store/account/wishlist"
             aria-label="علاقه‌مندی‌ها"
             className="hidden size-10 place-items-center rounded-xl text-white hover:bg-white/10 sm:grid"
@@ -74,6 +75,7 @@ export default function StoreHeader() {
             <Heart size={19} aria-hidden />
           </Link>
           <Link
+            prefetch={false}
             href="/store/account/profile"
             aria-label={dictionary.customer.account}
             className="inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl border border-white/30 px-2 text-[13px] font-bold text-white transition hover:bg-white/10 sm:px-4"
@@ -84,6 +86,7 @@ export default function StoreHeader() {
             </span>
           </Link>
           <Link
+            prefetch={false}
             href="/store/account/orders"
             className="hidden min-h-11 items-center rounded-xl px-2 text-sm font-semibold text-white hover:bg-white/10 xl:flex"
           >

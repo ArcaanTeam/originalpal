@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight, Search } from "lucide-react";
+import Link from "./StoreLink";
 import StoreProductCards, {
   type StoreProductCardView,
 } from "./StoreProductCards";
@@ -158,7 +158,11 @@ export default function StoreCatalogUI({
               </p>
             )}
             {products.length > 0 ? (
-              <StoreProductCards products={products} translations={t} />
+              <StoreProductCards
+                prioritizeFirst
+                products={products}
+                translations={t}
+              />
             ) : (
               (emptyContent ?? (
                 <p className="rounded-2xl border border-dashed border-[#dce9e1] bg-white p-10 text-center text-sm">

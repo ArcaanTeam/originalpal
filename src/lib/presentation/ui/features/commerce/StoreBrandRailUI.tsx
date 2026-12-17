@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./StoreLink";
 import { storeBrandHref } from "./storeSearchOptions";
 
 export default function StoreBrandRailUI({
