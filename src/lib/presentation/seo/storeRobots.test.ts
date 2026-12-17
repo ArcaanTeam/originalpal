@@ -33,3 +33,9 @@ it("allows every sitemap path while excluding the private review form", () => {
     ).toBe(true);
   }
 });
+
+it("allows public catalog images without opening other API routes", () => {
+  const { rules } = buildStoreRobots("https://shop.example", false);
+  expect(rules.allow).toContain("/api/store/catalog-media/");
+  expect(rules.allow).not.toContain("/api/");
+});

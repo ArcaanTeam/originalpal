@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getServerEnv } from "@/lib/infrastructure/env";
+import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import {
   loadStoreCategory,
   StoreCategoryPage,
 } from "@/lib/presentation/ui/features/category/StoreCategoryPages";
 import CommerceScreenLoading from "@/lib/presentation/ui/features/commerce/CommerceScreenLoading";
 import type { StoreSearchParams } from "@/lib/presentation/ui/features/commerce/StoreCatalogPage";
+import { publicMetadata } from "@/app/store/publicMetadata";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -16,14 +17,16 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const category = await loadStoreCategory(slug);
-  const origin = getServerEnv().STOREFRONT_ORIGIN;
-  return {
-    title: category.name,
-    metadataBase: origin ? new URL(origin) : undefined,
-    alternates: {
-      canonical: `/store/category/${encodeURIComponent(category.slug)}`,
+  return publicMetadata(
+    `/store/category/${encodeURIComponent(category.slug)}`,
+    {
+      title: category.name,
+      description: getDictionary().storeSeo.category.replace(
+        "{name}",
+        category.name,
+      ),
     },
-  };
+  );
 }
 async function Content({ params, searchParams }: Props) {
   const { slug } = await params;

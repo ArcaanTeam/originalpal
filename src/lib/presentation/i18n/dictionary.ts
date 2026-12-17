@@ -291,6 +291,14 @@ export type Dictionary = {
     duplicate: string;
     failed: string;
   };
+  storeSeo: {
+    homeTitle: string;
+    home: string;
+    products: string;
+    categories: string;
+    magazine: string;
+    category: string;
+  };
   store: {
     inStock: string;
     outOfStock: string;

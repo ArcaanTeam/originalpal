@@ -1,4 +1,4 @@
-import { and, asc, eq, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ne, sql } from "drizzle-orm";
 import "server-only";
 import { conflict } from "@/lib/application/errors";
 import type { ProductRepository } from "@/lib/application/port/product";
@@ -58,7 +58,16 @@ export class DrizzleProductRepository implements ProductRepository {
     return row?.slug ?? null;
   }
 
-  async listPublished(): Promise<Product[]> {
+  async listPublished(latestLimit?: number): Promise<Product[]> {
+    if (latestLimit !== undefined) {
+      const latest = await this.db
+        .select()
+        .from(products)
+        .where(eq(products.status, "Published"))
+        .orderBy(desc(products.createdAt), desc(products.id))
+        .limit(latestLimit);
+      return latest.reverse().map(productRecordToDomain);
+    }
     const rows = await this.db
       .select()
       .from(products)

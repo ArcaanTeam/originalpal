@@ -4,6 +4,7 @@ import CommerceScreenLoading from "@/lib/presentation/ui/features/commerce/Comme
 import StoreContentPage, {
   getPublicStoreContent,
 } from "@/lib/presentation/ui/features/content/StoreContentPage";
+import { publicMetadata } from "@/app/store/publicMetadata";
 
 type Props = ComponentProps<typeof StoreContentPage>;
 
@@ -12,8 +13,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await getPublicStoreContent(slug);
   if (!page) return { robots: { index: false, follow: false } };
   return {
-    title: page.seoTitle || page.title,
-    description: page.seoDescription ?? undefined,
+    ...(await publicMetadata(`/store/pages/${encodeURIComponent(slug)}`, {
+      title: page.seoTitle || page.title,
+      description: page.seoDescription || page.title,
+    })),
     robots: page.noindex ? { index: false, follow: true } : undefined,
   };
 }

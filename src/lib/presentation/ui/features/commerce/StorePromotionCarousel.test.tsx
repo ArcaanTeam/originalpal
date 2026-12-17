@@ -33,6 +33,10 @@ it("lets shoppers browse the live promotions without auto-advancing", () => {
       }}
     />,
   );
+  expect(screen.getByRole("img", { name: "هدفون" })).toHaveAttribute(
+    "loading",
+    "eager",
+  );
   expect(screen.getByRole("link", { name: "دیدن هدفون‌ها" })).toHaveAttribute(
     "href",
     "/store/category/headphones",

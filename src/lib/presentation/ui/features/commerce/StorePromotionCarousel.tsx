@@ -53,7 +53,7 @@ export default function StorePromotionCarousel({
           </Link>
         </div>
         <div className="relative aspect-square overflow-hidden rounded-xl bg-[#e4e5e6]">
-          <StoreProductImage image={promotion.image} />
+          <StoreProductImage eager image={promotion.image} />
         </div>
       </div>
       {promotions.length > 1 && (

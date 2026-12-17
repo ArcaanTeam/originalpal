@@ -9,8 +9,10 @@ export interface StoreProductImageView {
 
 export default function StoreProductImage({
   image,
+  eager = false,
 }: {
   image?: StoreProductImageView;
+  eager?: boolean;
 }) {
   if (!image) {
     return (
@@ -28,6 +30,8 @@ export default function StoreProductImage({
       alt={image.alt}
       title={image.title || undefined}
       fill
+      loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : undefined}
       unoptimized
       referrerPolicy="no-referrer"
       className="object-contain"

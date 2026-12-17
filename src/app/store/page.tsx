@@ -30,10 +30,30 @@ import StorePromotions from "@/lib/presentation/ui/features/commerce/StorePromot
 import loadStoreProductCards from "@/lib/presentation/ui/features/commerce/loadStoreProductCards";
 import { StoreMagazineRail } from "@/lib/presentation/ui/features/content/StoreMagazinePages";
 import StoreNewsletterForm from "@/lib/presentation/ui/features/content/StoreNewsletterForm";
+import { publicMetadata } from "@/app/store/publicMetadata";
 import { submitNewsletter } from "./newsletter-actions";
 
+export function generateMetadata() {
+  const d = getDictionary();
+  return publicMetadata("/store", {
+    title: d.storeSeo.homeTitle,
+    description: d.storeSeo.home,
+  });
+}
 const dictionary = getDictionary();
 const labels = dictionary.store;
+
+async function RecentProducts({ query }: { query: string }) {
+  const products = await searchPublishedProducts(query, 8);
+  const cards = await loadStoreProductCards(products.reverse());
+  return cards.length ? (
+    <StoreProductCards products={cards} translations={labels} heading="h3" />
+  ) : (
+    <p className="rounded-xl bg-white/10 px-4 py-10 text-center text-sm text-white">
+      {query ? labels.noResults : labels.emptyCatalog}
+    </p>
+  );
+}
 
 async function StorePageContent({
   searchParams,
@@ -41,8 +61,6 @@ async function StorePageContent({
   searchParams: StoreSearchParams;
 }) {
   const query = await getStoreSearchTerm(searchParams);
-  const products = await searchPublishedProducts(query);
-  const cards = await loadStoreProductCards(products.slice(-8).reverse());
   return (
     <>
       <main
@@ -141,17 +159,13 @@ async function StorePageContent({
                 {labels.catalogTitle} <ChevronLeft size={15} />
               </Link>
             </div>
-            {cards.length ? (
-              <StoreProductCards
-                products={cards}
-                translations={labels}
-                heading="h3"
-              />
-            ) : (
-              <p className="rounded-xl bg-white/10 px-4 py-10 text-center text-sm text-white">
-                {query ? labels.noResults : labels.emptyCatalog}
-              </p>
-            )}
+            <Suspense
+              fallback={
+                <div className="min-h-64 animate-pulse rounded-xl bg-white/10" />
+              }
+            >
+              <RecentProducts query={query} />
+            </Suspense>
           </section>
 
           <Suspense>

@@ -477,8 +477,8 @@ export const listStoreCatalogPage = (query: StoreCatalogQuery) =>
     accessMode: "read only",
   });
 
-export const searchPublishedProducts = (query: string) =>
-  searchPublishedProductsUseCase(getProductRepository())(query);
+export const searchPublishedProducts = (query: string, latestLimit?: number) =>
+  searchPublishedProductsUseCase(getProductRepository())(query, latestLimit);
 
 export const getAdminProduct = (id: string) =>
   getAdminProductUseCase(getProductRepository())(id);

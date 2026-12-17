@@ -6,6 +6,7 @@ import {
   getPublicArticle,
   StoreMagazineArticlePage,
 } from "@/lib/presentation/ui/features/content/StoreMagazinePages";
+import { publicMetadata } from "@/app/store/publicMetadata";
 
 type Props = ComponentProps<typeof StoreMagazineArticlePage>;
 const labels = getDictionary().magazine;
@@ -14,7 +15,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const article = await getPublicArticle(slug);
   return article
-    ? { title: article.title, description: article.excerpt }
+    ? publicMetadata(
+        `/store/magazine/${encodeURIComponent(article.slug)}`,
+        { title: article.title, description: article.excerpt || article.title },
+        "article",
+      )
     : { robots: { index: false } };
 }
 

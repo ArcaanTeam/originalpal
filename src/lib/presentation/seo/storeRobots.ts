@@ -21,6 +21,8 @@ export function buildStoreRobots(
         "/store/pages/",
         "/_next/static/",
         "/_next/image",
+        "/api/store/catalog-media/",
+        "/preview-products/",
       ],
     },
     sitemap: new URL("/sitemap.xml", origin).href,

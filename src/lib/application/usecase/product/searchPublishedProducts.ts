@@ -10,16 +10,24 @@ export { productSearchTerms };
 export function searchPublishedProductsUseCase(
   repository: Pick<ProductRepository, "listPublished">,
 ) {
-  return async function searchPublishedProducts(query: string) {
+  return async function searchPublishedProducts(
+    query: string,
+    latestLimit?: number,
+  ) {
     const terms = productSearchTerms(query);
+    if (!terms.length && latestLimit !== undefined)
+      return repository.listPublished(latestLimit);
     const products = await repository.listPublished();
     if (!terms.length) return products;
 
-    return products.filter((product) => {
+    const matches = products.filter((product) => {
       const text = normalizeSearchText(
         `${product.name} ${product.description} ${product.sku}`,
       );
       return terms.every((term) => text.includes(term));
     });
+    return latestLimit === undefined
+      ? matches
+      : matches.slice(Math.max(0, matches.length - latestLimit));
   };
 }
