@@ -9,7 +9,7 @@ vi.mock("@/lib/presentation/data/feature/compare/compareSelectionAtom", () => ({
 vi.mock("next/navigation", () => ({ usePathname: () => "/store/products" }));
 
 it("shows a floating comparison action when a product is selected", () => {
-  render(<CompareLink floating />);
+  render(<CompareLink />);
   expect(screen.getByRole("link", { name: /مقایسه محصولات/ })).toHaveClass(
     "fixed",
   );

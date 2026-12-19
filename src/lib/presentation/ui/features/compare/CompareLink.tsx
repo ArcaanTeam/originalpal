@@ -12,30 +12,18 @@ import {
 
 const number = new Intl.NumberFormat("fa-IR");
 
-export default function CompareLink({
-  floating = false,
-}: {
-  floating?: boolean;
-}) {
+export default function CompareLink() {
   const items = useAtomValue(compareSelectionAtom);
-  if (!items.length) return null;
+  const pathname = usePathname();
+  if (!items.length || pathname === "/store/compare") return null;
   return (
     <Link
       href={compareHref(items)}
-      className={
-        floating
-          ? "fixed end-4 bottom-24 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#087e68] px-4 text-sm font-bold text-white shadow-xl md:bottom-6"
-          : "inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#dce9e4] px-3 text-sm font-semibold text-[#087e68]"
-      }
+      className="fixed end-4 bottom-24 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#087e68] px-4 text-sm font-bold text-white shadow-xl md:bottom-6"
     >
       <GitCompareArrows aria-hidden="true" size={18} />
       مقایسه محصولات ({number.format(items.length)} از{" "}
       {number.format(compareLimit)})
     </Link>
   );
-}
-
-export function FloatingCompareLink() {
-  const pathname = usePathname();
-  return pathname === "/store/compare" ? null : <CompareLink floating />;
 }

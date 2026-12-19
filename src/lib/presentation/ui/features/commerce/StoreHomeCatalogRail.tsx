@@ -70,7 +70,6 @@ export default async function StoreHomeCatalogRail({
         products={cards}
         translations={labels}
         heading="h3"
-        showCompareLink={false}
         rail={featured}
       />
     </section>

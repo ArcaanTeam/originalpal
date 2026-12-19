@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import StoreBrowseTabs from "@/lib/presentation/ui/features/commerce/StoreBrowseTabs";
 import StoreHeader from "@/lib/presentation/ui/features/commerce/StoreHeader";
 import StoreHomeOnly from "@/lib/presentation/ui/features/commerce/StoreHomeOnly";
-import { FloatingCompareLink } from "@/lib/presentation/ui/features/compare/CompareLink";
+import CompareLink from "@/lib/presentation/ui/features/compare/CompareLink";
 
 export default function StoreLayout({ children }: { children: ReactNode }) {
   return (
@@ -22,7 +22,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
       {children}
       <Suspense fallback={null}>
         <StoreBrowseTabs />
-        <FloatingCompareLink />
+        <CompareLink />
       </Suspense>
     </>
   );
