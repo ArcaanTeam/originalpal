@@ -21,6 +21,7 @@ import { staffOrderCollectionRules } from "@/lib/presentation/http/panelCollecti
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { faDateTimeFormatter } from "@/lib/presentation/i18n/faFormatters";
 import AdminFulfillmentForm from "./AdminFulfillmentForm";
+import AdminOrderActions from "./AdminOrderActions";
 import AdminOrderUI from "./AdminOrderUI";
 import AdminOrdersUI from "./AdminOrdersUI";
 import { Invoice, ShippingLabel } from "./OrderPaper";
@@ -75,9 +76,13 @@ export async function AdminOrdersPage({
 }
 
 export async function AdminOrderPage({
+  archive,
+  send,
   params,
   searchParams,
 }: {
+  archive(id: string, previous: string, form: FormData): Promise<string>;
+  send(id: string, previous: string, form: FormData): Promise<string>;
   searchParams: Promise<{ document?: string | string[] }>;
   params: Promise<{ id: string }>;
 }) {
@@ -180,6 +185,17 @@ export async function AdminOrderPage({
       }
       translations={labels}
       order={view(order)}
+      orderId={id}
+      staffActions={
+        <AdminOrderActions
+          archive={archive.bind(null, id)}
+          send={send.bind(null, id)}
+          mobile={address.mobile}
+          canArchive={
+            order.status === "cancelled" || order.status === "delivered"
+          }
+        />
+      }
       shipping={`${order.shipping.label} · ${money(order.shipping.priceToman)}`}
       address={[address.province, address.city, address.addressLine].join("، ")}
       contact={[address.recipient, address.mobile, address.postalCode].join(
@@ -207,7 +223,12 @@ export async function AdminOrderPage({
       lines={order.lines.map((line) => ({
         id: line.variantId,
         name: line.name,
-        amount: `${numbers.format(line.quantity)} × ${money(line.priceToman)}`,
+        amount: money(line.priceToman),
+        quantity: numbers.format(line.quantity),
+        productId: line.productId,
+        option: line.optionLabel,
+        sku: line.sku,
+        imageUrl: line.imageUrl,
       }))}
     />
   );

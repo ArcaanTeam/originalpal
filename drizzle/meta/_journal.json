@@ -449,6 +449,27 @@
       "when": 1797491491136,
       "tag": "0063_catalog_display_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1797666648945,
+      "tag": "0064_banner_presentation",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1797666818047,
+      "tag": "0065_staff_order_archive",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1797667076732,
+      "tag": "0066_order_option_snapshot",
+      "breakpoints": true
     }
   ]
 }

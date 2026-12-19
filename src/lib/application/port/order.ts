@@ -91,6 +91,7 @@ export interface AdminOrderRow {
 }
 
 export type OrderDocumentLine = PendingOrderLine & {
+  productId?: string;
   sku?: string;
   optionLabel?: string | null;
   imageUrl?: string | null;

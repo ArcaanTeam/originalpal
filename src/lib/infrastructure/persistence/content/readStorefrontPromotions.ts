@@ -10,6 +10,12 @@ export async function readStorefrontPromotions(): Promise<
   const rows = await getDb()
     .select({
       id: promotions.id,
+      device: promotions.device,
+      textColor: promotions.textColor,
+      buttonColor: promotions.buttonColor,
+      buttonTextColor: promotions.buttonTextColor,
+      textPosition: promotions.textPosition,
+      buttonPosition: promotions.buttonPosition,
       title: promotions.title,
       description: promotions.description,
       actionLabel: promotions.actionLabel,
@@ -30,8 +36,7 @@ export async function readStorefrontPromotions(): Promise<
         ),
       ),
     )
-    .orderBy(asc(promotions.position), asc(promotions.id))
-    .limit(6);
+    .orderBy(asc(promotions.position), asc(promotions.id));
   return rows.filter(({ href }) => {
     const target = URL.parse(href, "https://storefront.invalid");
     return (

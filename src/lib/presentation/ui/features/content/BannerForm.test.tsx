@@ -42,3 +42,9 @@ it("shows the replacement before saving the same banner", () => {
     "/preview-products/new.webp",
   );
 });
+
+it("offers device targeting and banner color controls", () => {
+  render(<BannerForm save={vi.fn()} />);
+  expect(screen.getByLabelText("نمایش در")).toBeInTheDocument();
+  expect(screen.getByLabelText("رنگ متن")).toHaveAttribute("type", "color");
+});

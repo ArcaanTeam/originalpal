@@ -16,7 +16,10 @@ import { Button } from "@/lib/presentation/ui/components/ui/button";
 import { LoadingIndicator } from "@/lib/presentation/ui/components/ui/loading-indicator";
 import ProductDetailUI from "@/lib/presentation/ui/features/commerce/ProductDetailUI";
 import StoreProductGallery from "@/lib/presentation/ui/features/commerce/StoreProductGallery";
-import { showSuccessToast } from "@/lib/presentation/ui/feedback/show-feedback";
+import {
+  showSuccessToast,
+  showWarningToast,
+} from "@/lib/presentation/ui/feedback/show-feedback";
 import AdminProductsUI, { ProductFormUI, type ProductFormView } from "./index";
 
 const dictionary = getDictionary();
@@ -35,6 +38,7 @@ const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({
 function AdminProductsList() {
   const [query, setQuery] = useState(initialCollectionQuery);
   const deferred = useDeferredValue(query);
+  const [removingId, setRemovingId] = useState<string | null>(null);
   const { products, succeed, retry, pagination, pending } =
     useGetAdminProducts(deferred);
   return (
@@ -65,6 +69,32 @@ function AdminProductsList() {
       }))}
       succeed={succeed}
       onClickRetry={retry}
+      removingId={removingId}
+      onRemove={async ({ id, name }) => {
+        if (
+          !window.confirm(
+            `محصول «${name}» حذف شود؟ اگر سابقهٔ مرتبط داشته باشد، بایگانی می‌شود.`,
+          )
+        )
+          return;
+        setRemovingId(id);
+        try {
+          const response = await fetch(
+            `/api/admin/products/${encodeURIComponent(id)}`,
+            { method: "DELETE" },
+          );
+          if (!response.ok) throw new Error("Product removal failed");
+          const { result } = (await response.json()) as { result: string };
+          retry();
+          showSuccessToast(
+            result === "archived" ? "محصول بایگانی شد." : "محصول حذف شد.",
+          );
+        } catch {
+          showWarningToast("حذف محصول انجام نشد.");
+        } finally {
+          setRemovingId(null);
+        }
+      }}
     />
   );
 }

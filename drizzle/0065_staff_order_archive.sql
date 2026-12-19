@@ -1,0 +1,1 @@
+ALTER TABLE "originalpal"."orders" ADD COLUMN "staff_archived_at" timestamp (6) with time zone;

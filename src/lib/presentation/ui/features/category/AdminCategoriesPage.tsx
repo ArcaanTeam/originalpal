@@ -51,7 +51,9 @@ export default function AdminCategoriesPage() {
     productOptions.map(({ id, label }) => [id, label]),
   );
   const assignments: Record<string, string[]> = {};
+  const assignedProductIds: Record<string, string[]> = {};
   for (const { categoryId, productId } of data.assignments) {
+    (assignedProductIds[categoryId] ??= []).push(productId);
     const label = productNames.get(productId);
     if (label) (assignments[categoryId] ??= []).push(label);
   }
@@ -88,6 +90,7 @@ export default function AdminCategoriesPage() {
         categories={toCategoryOptions(data.categories)}
         products={productOptions}
         assignments={assignments}
+        assignedProductIds={assignedProductIds}
         isSaving={saving}
         onCreate={persist}
         onDelete={(id) => void persist({ id, delete: true })}

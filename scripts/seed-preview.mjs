@@ -737,7 +737,7 @@ try {
     if (!rowCount) continue;
     for (const line of lines) {
       await db.query(
-        "INSERT INTO order_lines (order_id,variant_id,name,slug,quantity,price_toman) VALUES ($1,$2,$3,$4,$5,$6)",
+        "INSERT INTO order_lines (order_id,variant_id,name,slug,quantity,price_toman,option_label) SELECT $1,id,$3,$4,$5,$6,coalesce(option_label, '') FROM product_variants WHERE id=$2",
         [
           orderId,
           line.id,
@@ -1510,6 +1510,19 @@ try {
     );
   }
 
+  const bannerVideoName = "ba000000-0000-4000-8000-000000000001--banner.mp4";
+  const bannerMediaDir = join(
+    process.env.UPLOAD_DIR ?? "./uploads",
+    "catalog-images",
+  );
+  await mkdir(bannerMediaDir, { recursive: true });
+  await writeFile(
+    join(bannerMediaDir, bannerVideoName),
+    await readFile(
+      new URL("./fixtures/soundcore-q20i-preview.mp4", import.meta.url),
+    ),
+  );
+
   const promotionExamples = [
     [
       "صدای دلخواه برای هر مسیر",
@@ -1560,22 +1573,30 @@ try {
     position,
     [title, description, href, actionLabel, image, alt, enabled, starts, ends],
   ] of promotionExamples.entries()) {
+    const device = ["mobile", "desktop"][position] ?? "both";
     const onDay = (days) =>
       days === null ? null : new Date(Date.now() + days * 86_400_000);
     await db.query(
-      "INSERT INTO storefront_promotions (id,title,description,href,action_label,image_url,image_alt,position,enabled,starts_at,ends_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT DO NOTHING",
+      "INSERT INTO storefront_promotions (id,title,description,href,action_label,image_url,image_alt,position,enabled,starts_at,ends_at,device,text_color,button_color,text_position,button_position) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) ON CONFLICT DO NOTHING",
       [
         fixtureId("c100", position + 1),
         title,
         description,
         href,
         actionLabel,
-        `/preview-products/${image}.webp`,
+        position === 0
+          ? `/api/store/catalog-media/${bannerVideoName}`
+          : `/preview-products/${image}.webp`,
         alt,
         position,
         enabled,
         onDay(starts),
         onDay(ends),
+        device,
+        "#ffffff",
+        position === 0 ? "#a6d8c4" : "#f7bb45",
+        position === 0 ? "center" : "start",
+        position === 0 ? "center" : "start",
       ],
     );
   }

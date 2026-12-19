@@ -9,11 +9,36 @@ export default async function StorePromotions({
   children: ReactNode;
 }) {
   const promotions = await readStorefrontPromotions();
+  const mobile = promotions
+    .filter(({ device }) => device !== "desktop")
+    .slice(0, 6);
+  const desktop = promotions
+    .filter(({ device }) => device !== "mobile")
+    .slice(0, 6);
   if (!promotions.length) return children;
+  const translations = getDictionary().promotions;
   return (
-    <StorePromotionCarousel
-      promotions={promotions}
-      translations={getDictionary().promotions}
-    />
+    <>
+      <div className="md:hidden">
+        {mobile.length ? (
+          <StorePromotionCarousel
+            promotions={mobile}
+            translations={translations}
+          />
+        ) : (
+          children
+        )}
+      </div>
+      <div className="hidden md:block">
+        {desktop.length ? (
+          <StorePromotionCarousel
+            promotions={desktop}
+            translations={translations}
+          />
+        ) : (
+          children
+        )}
+      </div>
+    </>
   );
 }

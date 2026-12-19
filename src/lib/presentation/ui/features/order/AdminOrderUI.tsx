@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { AdminOrderView } from "./AdminOrdersUI";
@@ -5,6 +6,8 @@ import type { AdminOrderView } from "./AdminOrdersUI";
 interface Props {
   documents?: ReactNode;
   order: AdminOrderView;
+  orderId: string;
+  staffActions?: ReactNode;
   shipping: string;
   address: string;
   contact: string;
@@ -28,7 +31,16 @@ interface Props {
     amount: string;
     date: string;
   }[];
-  lines: { id: string; name: string; amount: string }[];
+  lines: {
+    id: string;
+    name: string;
+    amount: string;
+    quantity: string;
+    option?: string | null;
+    imageUrl?: string | null;
+    sku?: string;
+    productId?: string;
+  }[];
   translations: Record<
     | "back"
     | "order"
@@ -49,6 +61,8 @@ interface Props {
 export default function AdminOrderUI({
   documents,
   order,
+  orderId,
+  staffActions,
   shipping,
   address,
   contact,
@@ -92,14 +106,46 @@ export default function AdminOrderUI({
       </section>
       <section className="space-y-3 rounded-xl border bg-card p-4">
         <h2 className="font-semibold">{t.items}</h2>
+        <p>
+          شناسهٔ سفارش <bdi>{orderId}</bdi>
+        </p>
         <ul className="divide-y">
           {lines.map((line) => (
             <li
               key={line.id}
               className="flex flex-wrap justify-between gap-2 py-2"
             >
-              <span>{line.name}</span>
-              <span>{line.amount}</span>
+              {line.imageUrl && (
+                <Image
+                  src={line.imageUrl}
+                  alt={line.name}
+                  width={64}
+                  height={64}
+                  unoptimized
+                  className="size-16 rounded-lg object-contain"
+                />
+              )}
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="font-semibold">{line.name}</p>
+                <p>
+                  گزینهٔ انتخاب‌شده (رنگ / سایز) <bdi>{line.option || "—"}</bdi>
+                </p>
+                <p>
+                  شناسهٔ محصول{" "}
+                  <bdi className="break-all">{line.productId ?? "—"}</bdi>
+                </p>
+                <p>
+                  شناسهٔ تنوع <bdi className="break-all">{line.id}</bdi>
+                </p>
+                {line.sku && (
+                  <p>
+                    کد کالا <bdi>{line.sku}</bdi>
+                  </p>
+                )}
+                <p>
+                  تعداد {line.quantity} · بهای واحد {line.amount}
+                </p>
+              </div>
             </li>
           ))}
         </ul>
@@ -111,6 +157,7 @@ export default function AdminOrderUI({
         </p>
       </section>
       {fulfillmentForm}
+      {staffActions}
       {fulfillment.length > 0 && (
         <section className="space-y-3 rounded-xl border bg-card p-4">
           <h2 className="font-semibold">{t.fulfillmentHistory}</h2>

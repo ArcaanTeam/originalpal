@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { readdir } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import "server-only";
 import { detectMimeTypeFromBytes } from "@/lib/domain/entity/uploadedFile";
+import { validateReturnEvidence } from "@/lib/domain/order/returnEvidence";
+import { bannerVideoName } from "@/lib/domain/product/bannerVideo";
 import { getUploadConfig } from "@/lib/infrastructure/env";
 import { LocalFileStorage } from "./localFileStorage";
 
@@ -73,5 +75,20 @@ export async function saveCatalogImage(file: File) {
 export function readCatalogImage(name: string) {
   return mediaName.test(name)
     ? new LocalFileStorage(mediaRoot()).getStream(name)
+    : null;
+}
+
+export async function saveBannerVideo(file: File) {
+  const content = Buffer.from(await file.arrayBuffer());
+  if (!validateReturnEvidence("video/mp4", content))
+    throw new Error("Invalid MP4");
+  const name = `${randomUUID()}--banner.mp4`;
+  await new LocalFileStorage(mediaRoot()).put({ storageKey: name, content });
+  return option(name);
+}
+
+export function readBannerVideo(name: string) {
+  return bannerVideoName.test(name)
+    ? readFile(path.join(mediaRoot(), name))
     : null;
 }
