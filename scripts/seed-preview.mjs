@@ -1577,7 +1577,19 @@ try {
     const onDay = (days) =>
       days === null ? null : new Date(Date.now() + days * 86_400_000);
     await db.query(
-      "INSERT INTO storefront_promotions (id,title,description,href,action_label,image_url,image_alt,position,enabled,starts_at,ends_at,device,text_color,button_color,text_position,button_position) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) ON CONFLICT DO NOTHING",
+      `INSERT INTO storefront_promotions (id,title,description,href,action_label,image_url,image_alt,position,enabled,starts_at,ends_at,device,text_color,button_color,text_position,button_position)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+        ON CONFLICT (id) DO UPDATE SET device=excluded.device, image_url=excluded.image_url,
+          button_color=excluded.button_color, text_position=excluded.text_position, button_position=excluded.button_position
+        WHERE excluded.device <> 'both' AND storefront_promotions.device='both'
+          AND storefront_promotions.image_url=$17 AND storefront_promotions.title=excluded.title
+          AND storefront_promotions.description=excluded.description AND storefront_promotions.href=excluded.href
+          AND storefront_promotions.action_label=excluded.action_label AND storefront_promotions.image_alt=excluded.image_alt
+          AND storefront_promotions.position=excluded.position AND storefront_promotions.enabled=excluded.enabled
+          AND storefront_promotions.starts_at IS NULL AND storefront_promotions.ends_at IS NULL
+          AND storefront_promotions.text_color='#ffffff' AND storefront_promotions.button_color='#f7bb45'
+          AND storefront_promotions.button_text_color='#222831'
+          AND storefront_promotions.text_position='start' AND storefront_promotions.button_position='start'`,
       [
         fixtureId("c100", position + 1),
         title,
@@ -1597,6 +1609,7 @@ try {
         position === 0 ? "#a6d8c4" : "#f7bb45",
         position === 0 ? "center" : "start",
         position === 0 ? "center" : "start",
+        `/preview-products/${image}.webp`,
       ],
     );
   }
