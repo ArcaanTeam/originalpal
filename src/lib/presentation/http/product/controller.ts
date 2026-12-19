@@ -306,7 +306,7 @@ export async function deleteProductHandler(
   id: string,
 ) {
   try {
-    if (!session) throw unauthorized();
+    if (!session) throw unauthorized("login required");
     assertSessionPermission(session, [Permission.ProductsManage]);
     const parsed = AdminProductIdSchema.safeParse(id);
     if (!parsed.success)
