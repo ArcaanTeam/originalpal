@@ -25,3 +25,9 @@ export async function saveStorefrontBanner(
   await getDb().insert(storefrontPromotions).values(fields);
   return true;
 }
+
+export async function deleteStorefrontBanner(id: string) {
+  await getDb()
+    .delete(storefrontPromotions)
+    .where(eq(storefrontPromotions.id, id));
+}

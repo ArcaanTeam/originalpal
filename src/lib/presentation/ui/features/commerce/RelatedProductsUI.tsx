@@ -22,7 +22,6 @@ export default function RelatedProductsUI({
         products={products}
         translations={translations}
         heading="h3"
-        showCompareLink={false}
       />
     </section>
   );

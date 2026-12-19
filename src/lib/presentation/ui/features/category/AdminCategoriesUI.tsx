@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import { Button } from "@/lib/presentation/ui/components/ui/button";
 import { CollectionTable } from "@/lib/presentation/ui/components/ui/collection-table";
 import { ReferenceSelect } from "@/lib/presentation/ui/components/ui/reference-select";
@@ -25,6 +28,7 @@ interface Props {
   categories: CategoryOption[];
   products: CategoryOption[];
   assignments: Record<string, string[]>;
+  assignedProductIds: Record<string, string[]>;
   isSaving: boolean;
   onDelete: (id: string) => void;
   onCreate: (values: {
@@ -44,11 +48,18 @@ export default function AdminCategoriesUI({
   categories,
   products,
   assignments,
+  assignedProductIds,
   isSaving,
   onCreate,
   onDelete,
   onAssignment,
 }: Props) {
+  const [categoryId, setCategoryId] = useState("");
+  const [adding, setAdding] = useState(false);
+  const existing = new Set(assignedProductIds[categoryId] ?? []);
+  const visibleProducts = categoryId
+    ? products.filter(({ id }) => existing.has(id) !== adding)
+    : [];
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-5">
       <Link
@@ -71,14 +82,14 @@ export default function AdminCategoriesUI({
           className="rounded-xl border bg-card p-4"
           onSubmit={(event) => {
             event.preventDefault();
-            const submitter = (event.nativeEvent as SubmitEvent).submitter;
             const values = new FormData(event.currentTarget);
-            const categoryId = String(values.get("categoryId") ?? "");
             const productId = String(values.get("productId") ?? "");
             const category = categories.find((item) => item.id === categoryId);
-            const product = products.find((item) => item.id === productId);
-            if (!category || !product || !submitter) return;
-            const assigned = submitter.getAttribute("value") === "assign";
+            const product = visibleProducts.find(
+              (item) => item.id === productId,
+            );
+            if (!category || !product) return;
+            const assigned = adding;
             if (
               !assigned &&
               !window.confirm(
@@ -92,7 +103,8 @@ export default function AdminCategoriesUI({
           <fieldset disabled={isSaving} className="grid gap-4 sm:grid-cols-2">
             <ReferenceSelect
               label={t.category}
-              name="categoryId"
+              value={categoryId}
+              onChange={setCategoryId}
               required
               disabled={isSaving}
               placeholder={t.select}
@@ -103,26 +115,31 @@ export default function AdminCategoriesUI({
             />
             <ReferenceSelect
               label={t.product}
+              key={`${categoryId}:${adding}`}
               name="productId"
               required
-              disabled={isSaving}
+              disabled={isSaving || !categoryId}
               placeholder={t.select}
-              options={products.map(({ id, label }) => ({
+              options={visibleProducts.map(({ id, label }) => ({
                 value: id,
                 label,
               }))}
             />
             <div className="flex flex-wrap gap-2">
-              <Button type="submit" value="assign" className="min-h-11">
-                {t.assign}
-              </Button>
               <Button
                 type="submit"
-                value="remove"
-                variant="outline"
+                disabled={!visibleProducts.length}
                 className="min-h-11"
               >
-                {t.remove}
+                {adding ? t.assign : t.remove}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!categoryId}
+                onClick={() => setAdding(!adding)}
+              >
+                {adding ? "نمایش محصولات دسته" : "افزودن محصول به دسته"}
               </Button>
             </div>
           </fieldset>

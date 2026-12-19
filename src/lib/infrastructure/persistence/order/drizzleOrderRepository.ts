@@ -134,6 +134,21 @@ export class DrizzleOrderRepository
     return listActiveDeliveryRates(this.db);
   }
 
+  async archiveForStaff(id: string) {
+    const [order] = await this.db
+      .update(orders)
+      .set({ staffArchivedAt: new Date() })
+      .where(
+        and(
+          eq(orders.id, id),
+          isNull(orders.staffArchivedAt),
+          inArray(orders.status, ["cancelled", "delivered"]),
+        ),
+      )
+      .returning({ id: orders.id });
+    return Boolean(order);
+  }
+
   async pageForStaff(query: CollectionQuery, before?: number) {
     const clause = sqlCollectionClause(query, {
       id: orders.id,
@@ -148,6 +163,7 @@ export class DrizzleOrderRepository
     });
     const where = and(
       clause.where,
+      isNull(orders.staffArchivedAt),
       before === undefined ? undefined : lt(orders.number, before),
     );
     const [{ total }] = await this.db
@@ -169,7 +185,12 @@ export class DrizzleOrderRepository
     return this.db
       .select(adminSummary)
       .from(orders)
-      .where(before === undefined ? undefined : lt(orders.number, before))
+      .where(
+        and(
+          isNull(orders.staffArchivedAt),
+          before === undefined ? undefined : lt(orders.number, before),
+        ),
+      )
       .orderBy(desc(orders.number))
       .limit(limit);
   }
@@ -312,8 +333,11 @@ export class DrizzleOrderRepository
     return this.db
       .select({
         variantId: orderLines.variantId,
+        productId: products.id,
         sku: productVariants.sku,
-        optionLabel: productVariants.optionLabel,
+        optionLabel: sql<
+          string | null
+        >`nullif(coalesce(${orderLines.optionLabel}, ${productVariants.optionLabel}), '')`,
         imageUrl: sql<string | null>`coalesce(${products.imageUrl}, (
           select ${productGalleryImages.url} from ${productGalleryImages}
           where ${productGalleryImages.productId} = ${products.id}
@@ -403,9 +427,13 @@ export class DrizzleOrderRepository
       .onConflictDoNothing({ target: orders.id })
       .returning(orderSummary);
     if (!saved) return null;
-    await this.db
-      .insert(orderLines)
-      .values(lines.map((line) => ({ ...line, orderId: order.id })));
+    await this.db.insert(orderLines).values(
+      lines.map((line) => ({
+        ...line,
+        orderId: order.id,
+        optionLabel: sql`(SELECT coalesce(${productVariants.optionLabel}, '') FROM ${productVariants} WHERE ${productVariants.id} = ${line.variantId})`,
+      })),
+    );
     return saved;
   }
 

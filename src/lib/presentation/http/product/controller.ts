@@ -299,3 +299,23 @@ export async function updateProductHandler(
     return writeError(error);
   }
 }
+
+export async function deleteProductHandler(
+  remove: (id: string) => Promise<"deleted" | "archived" | "missing">,
+  session: VerifiedAccessToken | null,
+  id: string,
+) {
+  try {
+    if (!session) throw unauthorized("login required");
+    assertSessionPermission(session, [Permission.ProductsManage]);
+    const parsed = AdminProductIdSchema.safeParse(id);
+    if (!parsed.success)
+      throw notFound("product_not_found", "product does not exist");
+    const result = await remove(parsed.data);
+    if (result === "missing")
+      throw notFound("product_not_found", "product does not exist");
+    return Response.json({ result });
+  } catch (error) {
+    return writeError(error);
+  }
+}

@@ -10,6 +10,8 @@ import {
 import {
   products,
   productSlugs,
+  productVariants,
+  stockItems,
 } from "@/lib/infrastructure/persistence/drizzle/schema";
 import { productRecordToDomain, productToRecord } from "./mapper";
 
@@ -172,4 +174,42 @@ function mapProductWriteError(error: unknown) {
     }
   }
   return error;
+}
+
+export async function removeCatalogProduct(
+  id: string,
+): Promise<"deleted" | "archived" | "missing"> {
+  const db = getDb();
+  try {
+    return await db.transaction(async (tx) => {
+      const [product] = await tx
+        .select({ id: products.id })
+        .from(products)
+        .where(eq(products.id, id))
+        .for("update");
+      if (!product) return "missing";
+      await tx.delete(stockItems).where(sql`${stockItems.variantId} IN (
+        SELECT ${productVariants.id} FROM ${productVariants}
+        WHERE ${productVariants.productId} = ${id}
+      )`);
+      return (await new DrizzleProductRepository(tx).deleteById(id))
+        ? "deleted"
+        : "missing";
+    });
+  } catch (error) {
+    const cause = error instanceof Error ? error.cause : undefined;
+    if (
+      !cause ||
+      typeof cause !== "object" ||
+      !("code" in cause) ||
+      cause.code !== "23503"
+    )
+      throw error;
+    const [product] = await db
+      .update(products)
+      .set({ status: "Archived", updatedAt: new Date() })
+      .where(eq(products.id, id))
+      .returning({ id: products.id });
+    return product ? "archived" : "missing";
+  }
 }

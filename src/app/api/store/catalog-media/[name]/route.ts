@@ -1,10 +1,20 @@
-import { readCatalogImage } from "@/lib/infrastructure/storage/catalogMedia";
+import {
+  readBannerVideo,
+  readCatalogImage,
+} from "@/lib/infrastructure/storage/catalogMedia";
+import { serveMp4 } from "@/lib/presentation/http/serveMp4";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ name: string }> },
 ) {
   const { name } = await params;
+  if (name.endsWith(".mp4")) {
+    const bytes = await readBannerVideo(name)?.catch(() => null);
+    return bytes
+      ? serveMp4(request, bytes)
+      : new Response(null, { status: 404 });
+  }
   const stream = await readCatalogImage(name)?.catch(() => null);
   if (!stream) return new Response(null, { status: 404 });
 

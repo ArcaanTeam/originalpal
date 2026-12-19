@@ -18,7 +18,6 @@ import { readProductBrand } from "@/lib/infrastructure/persistence/product/readS
 import { readStoreProductVariants } from "@/lib/infrastructure/persistence/product/readStoreProductVariants";
 import { getDictionary } from "@/lib/presentation/i18n/dictionary";
 import { productStructuredData } from "@/lib/presentation/seo/productStructuredData";
-import CompareLink from "@/lib/presentation/ui/features/compare/CompareLink";
 import CompareToggle from "@/lib/presentation/ui/features/compare/CompareToggle";
 import ProductQuestions from "@/lib/presentation/ui/features/product-question/ProductQuestions";
 import ProductReviews from "@/lib/presentation/ui/features/review/ProductReviews";
@@ -226,7 +225,6 @@ export default async function ProductDetailPage({
         comparisonAction={
           <div className="mt-2 flex flex-wrap items-end gap-2">
             <CompareToggle slug={product.slug} name={product.name} />
-            <CompareLink />
           </div>
         }
         wishlistAction={

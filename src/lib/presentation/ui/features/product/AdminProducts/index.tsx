@@ -49,6 +49,8 @@ export interface AdminProductsUIProps {
   remote?: ComponentProps<typeof CollectionTable>["remote"];
   succeed: boolean | null;
   onClickRetry: () => void;
+  onRemove?: (row: AdminProductRowView) => void;
+  removingId?: string | null;
 }
 
 export default function AdminProductsUI({
@@ -58,6 +60,8 @@ export default function AdminProductsUI({
   statusOptions,
   succeed,
   onClickRetry,
+  onRemove,
+  removingId,
 }: AdminProductsUIProps) {
   return (
     <>
@@ -187,16 +191,28 @@ export default function AdminProductsUI({
                 </Badge>
               ),
               edit: (
-                <Link
-                  href={row.editHref}
-                  className={buttonVariants({
-                    variant: "outline",
-                    className: "min-h-11",
-                  })}
-                >
-                  {t.edit}
-                  <span className="sr-only"> {row.name}</span>
-                </Link>
+                <div className="flex flex-wrap gap-2">
+                  <Link
+                    href={row.editHref}
+                    className={buttonVariants({
+                      variant: "outline",
+                      className: "min-h-11",
+                    })}
+                  >
+                    {t.edit}
+                    <span className="sr-only"> {row.name}</span>
+                  </Link>
+                  {onRemove && row.statusKey !== "Archived" && (
+                    <Button
+                      variant="outline"
+                      type="button"
+                      disabled={Boolean(removingId)}
+                      onClick={() => onRemove(row)}
+                    >
+                      حذف محصول<span className="sr-only"> {row.name}</span>
+                    </Button>
+                  )}
+                </div>
               ),
             },
           }))}

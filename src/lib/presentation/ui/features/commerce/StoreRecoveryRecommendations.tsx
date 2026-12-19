@@ -39,7 +39,6 @@ export default async function StoreRecoveryRecommendations() {
         translations={labels}
         heading="h3"
         rail
-        showCompareLink={false}
       />
     </section>
   );
